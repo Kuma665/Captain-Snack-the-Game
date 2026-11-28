@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-11-28c',
+ ver:'v2026-11-28d',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1380,7 +1380,7 @@ function pauseUI(){
   {const hl=HELP[dev],y0=214-(hl.length-1)*12;/*Zeilen mittig zwischen Untertitel und Knopf*/hl.forEach((t,i)=>{if(dev==="pad")padText(t,W/2,y0+i*24,14,{align:'center',col:'#3b2616',dk:1});else x.fillText(t,W/2,y0+i*24)})}
   for(let i=0;i<2;i++){const[a,b,w,h]=mBtn(i),sel=i===psel;btn3(a,b,w,h,10,sel?'red':'tan',sel);x.fillStyle=sel?'#fff':'#3b2616';x.font='bold 19px Trebuchet MS,sans-serif';x.fillText(L[i],a+w/2,b+27)}
  }else{
-  L=view===2?[au.muted()?'Ton: aus':'Ton: an','Musik: '+(music==='edm'?(au.isBad()?'EDM (Fehler)':'EDM'):'Original'),'Vibration: '+(vibOn?'an':'aus'),skinLbl(),'Zurück']:['Weiter','Neustart','Einstellungen','Spielanleitung'];
+  L=view===2?[au.muted()?'Ton: aus':'Ton: an','Musik: '+(music==='orig'?'Original':(music==='laser'?'Laser Runner':'EDM')+(au.isBad()?' (Fehler)':'')),'Vibration: '+(vibOn?'an':'aus'),skinLbl(),'Zurück']:['Weiter','Neustart','Einstellungen','Spielanleitung'];
   const n=L.length,h=rowH(n);L.forEach((t,i)=>{const y=rowY(i,n),sel=i===psel;btn3(290,y,320,h,12,sel?'red':'tan',sel);x.fillStyle=sel?'#fff':'#3b2616';x.font='bold '+(view===2&&i===3?17:n>4?20:22)+'px Trebuchet MS,sans-serif';x.fillText(t,W/2,y+h/2+7)});
  }
  x.restore();
@@ -1403,19 +1403,20 @@ const vib=p=>{if(!vibOn)return;try{if(navigator.vibrate)navigator.vibrate(p)}cat
 let dk=false;
 const au=(()=>{
  let ctx=null,master,mbus,sbus,lp,noiseBuf,muted=false,timer=null,nextT=0,stp=0,loopN=0,on=false;
- /*EDM-OPTION*/let edm=false,edmG=null;let edmRate=1,edmBuf=null,edmSrc=null,edmLoad=false,edmBad=false,edmEl=null,edmElOn=false,edmWant=false;
+ /*EDM-OPTION*/let edm=false,edmG=null;let edmRate=1,edmBuf=null,edmSrc=null,edmLoad=false,edmBad=false,edmEl=null,edmElOn=false,edmWant=false,edmU=null;const bufs={},bads={},lds={};
  function edmSet(v){edm=v}
  function edmGo(on,url){
   if(!ctx)return;
   edmWant=on;
+   if(url&&url!==edmU){if(edmSrc){try{edmSrc.stop()}catch(e){}try{edmSrc.disconnect()}catch(e){}edmSrc=null}if(edmEl){try{edmEl.pause()}catch(e){}edmEl=null;edmElOn=false}edmU=url;edmBuf=bufs[url]||null;edmBad=!!bads[url]}if(edmBad)edm=false;/*Stueckwechsel: altes Stueck stoppen, Puffer je Datei merken*/
   const elGo=()=>{if(!edm||!edmWant||edmSrc||edmElOn)return;try{if(!edmEl){edmEl=new Audio(url);edmEl.loop=true}edmEl.volume=muted?0:.36;edmEl.playbackRate=edmRate;edmElOn=true;const p=edmEl.play();if(p&&p.catch)p.catch(()=>{edmElOn=false})}catch(e){edmElOn=false}};/*Ersatz: normales audio-Element, wenn die Datei nicht per XHR ladbar ist (file:// oder Netzfehler)*/
   if(!on){if(edmSrc){try{edmSrc.stop()}catch(e){}try{edmSrc.disconnect()}catch(e){}edmSrc=null}if(edmEl&&edmElOn){try{edmEl.pause()}catch(e){}edmElOn=false}return}
   if(edmSrc||edmElOn)return;if(location.protocol==='file:'){elGo();return}
   const play=()=>{if(!edm||edmSrc||!edmBuf)return;try{const s=ctx.createBufferSource();s.buffer=edmBuf;s.loop=true;s.playbackRate.value=edmRate;if(!edmG){edmG=ctx.createGain();edmG.gain.value=.9;edmG.connect(mbus)}s.connect(edmG);s.start(0);edmSrc=s}catch(e){edmBad=true;edm=false}};
   if(edmBuf){play();return}
-  if(edmLoad||edmBad)return;const fp=edmFetch(url);if(!fp)return;edmLoad=true;
-  fp.then(ab=>{const done=buf=>{edmBuf=buf;edmLoad=false;play()},fail=()=>{edmLoad=false;edmBad=true;edm=false};
-   try{const pr=ctx.decodeAudioData(ab,done,fail);if(pr&&pr.catch)pr.catch(fail)}catch(e){fail()}},()=>{edmLoad=false;elGo()})/*Netzfehler: kein Dauerfehler, edmFetch versucht es spaeter erneut*/
+  if(lds[url]||edmBad)return;const fp=edmFetch(url);if(!fp)return;lds[url]=true;
+  fp.then(ab=>{const done=buf=>{bufs[url]=buf;lds[url]=false;if(edmU===url){edmBuf=buf;play()}},fail=()=>{lds[url]=false;bads[url]=true;if(edmU===url){edmBad=true;edm=false}};
+   try{const pr=ctx.decodeAudioData(ab,done,fail);if(pr&&pr.catch)pr.catch(fail)}catch(e){fail()}},()=>{lds[url]=false;if(edmU===url)elGo()})/*Netzfehler: kein Dauerfehler, edmFetch versucht es spaeter erneut*/
  }/*/EDM-OPTION*/
  try{muted=localStorage.getItem('csmute')==='1'}catch(e){}
  const mtf=n=>440*Math.pow(2,(n-69)/12),waves={};
@@ -1885,15 +1886,16 @@ function polish(){
 {const fo=()=>{try{window.focus()}catch(e){}};fo();addEventListener('pointerdown',fo,true);
 for(const b of document.querySelectorAll('button')){b.tabIndex=-1;b.addEventListener('pointerup',()=>b.blur());b.addEventListener('click',()=>b.blur())}}
 /*EDM-OPTION: zusaetzliche Musik zum Umschalten im Pausenmenue. Zum Entfernen: alles zwischen EDM-OPTION-Markern loeschen, Menue-Eintrag "Musik" und pn()/MY0 zuruecksetzen. */
-let music='edm';try{music=localStorage.getItem('csmusic2')==='orig'?'orig':'edm'}catch(e){}
-const EDM_URL='edm.mp3?v=1';/*Musik sapan4 "EDM Gaming Music" (Pixabay) als eigene Datei, wird erst bei Bedarf geladen*/
-let edmP=null,edmNx=0;/*Download der Musikdatei: einmal, nach Netzfehler Neuversuch fruehestens nach 8 s*/
-function edmFetch(url){if(!edmP&&Date.now()>=edmNx)edmP=new Promise((ok,no)=>{const r=new XMLHttpRequest();r.open('GET',url);r.responseType='arraybuffer';r.onload=()=>(r.status===200||(r.status===0&&r.response&&r.response.byteLength))?ok(r.response):no();r.onerror=r.ontimeout=()=>no();r.send()}).catch(e=>{edmP=null;edmNx=Date.now()+8000;throw e});return edmP}
-addEventListener('load',()=>setTimeout(()=>{if(music==='edm'){const p=edmFetch(EDM_URL);if(p)p.catch(()=>{})}},600));/*vorab laden, damit die Musik beim Start bereit ist*/
+let music='laser';try{const v=localStorage.getItem('csmusic2');if(v==='edm'||v==='orig')music=v}catch(e){}/*Reihenfolge: laser (Standard) -> edm -> orig*/
+const MUS={laser:'laser.mp3?v=1',edm:'edm.mp3?v=1'};/*Psychronic "Laser Runner" und sapan4 "EDM Gaming Music" (Pixabay) als eigene Dateien, werden erst bei Bedarf geladen*/
+const mURL=()=>MUS[music]||'';
+const edmP={},edmNx={};/*Download der Musikdatei: einmal je Datei, nach Netzfehler Neuversuch fruehestens nach 8 s*/
+function edmFetch(url){if(!edmP[url]&&Date.now()>=(edmNx[url]||0))edmP[url]=new Promise((ok,no)=>{const r=new XMLHttpRequest();r.open('GET',url);r.responseType='arraybuffer';r.onload=()=>(r.status===200||(r.status===0&&r.response&&r.response.byteLength))?ok(r.response):no();r.onerror=r.ontimeout=()=>no();r.send()}).catch(e=>{edmP[url]=null;edmNx[url]=Date.now()+8000;throw e});return edmP[url]}
+addEventListener('load',()=>setTimeout(()=>{if(music!=='orig'){const p=edmFetch(mURL());if(p)p.catch(()=>{})}},600));/*vorab laden, damit die Musik beim Start bereit ist*/
 let edmRun=false;
-function edmSync(){au.edmSet(music==='edm');au.edmGo(music==='edm'&&edmRun&&!document.hidden,EDM_URL)}
-['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(music==='edm'&&edmRun)edmSync()},true));
-function musicToggle(){music=music==='edm'?'orig':'edm';try{localStorage.setItem('csmusic2',music)}catch(e){}au.init();edmSync()}
+function edmSync(){const f=music!=='orig';au.edmSet(f);au.edmGo(f&&edmRun&&!document.hidden,mURL())}
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(music!=='orig'&&edmRun)edmSync()},true));
+function musicToggle(){music=music==='laser'?'edm':music==='edm'?'orig':'laser';try{localStorage.setItem('csmusic2',music)}catch(e){}au.init();edmSync()}
 {const _s=au.start,_t=au.stop;
 au.start=()=>{_s();edmRun=true;edmSync()};
 au.stop=()=>{_t();edmRun=false;edmSync()}}
