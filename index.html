@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-11-28f',
+ ver:'v2026-11-28g',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1412,7 +1412,7 @@ const au=(()=>{
   const elGo=()=>{if(!edm||!edmWant||edmSrc||edmElOn)return;try{if(!edmEl){edmEl=new Audio(url);edmEl.loop=true}edmEl.volume=muted?0:.36;edmEl.playbackRate=edmRate;edmElOn=true;const p=edmEl.play();if(p&&p.catch)p.catch(()=>{edmElOn=false})}catch(e){edmElOn=false}};/*Ersatz: normales audio-Element, wenn die Datei nicht per XHR ladbar ist (file:// oder Netzfehler)*/
   if(!on){if(edmSrc){try{edmSrc.stop()}catch(e){}try{edmSrc.disconnect()}catch(e){}edmSrc=null}if(edmEl&&edmElOn){try{edmEl.pause()}catch(e){}edmElOn=false}return}
   if(edmSrc||edmElOn)return;if(location.protocol==='file:'){elGo();return}
-  const play=()=>{if(!edm||edmSrc||!edmBuf)return;try{const s=ctx.createBufferSource();s.buffer=edmBuf;s.loop=true;s.playbackRate.value=edmRate;if(!edmG){edmG=ctx.createGain();edmG.gain.value=.9;edmG.connect(mbus)}s.connect(edmG);s.start(0);edmSrc=s}catch(e){edmBad=true;edm=false}};
+  const play=()=>{if(!edm||edmSrc||!edmBuf)return;try{const s=ctx.createBufferSource();s.buffer=edmBuf;s.loop=true;s.playbackRate.value=edmRate;if(!edmG){edmG=ctx.createGain();edmG.gain.value=.6;/*mbus .75: EDM gleich laut wie vorher (.9*.5)*/edmG.connect(mbus)}s.connect(edmG);s.start(0);edmSrc=s}catch(e){edmBad=true;edm=false}};
   if(edmBuf){play();return}
   if(lds[url]||edmBad)return;const fp=edmFetch(url);if(!fp)return;lds[url]=true;
   fp.then(ab=>{const done=buf=>{bufs[url]=buf;lds[url]=false;if(edmU===url){edmBuf=buf;play()}},fail=()=>{lds[url]=false;bads[url]=true;if(edmU===url){edmBad=true;edm=false}};
@@ -1428,7 +1428,7 @@ const au=(()=>{
     ctx=new AC();master=ctx.createGain();master.gain.value=muted?0:.8;
     const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
     lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=14000;
-    mbus=ctx.createGain();mbus.gain.value=.5;mbus.connect(lp);lp.connect(master);
+    mbus=ctx.createGain();mbus.gain.value=.75;mbus.connect(lp);lp.connect(master);
     sbus=ctx.createGain();sbus.gain.value=.65;sbus.connect(master);try{const L=Math.floor(ctx.sampleRate*1.7),ib=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}const cv=ctx.createConvolver();cv.buffer=ib;const rg=ctx.createGain();rg.gain.value=.32;sbus.connect(cv);cv.connect(rg);rg.connect(master)}catch(e){}
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
    }
@@ -1508,7 +1508,7 @@ const au=(()=>{
   lp.frequency.setTargetAtTime(paused?500:sm>0?900:slowT>0?700:14000,ctx.currentTime,.05);
   while(!edm/*EDM-OPTION*/&&nextT<ctx.currentTime+.15){sched(stp,nextT,ed);nextT+=ed;stp++;if(stp>=128){stp=0;loopN++}}
  }
- function start(){init();if(!ctx)return;const t=ctx.currentTime;mbus.gain.cancelScheduledValues(t);mbus.gain.setValueAtTime(.5,t);stp=0;loopN=0;on=true;nextT=t+.35;clearInterval(timer);timer=setInterval(tick,25);tick()}
+ function start(){init();if(!ctx)return;const t=ctx.currentTime;mbus.gain.cancelScheduledValues(t);mbus.gain.setValueAtTime(.75,t);stp=0;loopN=0;on=true;nextT=t+.35;clearInterval(timer);timer=setInterval(tick,25);tick()}
  function stop(){on=false;clearInterval(timer);timer=null;if(ctx){const t=ctx.currentTime;mbus.gain.setTargetAtTime(0,t,.04);lp.frequency.setTargetAtTime(14000,t,.05)}}
  /* Soundeffekte */
  /* epische Helfer: Sub-Boom, Fanfaren-Blech, Glitzer */
@@ -1556,7 +1556,7 @@ const au=(()=>{
  addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&inMenu()){init();setMuted(!muted)}});/*M nur in Menues*/
  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
  setMuted(muted);
- return{edmSet,edmGo,isEdm:()=>edm,isBad:()=>edmBad,init,start,stop,sfx,pause:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.22,ctx.currentTime,.06)}catch(e){}},resume:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.5,ctx.currentTime,.06)}catch(e){}},toggle:()=>{init();setMuted(!muted)},muted:()=>muted};
+ return{edmSet,edmGo,isEdm:()=>edm,isBad:()=>edmBad,init,start,stop,sfx,pause:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.33,ctx.currentTime,.06)}catch(e){}},resume:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.75,ctx.currentTime,.06)}catch(e){}},toggle:()=>{init();setMuted(!muted)},muted:()=>muted};
 })();
 /*END*/
 /* ===== HINTERGRUND-LEBEN: Figuren, Gags, Wetter, Reaktionen, Mini-Quests ===== */
