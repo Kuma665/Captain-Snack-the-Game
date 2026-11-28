@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-11-28g',
+ ver:'v2026-11-28h',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1776,7 +1776,7 @@ function effDraw(){if(st!=='play')return;const cy=p.y-(p.duck&&p.y>=G?15:32);
  if(waveT>0){const f=p.x+(1-waveT/40)*(W-p.x+90),g=x.createLinearGradient(f-110,0,f,0);g.addColorStop(0,'rgba(120,200,255,0)');g.addColorStop(1,'rgba(120,200,255,.55)');x.fillStyle=g;x.fillRect(f-110,41,110,G-41);x.fillStyle='rgba(235,248,255,.85)';x.fillRect(f-3,41,3,G-41)}
  if(magT>0)magFx(cy);
  if(shield)shieldFx(cy);else shA=0;}
-function dogHud(){if(chase===null||paused)return;const jump=chase>=20&&!dogR,pul=Math.sin(frame*.5),wt=dogD?TXT.dogAgain:TXT.dogSniff;x.save();x.textAlign='center';x.lineJoin='round';
+function dogHud(){if(chase===null||paused||st!=='play')return;const jump=chase>=20&&!dogR,pul=Math.sin(frame*.5),wt=dogD?TXT.dogAgain:TXT.dogSniff;x.save();x.textAlign='center';x.lineJoin='round';
  if(!jump){x.font='bold 30px Georgia,serif';x.lineWidth=6;x.strokeStyle='#2b1a12';x.fillStyle='#fff';x.strokeText(wt,W/2,215);x.fillText(wt,W/2,215)}
  else{const sc=1+pul*.06;x.translate(W/2,235);x.scale(sc,sc);x.font='bold 64px Georgia,serif';x.lineWidth=10;x.strokeStyle='#2b1a12';x.strokeText('SPRING!',0,0);x.fillStyle=pul>0?'#ffe45a':'#ff4a4a';x.fillText('SPRING!',0,0);x.font='bold 20px Trebuchet MS,sans-serif';x.lineWidth=5;x.strokeText('sonst beisst der Hund!',0,34);x.fillStyle='#fff';x.fillText('sonst beisst der Hund!',0,34)}
  x.restore()}
