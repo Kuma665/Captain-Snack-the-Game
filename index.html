@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-11-28h',
+ ver:'v2026-11-28i',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1849,8 +1849,8 @@ function shopUI(){
   x.fillStyle=can?'rgba(224,168,46,.22)':'rgba(0,0,0,.06)';x.beginPath();x.arc(cx,b+42,31,0,7);x.fill();
   x.save();if(!can)x.globalAlpha=.55;offIco(o.k,cx,b+42,1.15);x.restore();
   x.textAlign='center';x.fillStyle=can?'#3b2616':'#6e6656';x.font='bold 17px Trebuchet MS,sans-serif';x.fillText(T.t,cx,b+92);
-  x.font='13px Trebuchet MS,sans-serif';x.fillText(T.d[0],cx,b+109);
-  if(o.k==='box'){const K2=[];if(lives<5)K2.push('life');if(!shield)K2.push('shield');K2.push('fire','mag','pts');K2.forEach((k,j)=>offIco(k,cx+(j-(K2.length-1)/2)*26,b+122,.42))}else x.fillText(T.d[1],cx,b+125);
+  x.font='13px Trebuchet MS,sans-serif';x.fillText(T.d[0],cx,b+107);
+  if(o.k==='box'){const K2=[];if(lives<5)K2.push('life');if(!shield)K2.push('shield');K2.push('fire','mag','pts');K2.forEach((k,j)=>offIco(k,cx+(j-(K2.length-1)/2)*25,b+126,.36))}else x.fillText(T.d[1],cx,b+125);
   {const s=!ok?o.no():miss>0?TXT.sh.miss.replace('{n}',miss):o.k==='life'?TXT.sh.left.replace('{n}',3-lifeBought):'';if(s){x.font='bold 13px Trebuchet MS,sans-serif';x.fillStyle=!can?'#b0121f':'#7a6a50';x.fillText(s,cx,b+143)}}
   if(cf){rr(cx-52,b+148,104,24,12,'#2f9a3f','#14501f');x.fillStyle='#fff';x.font='bold 15px Trebuchet MS,sans-serif';x.fillText(TXT.sh.buy,cx,b+165)}
   else{x.font='bold 16px Trebuchet MS,sans-serif';const pw=x.measureText(''+o.c()).width+40;rr(cx-pw/2,b+148,pw,24,12,can?'#3b2616':'#8d8571');icoBag(cx-pw/2+15,b+160,.75);x.textAlign='left';x.fillStyle='#fff';x.fillText(''+o.c(),cx-pw/2+27,b+166);x.textAlign='center'}}
