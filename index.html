@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-11-28n',
+ ver:'v2026-11-29',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -857,7 +857,7 @@ function hudDraw(){
  {const fr=cm>=5?1:(combo%3)/3;rr(W/2-60,33,120,4,2,'rgba(0,0,0,.55)');if(fr>0)rr(W/2-60,33,120*fr,4,2,cm>=5?(frame%10<5?'#ffd23c':'#fff3a8'):'#e0a82e')}
  const rb=best>0&&Math.floor(score)>best&&st==='play';plq(W-150,6,142,28,rb&&frame%30<20);icoCup(W-131,20,1);x.textAlign='right';x.font='bold 19px Trebuchet MS,sans-serif';x.fillStyle=rb?'#ffd86a':'#f6ead6';x.fillText(String(Math.floor(best)),W-20,27);
  for(let k=FLY.length-1;k>=0;k--){const f=FLY[k];if(!paused)f.t++;const e=Math.min(1,f.t/26),q=e*e*(3-2*e),tx=W/2-54,ty=18,cx=f.x+(tx-f.x)*q,cy=f.y+(ty-f.y)*q-Math.sin(q*Math.PI)*60,sc=1-.55*q;
-  x.save();x.translate(cx,cy);x.scale(sc,sc);x.translate(-cx,-cy);item({s:f.s,x:cx,y:cy,got:1});x.restore();
+  x.save();x.translate(cx,cy);x.scale(sc,sc);x.translate(-cx,-cy);item({s:f.s,x:cx,y:cy,got:1,ph:f.ph||(f.ph=.01+Math.random()*6)});/*Phase pro Flug fest, sonst flackert das Funkeln (auch in der Pause)*/x.restore();
   if(e>=1){FLY.splice(k,1);hudPop=12;for(let j=0;j<5;j++){const a=j/5*6.28;PT.push({k:'star',x:tx,y:ty,vx:Math.cos(a)*2,vy:Math.sin(a)*2,l:16,L:16,c:'#fff3b0',r:1.6,a:0,va:.3,g:0})}}}
  if(FLY.length>10)FLY.splice(0,FLY.length-10)}
 const PAPER=(()=>{const c=document.createElement('canvas');c.width=600;c.height=340;const g=c.getContext('2d'),rn=n=>{n=Math.sin(n*91.7+17.3)*43758.5453;return n-Math.floor(n)};
