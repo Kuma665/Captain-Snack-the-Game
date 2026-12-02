@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-02',
+ ver:'v2026-12-02b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1567,8 +1567,8 @@ const au=(()=>{
 })();
 /*END*/
 /* ===== HINTERGRUND-LEBEN: Figuren, Gags, Wetter, Reaktionen, Mini-Quests ===== */
-const CHS={},SAY=["Auf geht's!",'Lauf, Captain!','Los, los!','Mensch, lauf!','Göppingen lebt!','Respekt, Captain!','Snack-König!','Läuft bei dir!'],
-SAYF={kind:['Mama, ein Pirat!','Cooler Hut!'],paar:['Schönster Platz der Stadt.','Bitte nicht stören!'],eis:['Eis gegen Snacks?','Eis für den Captain?'],fan:['Hopp, hopp!','Auf geht\x27s, Team!','Heute gewinnen wir!'],schaffner:['Zurückbleiben bitte!','Nächster Halt: Göppingen!'],bahner:['Der RE nach Ulm kommt gleich.','Alle einsteigen, bitte!'],musik:['Ein Lied für Göppingen!','Das Publikum liebt mich!'],jogger:['Einmal Fils und zurück!','Läuft!'],angler:['Geduld ist alles.','Ein Fisch! ...ach, nur ein Schuh.'],wachen:["Hier geht's zum Schloss!",'Halt! Ach, lauf ruhig.'],touri:['Wie schön hier!','Das Schloss ist toll!'],wand:['Hoch zum Kaiserberg!','Barbarossa wartet!'],picnic:['Vesper mit Aussicht!'],pendler:['Mein Zug! Mein Zug!']};
+const CHS={},SAY=["Auf geht's!",'Lauf, Captain!','Los, los!','Respekt, Captain!','Snack-König!','Läuft bei dir!'],
+SAYF={kind:['Mama, ein Pirat!','Cooler Hut!','Mama, guck mal!','Ich will auch Snacks!'],paar:['Schönster Platz der Stadt.','Bitte nicht stören!','Hast du das gesehen?','So schnell rennst du nie für mich.'],eis:['Eis gegen Snacks?','Eis für den Captain?','Langsam, sonst schmilzt\x27s!'],fan:['Hopp, hopp!','Auf geht\x27s, Team!','Heute gewinnen wir!','Den nehmen wir ins Team!'],schaffner:['Zurückbleiben bitte!','Nächster Halt: Göppingen!','Fahrkarte, bitte! ... Weg ist er.'],bahner:['Der RE nach Ulm kommt gleich.','Alle einsteigen, bitte!','Der ist schneller als unser Zug!'],musik:['Ein Lied für Göppingen!','Das Publikum liebt mich!','Bleib doch mal stehen!'],jogger:['Einmal Fils und zurück!','Läuft!','Hey, nicht so schnell!','Angeber!'],angler:['Geduld ist alles.','Ein Fisch! ...ach, nur ein Schuh.','Du verscheuchst mir die Fische!'],wachen:["Hier geht's zum Schloss!",'Halt! Ach, lauf ruhig.','Hier wird nicht gerannt!'],touri:['Wie schön hier!','Das Schloss ist toll!','Schnell, ein Foto! ... Verwackelt.'],wand:['Hoch zum Kaiserberg!','Barbarossa wartet!','Gleich sind wir oben!'],picnic:['Vesper mit Aussicht!','Finger weg von meiner Brezel!','Magst du ein Stück?'],pendler:['Mein Zug! Mein Zug!','Warte auf mich!','Schon wieder zu spät!']};
 const wt=s=>{const[a,b,e]=stg2();return(a===s?1-e:0)+(b===s&&a!==b?e:0)};
 const QQ={k:'',sc:0,sn:0,act:0,have:0,done:0};
 const QD=[['Straßenmusiker',0,'Chili-Chips'],['Pendler',1,'einen Drink'],['Angler',2,'Bärchen'],['Brautpaar',3,'ein Plüschtier'],['Wanderer',1,'einen Drink']];
