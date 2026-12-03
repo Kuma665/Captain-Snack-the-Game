@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-03',
+ ver:'v2026-12-03b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -54,7 +54,7 @@ const ROT=matchMedia('(orientation:portrait)');
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140d0b;--ink:#f6ead6;--base:#140d0b;--veil:26%}}
 :root[data-theme="dark"]{--bg:#140d0b;--ink:#f6ead6;--base:#140d0b;--veil:26%}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--sky1) 38%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--sky0) var(--veil),var(--base)),var(--base) 88%) fixed,var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;user-select:none}
+body{background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--sky1) 38%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--sky0) var(--veil),var(--base)),var(--base) 88%) fixed,var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;user-select:none}
 h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(18px,4vw,28px);margin:0;letter-spacing:.5px}
 #lg{display:block;height:clamp(34px,7vw,54px);width:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28)) drop-shadow(0 0 18px color-mix(in srgb,var(--sky1) 60%,transparent))}
 h1{display:flex;flex-direction:column;align-items:center;gap:0}
@@ -123,6 +123,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyN'&&inGame())skipStage();if(e.cod
 addEventListener('keyup',e=>{if(e.code==='ArrowDown'&&!paused&&cd<=0)p.duck=false;if(e.code==='Space'||e.code==='ArrowUp')cutJump()});
 let dkPid=-1;document.addEventListener('pointerdown',e=>{e.preventDefault();if(shopOn){shopClick(e);return}if(paused){menuClick(e);return}if(st==='over'||st==='start'){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(mx<330||mx>570||my<214||my>272)return}if(e.pointerType==='touch'&&st==='play'&&cd<=0&&e.clientX<innerWidth/2){p.duck=true;dkPid=e.pointerId;return}jump()});
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{if(e.pointerId===dkPid){dkPid=-1;if(!paused&&cd<=0)p.duck=false}});
+addEventListener("contextmenu",e=>e.preventDefault());/*Langdruck-Menue sperren (Ducken = langes Halten)*/
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{cutJump()});
 let cr=0;
 /*HINDERNIS-BAUSTEINE: handgebaute Abfolgen, gemischt mit Einzel-Zufall. Zeit in Frames = wann die Vorderkante beim Spieler ist (bei jedem Tempo gleich fair), '+' = direkt anschliessend.
