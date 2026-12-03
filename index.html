@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-03b',
+ ver:'v2026-12-03c',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1088,15 +1088,16 @@ const loB=document.createElement('canvas');loB.width=LOW;loB.height=LOH;const lx
 function resK(){const n=performance.now();if(kT&&st==='play'&&!paused){const d=n-kT;if(d<100){kS+=d;kN++;if(kN>=120){if(kS/kN>19&&KM>1){KM=Math.max(1,KM-.5);kW=0}kS=kN=0}}}kT=n;
  if(!kW)kW=cv.clientWidth||900;const k=Math.max(1,Math.min(KM,Math.round(kW*(window.devicePixelRatio||1)/900*4)/4));
  if(k!==K){K=k;LOW=Math.round(900*K);LOH=Math.round(400*K);for(const c of[cv,lo,lo2,loB]){c.width=LOW;c.height=LOH}}}
-const _bgOrig=bg;bg=function(){_bgOrig();bgFx();lxb.imageSmoothingEnabled=true;lxb.clearRect(0,0,LOW,LOH);lxb.drawImage(cv,0,0);x.clearRect(0,0,900,400);TL=2};
+const lumC=document.createElement('canvas').getContext('2d');let lumM={},lumN=0;/*einmalig, nicht pro Bild (GC-Haenger)*/
+const cpy=(c,s)=>{c.globalCompositeOperation='copy';c.drawImage(s,0,0);c.globalCompositeOperation='source-over'};/*Ebene kopieren ohne extra clearRect*/
+const _bgOrig=bg;bg=function(){_bgOrig();bgFx();lxb.imageSmoothingEnabled=true;cpy(lxb,cv);x.clearRect(0,0,900,400);TL=2};
 const _draw2=draw;
 draw=function(){
  resK();x.setTransform(K,0,0,K,0,0);TX.length=0;x.fillText=rec('f');x.strokeText=rec('s');
  _draw2();
  delete x.fillText;delete x.strokeText;
- lx.clearRect(0,0,LOW,LOH);lx.imageSmoothingEnabled=true;lx.drawImage(cv,0,0);quant(lx);
- x.clearRect(0,0,900,400);if(PL)cap();
- lx2.clearRect(0,0,LOW,LOH);lx2.imageSmoothingEnabled=true;lx2.drawImage(cv,0,0);quant(lx2);
+ lx.imageSmoothingEnabled=true;cpy(lx,cv);
+ const pl2=PL;if(pl2){x.clearRect(0,0,900,400);cap();lx2.imageSmoothingEnabled=true;cpy(lx2,cv)}
  const am=shk*.5,sx=Math.round((Math.random()-.5)*am)*2,sy=Math.round((Math.random()-.5)*am)*2;shk*=.9;if(shk<.4)shk=0;
  {const tz=(st==='play'&&!paused&&lives>0)?1+(mult()>=5?.06:mult()===4?.025:0)+(sm>0?.045*Math.min(1,sm/10):0):1;
   Zm+=(tz-Zm)*.07;if(Math.abs(Zm-1)<.0005)Zm=1;
@@ -1104,8 +1105,7 @@ draw=function(){
  const zd=img=>{if(Zm<=1.0005){x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);return}
   x.save();x.beginPath();x.rect(0,41,900,359);x.clip();x.translate(zox,zoy);x.scale(Zm,Zm);x.translate(-zox,-zoy);x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore();
   x.save();x.beginPath();x.rect(0,0,900,41);x.clip();x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore()};
- const lumC=document.createElement('canvas').getContext('2d'),lumM={};
- const lum=s=>{if(typeof s!=='string')return .5;if(s in lumM)return lumM[s];lumC.fillStyle='#000';lumC.fillStyle=s;const v=lumC.fillStyle;let r=0,g=0,b=0;
+ const lum=s=>{if(typeof s!=='string')return .5;if(s in lumM)return lumM[s];if(++lumN>400){lumM={};lumN=1}lumC.fillStyle='#000';lumC.fillStyle=s;const v=lumC.fillStyle;let r=0,g=0,b=0;
   if(v[0]==='#'){r=parseInt(v.substr(1,2),16);g=parseInt(v.substr(3,2),16);b=parseInt(v.substr(5,2),16)}else{const q=v.match(/[\d.]+/g)||[0,0,0];r=+q[0];g=+q[1];b=+q[2]}
   return lumM[s]=(.299*r+.587*g+.114*b)/255};
  const txt=L=>{const dim=L===2&&(st!=='play'||paused),R=paused?[240,660,52,378]:[170,730,100,290];
@@ -1125,7 +1125,7 @@ draw=function(){
  txt(0);
  x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;zd(lo);x.restore();
  txt(2);
- x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;zd(lo2);
+ x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;if(pl2)zd(lo2);
  x.drawImage(FX,0,0);
  if(shk>1){x.fillStyle='rgba(200,16,46,'+Math.min(.3,shk/80)+')';x.fillRect(0,0,900,400)}
  x.restore();
