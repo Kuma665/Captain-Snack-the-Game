@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-02c',
+ ver:'v2026-12-03',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -1919,7 +1919,8 @@ function polish(){
  x.save();x.textAlign='center';x.font='bold 17px Trebuchet MS,sans-serif';x.lineWidth=3;x.strokeStyle='rgba(20,10,5,.75)';
  for(let k=FT.length-1;k>=0;k--){const f=FT[k];f.t--;f.y-=.8;if(f.t<=0){FT.splice(k,1);continue}x.globalAlpha=Math.min(1,f.t/18);if(!f.T)f.T=f.t+1;const ag=f.T-f.t,sc=ag<9?.4+.6*ease(ag/9):1;x.save();x.translate(f.x,f.y);x.scale(sc,sc);x.strokeText(f.s,0,0);x.fillStyle=f.c;x.fillText(f.s,0,0);x.restore()}
  x.restore()}
-{const _d3=draw;draw=function(){_d3();if(st==='play'&&!paused)polish();if(shopOn)shopUI();else shT=0;if(!paused)puT=0}}
+let seaHook=null;/*Event-Deko vor polish(): Combo, schwebende Texte und Kiosk liegen darueber*/
+{const _d3=draw;draw=function(){_d3();if(seaHook)seaHook();if(st==='play'&&!paused)polish();if(shopOn)shopUI();else shT=0;if(!paused)puT=0}}
 /* Warnhinweis: Proviant-Stopp ploppt gleich auf */
 {const _dw=draw;draw=function(){_dw();if(st==='play'&&!paused&&!shopOn&&pendShop){const a=Math.min(1,(shopWarn>0?120-shopWarn:20)/12),pu=.5+.5*Math.sin(frame*.25),h=34,by=G+22-(1-a)*30;
  const tx=shopWarn>0?'\u{1F6D2} Proviant-Stopp gleich! Shop öffnet sich in '+Math.ceil(shopWarn/60)+' s':'\u{1F6D2} Proviant-Stopp, sobald die Bahn frei ist';
@@ -2154,7 +2155,7 @@ function drawSeason(){
 function seasonLayer(){{const nw=performance.now();if(!paused&&seaL)seaT+=Math.min(100,nw-seaL);seaL=nw}if(SEASON&&!shopOn)drawSeason();
  const a=skinToast&&!paused?Math.min(1,(2200-(Date.now()-skinToast))/400):0;
  if(a>0){x.save();x.globalAlpha=a;x.font='bold 15px Trebuchet MS,sans-serif';x.textAlign='center';const tx='Event: '+SKIN_LBL[skinPick]+(skinPick==='auto'&&SEA?' \u2013 '+SEA.name:''),w=x.measureText(tx).width+30;rr(W/2-w/2,334,w,28,14,'rgba(20,13,11,.88)','#e0a82e');x.fillStyle='#ffe9b0';x.fillText(tx,W/2,353);x.restore()}}
-{const _ds=draw;draw=function(){_ds();seasonLayer()}}
+seaHook=seasonLayer;
 /*/SEASONS*/
 let lastT=0,acc=0;const STEP=1000/60;
 /*?fps=1: Messanzeige (Bilder/s, laengster Abstand, K) fuer Ruckel-Tests am Handy*/
