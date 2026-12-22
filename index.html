@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23',
+ ver:'v2026-12-23b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -33,7 +33,7 @@ const TXT={
   rain:{t:'Snack-Regen',d:['10 Snacks fliegen','dir entgegen'],no:''},
   box:{t:'Überraschung',d:['Eins davon für dich:',''],no:''},
   boxR:{life:'Ein Extra-Herz!',shield:'Ein Schutzschild!',fire:'5 Sekunden Feuer!',mag:'7 Sekunden Magnet!',pts:'150 Punkte!'}},
- hkTip:{pc:'In der Luft nochmal drücken und halten: Enterhaken!',touch:'Springen, in der Luft rechts nochmal tippen und halten!',pad:'In der Luft nochmal {ok} drücken und halten!'},hkHold:'Festhalten!',hkLet:'Jetzt loslassen!',hkOk:'Perfekter Schwung!',
+ hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',
  near:'Knapp!',dogDodge:'Ausgewichen!',dogAgain:'Er gibt nicht auf!',dogSniff:'Ein Hund wittert dich!',
  /*Item-Erklaerung: Anleitung -> Items (s/s2 = Index in SNACK, sp = leuchtend/Power-up) und Hinweis beim ersten Fund*/
  itBtn:'Items',itTitle:'Snacks & Power-ups',itNew:'Neu:',itL:'Snacks',itR:'Leuchtend = Power-up',
@@ -118,11 +118,11 @@ let sm=0,nmCd=0,lm=1,bump=0;let slowT=0,chase=null;let spawnT=90;let combo=0;con
 const SNACK=[{n:'Chili-Chips',c:'#7a1fa2',pts:10},{n:'Drink',c:'#d11a2a',pts:10},{n:'Bärchen',c:'#2fbf4a',pts:10},{n:'Plüsch',c:'#ff8fc0',pts:25},{n:'Feuer-Nudeln',c:'#ff3b5c',pts:20},{n:'Squishy',c:'#ff8fcf',pts:15}];
 function reset(){hkReset();duckS=0;skForce=0;lifeReset();fireT=fireCd=hiJ=magT=squT=waveT=waveCd=0;shield=false;lifeBought=0;shBought=0;shopOn=false;pendShop=false;shopWarn=0;lap=0;lapOff=0;sumS=-1;sumDone=false;lapNow=false;SB=[[-1e9,0]];skF=false;skB=0;skW=0;lastSt=0;ws0=ws;tjAt=0;tdAt=0;tutNear=false;p={x:110,y:G,vy:0,j:0,duck:false};obs=[];items=[];speed=6;score=0;coins=0;combo=0;spawnT=90;patN=0;patL=-1;patR=0;slowT=0;sm=0;nmCd=0;lm=1;bump=0;PT=[];chase=null;lives=3;inv=0;baseSp=4.2;buf=0;slT=0;dogOut=null;dogN=0;dogR=0;dogD=0;slAcc=0;cmbSp=1;frame=0;fire=0;dk=false;shk=0;frz=0;cd=0;st='play';au.start();au.sfx('start')}
 let buf=0,slT=0,dogHold=0,dogOut=null,dogN=0,dogR=0,dogD=0;
-function jump(){au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn()||hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr)airPuff();else if(gr)puff(4,1.6,'rgba(214,204,188,.8)',3)}else buf=10}
-function cutJump(e){if(hkOn()){if(!e||hk.pid===null||hk.pid===e.pointerId)hk.rq=1;return}if(hk&&hk.on===2&&p.y<G)return;if(st==='play'&&p.vy<-7)p.vy=-7}
+function jump(){au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn())return;hkHd=true;hkPid=null;if(hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr)airPuff();else if(gr)puff(4,1.6,'rgba(214,204,188,.8)',3)}else buf=10}
+function cutJump(e){if(!e||hkPid===null||hkPid===e.pointerId)hkHd=false;if(hkOn()){if(!e||hk.pid===null||hk.pid===e.pointerId)hk.rq=1;return}if(hk&&hk.on===2&&p.y<G)return;if(st==='play'&&p.vy<-7)p.vy=-7}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&inGame())skipStage();if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!(e.repeat&&hk))jump()}if(e.code==='ArrowDown'&&!paused&&!shopOn&&cd<=0)p.duck=true});
 addEventListener('keyup',e=>{if(e.code==='ArrowDown'&&!paused&&cd<=0)p.duck=false;if(e.code==='Space'||e.code==='ArrowUp')cutJump()});
-let dkPid=-1;document.addEventListener('pointerdown',e=>{e.preventDefault();if(shopOn){shopClick(e);return}if(paused){menuClick(e);return}if(st==='over'||st==='start'){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(mx<330||mx>570||my<214||my>272)return}if(e.pointerType==='touch'&&st==='play'&&cd<=0&&e.clientX<innerWidth/2){p.duck=true;dkPid=e.pointerId;return}const h0=hkOn();jump();if(!h0&&hkOn())hk.pid=e.pointerId});
+let dkPid=-1;document.addEventListener('pointerdown',e=>{e.preventDefault();if(shopOn){shopClick(e);return}if(paused){menuClick(e);return}if(st==='over'||st==='start'){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(mx<330||mx>570||my<214||my>272)return}if(e.pointerType==='touch'&&st==='play'&&cd<=0&&e.clientX<innerWidth/2){p.duck=true;dkPid=e.pointerId;return}if(hkOn())return;jump();hkPid=e.pointerId;if(hkOn())hk.pid=e.pointerId});
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{if(e.pointerId===dkPid){dkPid=-1;if(!paused&&cd<=0)p.duck=false}});
 addEventListener("contextmenu",e=>e.preventDefault());/*Langdruck-Menue sperren (Ducken = langes Halten)*/
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{cutJump(e)});
@@ -180,11 +180,11 @@ function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 let rp=0;
 /*ENTERHAKEN: hk={x Hakenpunkt, on 0 frei|1 schwingt|2 benutzt}. Gefuehrter Schwung: Captain bleibt bei p.x, nur p.y folgt der Bahn, die Welt laeuft mit speed weiter (Tempo kann nie einbrechen).
   Zeiten in Frames: HKA Greif-Fenster vor dem Haken, HKB Aufschwung danach, HKC freie Bahn nach dem Haken; HKL/HKE tiefster/hoechster Punkt. Losgelassen wird ueber hk.rq erst in hkStep (Pause, Standbild)*/
-let hk=null,hkPend=false,hkR=0,hkF=0,hkF0=0,hkOk=0;try{hkOk=+localStorage.getItem('cshk')||0}catch(e){}
+let hk=null,hkHd=false,hkPid=null,hkPend=false,hkR=0,hkF=0,hkF0=0,hkOk=0;try{hkOk=+localStorage.getItem('cshk2')||0}catch(e){}
 const HKY=104,HKA=34,HKB=26,HKC=100,HKL=286,HKE=212,HKT=34;
 const hkOn=()=>!!hk&&hk.on===1,hkGold=()=>hkOn()&&(hk.t-hk.n1)/HKB>=.45,hkNear=()=>{if(!hk||hk.on)return false;const n=(hk.x-p.x)/speed;return n>=2&&n<=HKA};
-function hkReset(){hk=null;hkPend=false;hkR=hkF=0}
-function hkGrab(){if(!hkNear()||p.y>=G-12)return false;hk.on=1;hk.t=0;hk.rq=0;hk.pid=null;hk.n1=Math.max(12,(hk.x-p.x)/speed);hk.y0=p.y;hk.v0=Math.max(-7,Math.min(5,p.vy));hkF=0;sq=-.1;au.sfx('hook');vib(15);return true}
+function hkReset(){hk=null;hkHd=false;hkPid=null;hkPend=false;hkR=hkF=0}
+function hkGrab(){if(!hkNear()||p.y>=G-12)return false;hk.on=1;hk.t=0;hk.rq=0;hk.pid=hkPid;hk.n1=Math.max(12,(hk.x-p.x)/speed);hk.y0=p.y;hk.v0=Math.max(-7,Math.min(5,p.vy));hkF=0;sq=-.1;au.sfx('hook');vib(15);return true}
 /*neuer Haken: hinter dem letzten Hindernis mit Platz zum Landen und Abspringen; Snacks entlang von Schwung und Flug*/
 function hkPlace(){let r=W+60;for(const o of obs)r=Math.max(r,o.x+o.w+62*speed);hk={x:r,on:0};hkPend=false;
  [[6,250],[18,205],[38,95],[56,195]].forEach(([f,y],i)=>items.push({s:SNACK[i%2?2:1],x:r+f*speed,y,hk:1}))}
@@ -195,6 +195,7 @@ function hkStep(){
  else if(!hkOn())hkR=Math.abs(hkR)<.01?0:hkR*.8;
  if(!hk)return false;
  hk.x-=speed;
+ if(!hk.on&&hkHd&&p.y<G-40&&p.vy>-8)hkGrab();/*Sprung gehalten: Haken greift von selbst*/
  /*keine neuen Hindernisse, die vor dem Ende der freien Bahn ankaemen*/
  const b=gst()===1,ar=Math.min((W+20-p.x)/(speed+(b?1.4:0)),b?(W+300-p.x)/(speed+3.2):1e9);
  if(ar<(hk.x-p.x)/speed+HKC)spawnT=Math.max(spawnT,2);else if(hk.x<-80&&hk.on!==1){hk=null;return false}
@@ -202,7 +203,7 @@ function hkStep(){
  hk.t++;
  if(hk.rq||hk.t>hk.n1+HKB+8){const ok=hk.rq&&hkGold();hk.on=2;p.j=1;
   if(ok){p.vy=-11;hkF=HKT;hkF0=hkR;const g=50*mult();score+=g;FT.push({x:p.x+165,y:p.y-60,t:60,s:TXT.hkOk+' +'+g,c:'#ffd23c'});burst(p.x,p.y-50,'#ffd23c');au.sfx('combo',4);vib(25);
-   if(hkOk<3){hkOk++;try{localStorage.setItem('cshk',hkOk)}catch(e){}}}
+   if(hkOk<3){hkOk++;try{localStorage.setItem('cshk2',hkOk)}catch(e){}}}
   else{p.vy=hk.t<8?-7:-6;au.sfx('jump',1)}
   return false}
  let y;if(hk.t<=hk.n1){const u=hk.t/hk.n1,h=u*u*(3-2*u);y=hk.y0*(1-h)+HKL*h+(u*u*u-2*u*u+u)*hk.v0*hk.n1}
@@ -223,9 +224,14 @@ function hkDraw(){if(!hk||st!=='play')return;const a=hk.x,nr=hkNear(),gd=hkGold(
   x.beginPath();x.arc(ex,ey-4,6,-.4,Math.PI+.4);x.strokeStyle='#14161c';x.lineWidth=5;x.stroke();x.strokeStyle='#cfd6de';x.lineWidth=2.6;x.stroke()}
  x.beginPath();x.arc(a,HKY,9,0,7);x.strokeStyle='#26090a';x.lineWidth=7;x.stroke();x.strokeStyle=nr?'#9cff8a':'#ffd23c';x.lineWidth=4;x.stroke();
  x.restore()}
-/*Hinweis nur, bis der Schwung 3x geklappt hat*/
-function hkHint(){if(!hk||hk.on===2||hkOk>=3||st!=='play'||paused||hk.x>W-40||hk.x<p.x&&!hk.on)return;const t=hk.on?(hkGold()?TXT.hkLet:TXT.hkHold):TXT.hkTip[dev==='touch'||dev==='pad'?dev:'pc'];
- x.save();x.textAlign='center';x.fillStyle=hk.on&&hkGold()?'#ffd23c':'#ffffff';x.font='bold 20px Trebuchet MS,sans-serif';if(dev==='pad'&&!hk.on)padText(t,W/2,232,20,{align:'center',font:x.font,col:'#ffffff'});else x.fillText(t,W/2,232);x.restore()}
+/*Lernphase (bis 2x geschafft): Zeitlupe, solange man abspringen bzw. loslassen soll (Schleife loop())*/
+const hkSlow=()=>hkOk<2&&!!hk&&tj&&td&&(hkGold()||!hk.on&&p.y>=G-1&&hk.x>p.x+speed*5&&hk.x<p.x+speed*58);
+/*Grosse Ansage, bis der Schwung 3x geklappt hat*/
+function hkHint(){if(!hk||hk.on===2||hkOk>=3||st!=='play'||paused||hk.x>W-120||hk.x<p.x&&!hk.on)return;
+ const gd=hkGold(),now=gd||!hk.on&&hk.x<p.x+speed*58,t=hk.on?(gd?TXT.hkLet:TXT.hkHold):now?TXT.hkNow:TXT.hkSoon,sc=now?1+Math.sin(frame*.4)*.05:1;
+ x.save();x.translate(W/2,232);x.scale(sc,sc);x.textAlign='center';x.lineJoin='round';x.font='bold '+(now?46:30)+'px Georgia,serif';x.lineWidth=8;x.strokeStyle='#2b1a12';x.strokeText(t,0,0);x.fillStyle=gd?'#ffd23c':now?'#9cff8a':'#ffffff';x.fillText(t,0,0);
+ if(!hk.on){const s=TXT.hkTip[dev==='touch'||dev==='pad'?dev:'pc'];x.font='bold 19px Trebuchet MS,sans-serif';x.fillStyle='#ffffff';if(dev==='pad')padText(s,0,34,19,{align:'center',font:x.font,col:'#ffffff'});else x.fillText(s,0,34)}
+ x.restore()}
 function update(){rp+=.21*Math.min(1.7,Math.max(.85,speed/6));
  frame++;
  if(sumS>=0){const _sc=ws*.3;if(!sumDone&&(sumS+3)*180-_sc<=200){sumDone=true;sbNum='GIPFEL ERREICHT';sbName='Hohenstaufen \u2013 Kaiserberg!';sbn=210;au.sfx('stage');au.sfx('combo',5);flash=0}
@@ -2213,7 +2219,7 @@ let lastT=0,acc=0;const STEP=1000/60;
 /*?fps=1: Messanzeige (Bilder/s, laengster Abstand, K) fuer Ruckel-Tests am Handy*/
 const FPSD=/[?&]fps=1/.test(location.search)?(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:4px;top:4px;z-index:999;font:12px monospace;color:#0f0;background:rgba(0,0,0,.65);padding:2px 5px;pointer-events:none';document.body.appendChild(d);return d})():null;let fpsN=0,fpsT=0,fpsW=0;
 /*Takt: Toleranz .85*STEP gegen Zitter-Abstaende um 16,7 ms (sonst 0/2 Schritte im Wechsel); gezeichnet wird nur nach einem Schritt (120 Hz -> 60 Bilder/s statt doppelter Last)*/
-function loop(t){pad();const dt=t-lastT;acc+=Math.min(dt,100);lastT=t;let nS=0;while(acc>=STEP*.85){acc-=STEP;nS++;if(st==='play'&&!paused&&!shopOn){if(cd>0){cd--;if(cd>0&&cd%40===0)au.sfx('tick')}else if(frz>0)frz--;else if(sm>0){sm--;slAcc+=.3+.7*Math.pow(Math.abs(sm-18)/18,2);if(slAcc>=1){slAcc-=1;update()}}else update()}}if(ROT.matches&&st==='play'&&!paused)setPause(true,true);if(nS){draw();if(FPSD){fpsN++;if(dt<1000)fpsW=Math.max(fpsW,dt);if(t-fpsT>=1000){FPSD.textContent=fpsN+' fps · max '+Math.round(fpsW)+' ms · K '+K;fpsN=0;fpsW=0;fpsT=t}}}btnUpd();requestAnimationFrame(loop)}
+function loop(t){pad();const dt=t-lastT;acc+=Math.min(dt,100);lastT=t;let nS=0;while(acc>=STEP*.85){acc-=STEP;nS++;if(st==='play'&&!paused&&!shopOn){if(cd>0){cd--;if(cd>0&&cd%40===0)au.sfx('tick')}else if(frz>0)frz--;else if(sm>0){sm--;slAcc+=.3+.7*Math.pow(Math.abs(sm-18)/18,2);if(slAcc>=1){slAcc-=1;update()}}else if(hkSlow()){slAcc+=.4;if(slAcc>=1){slAcc-=1;update()}}else update()}}if(ROT.matches&&st==='play'&&!paused)setPause(true,true);if(nS){draw();if(FPSD){fpsN++;if(dt<1000)fpsW=Math.max(fpsW,dt);if(t-fpsT>=1000){FPSD.textContent=fpsN+' fps · max '+Math.round(fpsW)+' ms · K '+K;fpsN=0;fpsW=0;fpsT=t}}}btnUpd();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /*GRUNDAUSSTATTUNG: Version mit versteckten Credits, Zurueck-Taste, Wake Lock, Service-Worker*/
 document.getElementById('rotT').textContent=TXT.rot;
