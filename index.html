@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23c',
+ ver:'v2026-12-23d',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -231,6 +231,8 @@ function hkHint(){if(!hk||hk.on===2||hkOk>=3||st!=='play'||paused||hk.x>W-120||h
  x.save();x.translate(W/2,232);x.scale(sc,sc);x.textAlign='center';x.lineJoin='round';x.font='bold '+(now?46:30)+'px Georgia,serif';x.lineWidth=8;x.strokeStyle='#2b1a12';x.strokeText(t,0,0);x.fillStyle=gd?'#ffd23c':now?'#9cff8a':'#ffffff';x.fillText(t,0,0);
  if(!hk.on){const s=TXT.hkTip[dev==='touch'||dev==='pad'?dev:'pc'];x.font='bold 19px Trebuchet MS,sans-serif';x.fillStyle='#ffffff';if(dev==='pad')padText(s,0,34,19,{align:'center',font:x.font,col:'#ffffff'});else x.fillText(s,0,34)}
  x.restore()}
+/*Eigentempo je update(): Hindernis, Snack (auch fuer das Zwischenbild drawMid())*/
+const obV=o=>speed+(o.t==='train'?3.2:o.t==='crate'&&o.v===1?1.4:0)*speed/baseSp,itV=i=>speed+(i.tr?3.2*speed/baseSp:0);
 function update(){rp+=.21*Math.min(1.7,Math.max(.85,speed/6));
  frame++;
  if(sumS>=0){const _sc=ws*.3;if(!sumDone&&(sumS+3)*180-_sc<=200){sumDone=true;sbNum='GIPFEL ERREICHT';sbName='Hohenstaufen \u2013 Kaiserberg!';sbn=210;au.sfx('stage');au.sfx('combo',5);flash=0}
@@ -245,7 +247,7 @@ score+=speed*.08;
  if(chase!==null)spawnT=Math.max(spawnT,60);
  if(pendShop)spawnT=Math.max(spawnT,30);else if(--spawnT<=0){spawnT=Math.max(28,Math.round(([112,105,98,91,84][gst()]-Math.floor(speed*4))*.66*(1-Math.min(lap,3)*.05)*(gst()===1?1.3:1)));spawn()}
  const dn=p.duck&&p.y>=G;if(dn&&!dk){au.sfx('slide');slT=26}dk=dn;if(!dn)slT=0;else if(slT>0)slT--;const ph=dn?(slT>0?22:30):62,box={x:p.x-8,y:p.y-ph,w:16,h:ph};
- for(const o of obs){o.x-=speed;if(o.t==='crate')o.x-=[0,1.4,0,0,0][o.v|0]*speed/baseSp;if(o.t==='train')o.x-=3.2*speed/baseSp;if(o.pi&&!o.pg&&o.v===0&&o.x-p.x<230)o.pg=frame;
+ for(const o of obs){o.x-=obV(o);if(o.pi&&!o.pg&&o.v===0&&o.x-p.x<230)o.pg=frame;
   if(o.t==='sign'&&!o.ck){if(p.duck&&p.y>=G&&box.x+box.w>o.x+6&&box.x<o.x+o.w-6){if(!o.dk&&!o.nm&&frame-dkAt<=6&&nmCd<=0&&inv<=0)nearMiss(o);o.dk=1}if(o.x+o.w<p.x-10){o.ck=1}}
   const ob={x:o.x+(o.t==='train'?4:6),y:o.t==='sign'?-2000:G-o.h-(o.lf||0),w:o.w-(o.t==='train'?8:12),h:o.t==='sign'?(G-50)+2000:o.h-(o.t==='puddle'?4:0)};
   if(o.t==='puddle'){ob.y=G-6;ob.h=6}
@@ -258,7 +260,7 @@ score+=speed*.08;
  if(slowT>0){slowT--;if(frame%2===0)PT.push({x:p.x+Math.random()*26-13,y:p.y-(p.duck&&p.y>=G?10:12)-Math.random()*44,vx:0,vy:.3+Math.random()*.6,l:30,c:'rgba(100,185,255,1)',r:2.2+Math.random()*2})}if(inv>0)inv--;
  if(dogOut){dogOut.t++;dogOut.x-=speed+2.5+dogOut.t*.12;if(dogOut.x<-90||dogOut.t>120)dogOut=null}
  if(chase!==null){if(dogR){chase-=3.2;if(chase<=-30){dogR=0;dogHold=0}}else{const ahead=obs.some(o=>o.t==='sign'&&o.x+o.w>p.x-40&&o.x<p.x+speed*85+60);if(ahead&&chase<20&&++dogHold<=120)chase=Math.min(chase+1.05,19.9);else chase+=1.05}if(chase!==null&&!dogR){if(chase>=20&&chase-1.05<20)au.sfx('bark');if(chase>=p.x-20){slowT=0;if(p.y<G-14){dogD++;FT.push({x:p.x,y:p.y-90,t:50,s:TXT.dogDodge,c:'#ffffff'});au.sfx('jump',2);if(--dogN>0)dogR=1;else{chase=null;dogOut={x:p.x-20,t:0}}}else{chase=null;if(hurt())return}}}}/*Hund greift dogN-mal an (2, ab Abschnitt 2 dreimal), faellt nach jedem Ausweichen zurueck (dogR) und kommt mit neuer Vorwarnung wieder*/
- for(const i of items){i.x-=speed;if(i.tr)i.x-=3.2*speed/baseSp;if((magT>0||i.rn)&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230){i.x+=dx*.16;i.y+=dy*.16}}
+ for(const i of items){i.x-=itV(i);if((magT>0||i.rn)&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230){i.x+=dx*.16;i.y+=dy*.16}}
   if(!i.got&&hit(box,{x:i.x-26,y:i.y-26,w:52,h:52})){i.got=1;itSeen(i);coins++;combo++;if(FLY.length<10)FLY.push({x:i.x,y:i.y,s:i.s,t:0});qGot(i.s.n);if(i.s.n==='Feuer-Nudeln')noodleFx();burst(i.x,i.y,i.s.c);au.sfx('coin',combo,i.s.n==='Plüsch');const gain=i.s.pts*mult()*(i.sp?3:1);score+=gain;FT.push({x:i.x,y:i.y-14,t:44,s:'+'+gain,c:i.sp?'#ffd86a':'#ffffff'});msg=i.s.n+' +'+gain+(mult()>1?'  (x'+mult()+')':'');flash=30;if(i.sp){au.sfx('combo',5);snackFx(i.s.n)}if(i.s.n==='Chili-Chips'&&++fire%5===0){msg='Scharfe Chili-Chips! 🔥 Doppelte Punkte';score+=50;au.sfx('chili');shk=Math.max(shk,7);vib([30,40,30,40,60])}}}
  for(const i of items)if(i.x<=-40&&!i.got&&!i.hk)combo=0
  items=items.filter(i=>i.x>-40&&!i.got);
@@ -1194,7 +1196,7 @@ draw=function(){
 
 /*CAPTAIN-POSEN: capTarget() liefert je Zustand eine Zielpose, capTick() (1x je update()) blendet beim Wechsel den Unterschied zur gezeigten Pose weich aus (CPO), cap() zeichnet nur CPS.
   Index: 0/1 vorderes Bein Oberschenkel/Knie, 2/3 hinteres Bein, 4/5 vorderer Arm Schulter/Ellbogen, 6/7 hinterer Arm, 8 Rumpfneigung, 9 Kopf, 10 Bodenkontakt 0-1, 11 Ducken 0-1. Winkel: 0 = nach unten, + = nach vorn*/
-const CPS=new Float64Array(12),CPT=new Float64Array(12),CPO=new Float64Array(12),CPM=new Float64Array(12);
+const CPS=new Float64Array(12),CPT=new Float64Array(12),CPO=new Float64Array(12),CPM=new Float64Array(12),CPL=new Float64Array(12);
 let cpK=-1,cpV=0,cpAir=false,cpL=99,cpLA=0,capH=0,capC=0,cpX=0,cpY=0,cpVX=0,cpVY=0;
 const CPR=[.4,.7,.4,.7,.45,.3,.45,.3,.12,.12,.4,.4];/*groesste Aenderung je Frame*/
 const CPH=28,CPC=44;/*Dauer Taumeln / Jubel*/
@@ -1216,7 +1218,7 @@ function capTarget(T){const t=rp,air=p.y<G;let k;
  if(capC>0&&k!==4&&k!==5&&k!==1){k+=10;T[4]=-2.55+Math.sin(frame*.45)*.2;T[5]=-.12;T[9]-=.08}
  if(capH>0){const e=Math.min(1,(CPH-capH)/4)*capH/CPH,w=Math.sin(frame*.8);T[4]-=e*(.9+w*.5);T[6]+=e*(1.2-w*.5);T[8]-=e*.42;T[9]-=e*(.3+w*.1);T[0]+=e*.25;T[2]+=e*.2*w}
  return k}
-function capTick(){
+function capTick(){CPL.set(CPS);
  const air=p.y<G;if(cpAir&&!air){cpL=0;cpLA=Math.max(0,Math.min(1,(cpV-2)/11))}else if(cpL<99)cpL++;
  const k=capTarget(CPT),nw=k!==cpK||air&&cpAir&&Math.abs(p.vy-cpV)>4;
  for(let i=0;i<12;i++){if(cpK<0)CPO[i]=0;else{if(nw)CPO[i]=CPS[i]-CPT[i];CPO[i]*=i>9?.62:.8;
@@ -2253,7 +2255,13 @@ let lastT=0,acc=0;const STEP=1000/60;
 /*?fps=1: Messanzeige (Bilder/s, laengster Abstand, K) fuer Ruckel-Tests am Handy*/
 const FPSD=/[?&]fps=1/.test(location.search)?(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:4px;top:4px;z-index:999;font:12px monospace;color:#0f0;background:rgba(0,0,0,.65);padding:2px 5px;pointer-events:none';document.body.appendChild(d);return d})():null;let fpsN=0,fpsT=0,fpsW=0;
 /*Takt: Toleranz .85*STEP gegen Zitter-Abstaende um 16,7 ms (sonst 0/2 Schritte im Wechsel); gezeichnet wird nur nach einem Schritt (120 Hz -> 60 Bilder/s statt doppelter Last)*/
-function loop(t){pad();const dt=t-lastT;acc+=Math.min(dt,100);lastT=t;let nS=0;while(acc>=STEP*.85){acc-=STEP;nS++;if(st==='play'&&!paused&&!shopOn){if(cd>0){cd--;if(cd>0&&cd%40===0)au.sfx('tick')}else if(frz>0)frz--;else if(sm>0){sm--;slAcc+=.3+.7*Math.pow(Math.abs(sm-18)/18,2);if(slAcc>=1){slAcc-=1;update()}}else if(hkSlow()){slAcc+=.4;if(slAcc>=1){slAcc-=1;update()}}else update()}}if(ROT.matches&&st==='play'&&!paused)setPause(true,true);if(nS){draw();if(FPSD){fpsN++;if(dt<1000)fpsW=Math.max(fpsW,dt);if(t-fpsT>=1000){FPSD.textContent=fpsN+' fps · max '+Math.round(fpsW)+' ms · K '+K;fpsN=0;fpsW=0;fpsT=t}}}btnUpd();requestAnimationFrame(loop)}
+/*Zwischenbild: Zeitlupe laesst update() aus, der Rest slAcc (0-1) verschiebt Welt, Captain und Pose nur fuer dieses Bild weiter (sonst stehende Bilder = Ruckeln; Partikel bewegt draw() selbst); danach alles zurueck*/
+function midMove(f){ws+=speed*f;for(const o of obs)o.x-=obV(o)*f;for(const i of items)i.x-=itV(i)*f;if(hk)hk.x-=speed*f}
+const CPB=new Float64Array(12);
+function drawMid(){const f=slAcc;if(st!=='play'||paused||shopOn||f<.01){draw();return}
+ const y=p.y;CPB.set(CPS);midMove(f);p.y=Math.min(G,y+p.vy*f);for(let i=0;i<12;i++)CPS[i]+=(CPS[i]-CPL[i])*f;
+ draw();midMove(-f);p.y=y;CPS.set(CPB)}
+function loop(t){pad();const dt=t-lastT;acc+=Math.min(dt,100);lastT=t;let nS=0;while(acc>=STEP*.85){acc-=STEP;nS++;if(st==='play'&&!paused&&!shopOn){if(cd>0){cd--;if(cd>0&&cd%40===0)au.sfx('tick')}else if(frz>0)frz--;else if(sm>0){sm--;slAcc+=.3+.7*Math.pow(Math.abs(sm-18)/18,2);if(slAcc>=1){slAcc-=1;update()}}else if(hkSlow()){slAcc+=.4;if(slAcc>=1){slAcc-=1;update()}}else{slAcc=slAcc<.02?0:slAcc*.8;update()}}}if(ROT.matches&&st==='play'&&!paused)setPause(true,true);if(nS){drawMid();if(FPSD){fpsN++;if(dt<1000)fpsW=Math.max(fpsW,dt);if(t-fpsT>=1000){FPSD.textContent=fpsN+' fps · max '+Math.round(fpsW)+' ms · K '+K;fpsN=0;fpsW=0;fpsT=t}}}btnUpd();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /*GRUNDAUSSTATTUNG: Version mit versteckten Credits, Zurueck-Taste, Wake Lock, Service-Worker*/
 document.getElementById('rotT').textContent=TXT.rot;
