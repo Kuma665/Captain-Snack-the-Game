@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24e',
+ ver:'v2026-12-24f',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -809,10 +809,14 @@ const SNP=[
   stB(g,-14.4,-9.4,28.8,5.4,2.6,'#ff4b38',2);stL(g,[[-11,-7.6,-2,-7.6]],'rgba(255,255,255,.65)',1.3);
   stP(g,[[.6,-3.6],[2,-.4,5,2],[8.4,8,3.4,11.4],[0,13.4,-3.6,11.4],[-8,7.6,-4.2,2.6],[-3.6,4.4,-2.2,4.8],[-2.6,.4,.6,-3.6]],'#ff7a22',1.7);
   stP(g,[[.4,3.4],[4.6,7,2,10],[0,11.4,-2,10],[-4,7.4,.4,3.4]],'#ffe05a');stL(g,[[-9.4,-1.6,-7.8,8]],'rgba(255,255,255,.35)',2)},
- g=>{/*Squishy: Knautsch-Kaetzchen*/itCel(g,()=>{g.beginPath();g.moveTo(-14.6,6);g.bezierCurveTo(-16,-1,-14,-8,-13.4,-15);g.quadraticCurveTo(-8.6,-14.6,-5.4,-10.6);g.quadraticCurveTo(0,-12,5.4,-10.6);g.quadraticCurveTo(8.6,-14.6,13.4,-15);g.bezierCurveTo(14,-8,16,-1,14.6,6);g.quadraticCurveTo(13,14.6,0,14.6);g.quadraticCurveTo(-13,14.6,-14.6,6);g.closePath()},'#ffb0dc','#ee74b8');
-  stP(g,[[-11.4,-11.8],[-7.6,-10],[-10.6,-6.6]],'#ff6fae');stP(g,[[11.4,-11.8],[7.6,-10],[10.6,-6.6]],'#ff6fae');itE(g,-7.4,-5.8,3,1.5,'rgba(255,255,255,.85)',0,-.4);
-  itE(g,-5.6,1,2.2,2.9,SOL);itE(g,5.6,1,2.2,2.9,SOL);itE(g,-6.3,-.1,.9,1.1,'#fff');itE(g,4.9,-.1,.9,1.1,'#fff');itE(g,-10,5.4,2.6,1.6,'rgba(255,70,130,.5)');itE(g,10,5.4,2.6,1.6,'rgba(255,70,130,.5)');
-  g.strokeStyle=SOL;g.lineWidth=1.5;g.beginPath();g.moveTo(-2.8,4.6);g.quadraticCurveTo(-1.4,6.8,0,4.8);g.quadraticCurveTo(1.4,6.8,2.8,4.6);g.stroke();itStar(g,9,-12.6,5,2.4,5,'#ffd83c',1.5)}];
+ g=>{/*Squishy: Teigtasche (Dumpling) mit gedrehtem Zipfel, Falten und Gesicht*/const pf=()=>{g.beginPath();g.moveTo(-2.6,-12.4);g.bezierCurveTo(-6,-10.4,-17.4,-6,-17.4,4.6);g.bezierCurveTo(-17.4,13.4,-9.6,15.6,0,15.6);g.bezierCurveTo(9.6,15.6,17.4,13.4,17.4,4.6);g.bezierCurveTo(17.4,-6,6,-10.4,2.6,-12.4);g.closePath()};
+  itCel(g,()=>{g.beginPath();g.moveTo(-3.4,-10.6);g.bezierCurveTo(-6.4,-14.6,-3.4,-18.2,.6,-17.4);g.bezierCurveTo(4.8,-17.4,5.8,-13.6,3.4,-10.6);g.closePath()},'#fff6ea','#f3c3c6',2.1,-1,-1);
+  itCel(g,pf,'#fff6ea','#f3c3c6');g.save();pf();g.clip();
+  stL(g,[[-1.8,-12,-7,-8.6,-10.6,-2.6],[-.6,-12,-2.6,-8.4,-3.8,-4],[.6,-12,2.6,-8.4,3.8,-4],[1.8,-12,7,-8.6,10.6,-2.6]],'#d99aa2',1.5);
+  stL(g,[[-13.4,1.4,-12.6,-1.6]],'#fff',2.6);itE(g,-13.2,5,1.2,1.2,'#fff');g.restore();pf();g.strokeStyle=SOL;g.lineWidth=2.2;g.lineJoin='round';g.stroke();
+  stL(g,[[-1.2,-15.2,.8,-15.6,1.4,-13.6]],'#d99aa2',1.3);
+  itE(g,-5.4,4.4,1.9,2.4,SOL);itE(g,5.4,4.4,1.9,2.4,SOL);itE(g,-6,3.5,.8,.9,'#fff');itE(g,4.8,3.5,.8,.9,'#fff');itE(g,-9.6,8,2.5,1.6,'rgba(255,105,140,.6)');itE(g,9.6,8,2.5,1.6,'rgba(255,105,140,.6)');
+  g.beginPath();g.moveTo(-2.4,6.8);g.quadraticCurveTo(0,9.8,2.4,6.8);g.strokeStyle=SOL;g.lineWidth=1.4;g.lineCap='round';g.stroke()}];
 const snImg=k=>kImg('s'+k,2.2*K,stSp(56,66,28,g=>{g.translate(0,-28);SNP[k](g)}));
 /*Power-up: Strahlenkranz + Goldring in der Farbe der Wirkung, wird nur gedreht*/
 const SPC=['#ff7a2a','#4ab8ff','#4fdc7a','#ff8fcf','#ff7a2a','#ff8fcf'];
