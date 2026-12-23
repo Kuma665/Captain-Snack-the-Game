@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24d',
+ ver:'v2026-12-24e',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1663,7 +1663,6 @@ const au=(()=>{
   whistle:[.9,.055,.25,.03,1,t=>[[0,.13],[.2,.42]].forEach(([o,d])=>{tone({t:t+o,dur:d,type:'sine',vol:.3,at:.015,sus:.8,fn:u=>2650+170*Math.sin(u*d*190)});tone({t:t+o,dur:d,type:'sine',vol:.05,sus:.8,fn:u=>5300+340*Math.sin(u*d*190)});noise({t:t+o,dur:d,f:2700,q:5,vol:.2,at:.01})})],
   horn:[.75,.12,.12,.04,1,t=>[[0,.12],[.19,.36]].forEach(([o,d])=>[415,523].forEach(f=>{tone({t:t+o,f,dur:d,type:'square',vol:.13,at:.012,sus:.85,lp:2300});tone({t:t+o,f:f*1.006,dur:d,type:'sawtooth',vol:.1,at:.012,sus:.85,lp:3000})}))],
   zug:[1.7,.08,.45,0,1,t=>[[0,370,.42],[.44,311,.75]].forEach(([o,f,d])=>[1,1.26,1.5].forEach((r,k)=>tone({t:t+o,f:f*r,dur:d,type:'sawtooth',vol:.12-k*.03,at:.05,sus:.8,lp:1300})))],
-  shout:[.4,.075,.18,.08,3,(t,i)=>{const f=[165,250,330][i];noise({t,dur:.06,f:1700,q:.7,vol:.12,at:.02});voc(t+.03,.24,u=>f*(1+.32*Math.sin(Math.PI*u)),[[600+i*40,360],[1750+i*150,2250],[2700,3100]],1.2)}],
   krah:[.75,.08,.2,.06,1,t=>[0,.3].forEach(o=>{voc(t+o,.25,u=>(330-70*u)*(1+.16*Math.sin(u*110)),[[950,800],[1650,1450],[2900,2600]],1.2);noise({t:t+o,dur:.2,f:1700,q:1.5,vol:.18,at:.02})})],
   hook:[.55,.22,.14,.05,1,t=>{noise({t,dur:.12,f:900,f2:4200,q:1.2,vol:.3,at:.05});[[1,1],[1.52,.7],[2.3,.5],[3.4,.3]].forEach(([r,a])=>tone({t:t+.08,f:1480*r,dur:.28/r+.05,type:'sine',vol:.2*a,at:.001}));holz(t+.08,520,.3);for(let k=0;k<6;k++)noise({t:t+.15+k*.032,dur:.018,f:2600+k*420,q:3,vol:.3})}],
   plop:[.36,.09,.12,.12,1,t=>{tone({t,dur:.08,type:'sine',vol:.35,fn:u=>280+720*u*u});tropf(t+.07,3,.15,.12);noise({t:t+.03,dur:.12,f:1600,f2:700,q:.7,vol:.08})}],
@@ -1820,7 +1819,7 @@ function per(a,o){o=o||{};const s=o.s||.95,fx=o.fx||1,sh=o.sh||'#3a6fb0',pt=o.pt
  x.restore()}
 function react(k,a,top,say,f){
  if(say){CHS[k]=frame;CHS[k+'t']=say}
- else if(!paused&&daC<20&&st==='play'&&a-p.x<320&&a-p.x>-40&&a<W-40&&(CHS[k]===undefined||frame-CHS[k]>420)){CHS[k]=frame;{const L=SAYF[f],A=(L&&Math.random()<.7)?L:SAY;CHS[k+'t']=A[(Math.random()*A.length)|0]}au.sfx('shout')}
+ else if(!paused&&daC<20&&st==='play'&&a-p.x<320&&a-p.x>-40&&a<W-40&&(CHS[k]===undefined||frame-CHS[k]>420)){CHS[k]=frame;{const L=SAYF[f],A=(L&&Math.random()<.7)?L:SAY;CHS[k+'t']=A[(Math.random()*A.length)|0]}}
  const d=frame-CHS[k];if(CHS[k]===undefined||d<0||d>=170)return 0;
   const kn=Math.max(KIO.x-a,a-KIO.x-KIO.w);if(kn<30)return 1;/*am Kiosk weich ausblenden*/
  const tx=CHS[k+'t'],w=tx.length*6.8+14,by=G-top;
