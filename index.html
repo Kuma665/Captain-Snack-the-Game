@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23z',
+ ver:'v2026-12-24',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -33,7 +33,7 @@ const TXT={
   rain:{t:'Snack-Regen',d:['10 Snacks fliegen','dir entgegen'],no:''},
   box:{t:'Überraschung',d:['Eins davon für dich:',''],no:''},
   boxR:{life:'Ein Extra-Herz!',shield:'Ein Schutzschild!',fire:'5 Sekunden Feuer!',mag:'7 Sekunden Magnet!',pts:'150 Punkte!'}},
- hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',daGo:'Ab aufs Dach!',daEnd:'Dach geschafft!',daFall:'Hoppla! Weiter auf der Straße',
+ hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',daGo:'Ab aufs Dach!',daEnd:'Dach geschafft!',daSave:'Boing! Gerettet!',daFall:'Hoppla! Weiter auf der Straße',
  near:'Knapp!',dogDodge:'Ausgewichen!',dogAgain:'Er gibt nicht auf!',dogSniff:'Ein Hund wittert dich!',
  /*Item-Erklaerung: Anleitung -> Items (s/s2 = Index in SNACK, sp = leuchtend/Power-up) und Hinweis beim ersten Fund*/
  itBtn:'Items',itTitle:'Snacks & Power-ups',itNew:'Neu:',itL:'Snacks',itR:'Leuchtend = Power-up',
@@ -242,21 +242,30 @@ function daMake(r){if(!daCan())return;const v=estSp(),R=[],o=[],i=[],sn=(x,y,s,n
   if(t==='k'){o.push({t:'crate',x:c,w:44,h:44,v:0,sc:1});sn(c+22,G-145,3);c+=44+(76+Math.random()*12)*v}
   else{const e=seg(),g=(18+Math.random()*6)*v;[[.05,100],[.5,130],[.95,100]].forEach(([u,h])=>sn(e+g*u,G-h,undefined,1));a=e+g;c=a+(72+Math.random()*12)*v}}
  const e=seg();for(let k=0;k<3;k++)sn(e-150+k*46,G-45,3);
- da={st:0,v:stage(),R,o,i,old:[],oi:[],t:0,key:daKey()}}
+ da={sv:1,bo:0,bn:1,fd:0,st:0,v:stage(),R,o,i,old:[],oi:[],t:0,key:daKey()}}
 /*nur behalten, was schon zu sehen ist*/
 function daCut(){da.R=da.R.filter(r=>r[0]<W+20);const e=Math.max(...da.R.map(r=>r[0]+r[1]),-999);da.o=da.o.filter(o=>o.x+o.w<e);da.i=da.i.filter(i=>i.x<e&&!i.got);da.cut=1}
 function daGo(){if(!da||da.st!==0||da.cut)return false;da.st=1;da.t=0;daS=da.key;da.old=obs;obs=da.o;da.o=[];da.oi=items.filter(i=>!i.hk);items=items.filter(i=>i.hk).concat(da.i);da.i=[];
  if(chase!==null){dogOut={x:chase,t:0};chase=null;dogR=0}slowT=0;msg=TXT.daGo;flash=70;return true}
+/*MARKISE in jeder Luecke: faengt den ersten Sturz ab (da.sv), Captain sinkt bn Bilder ein (daC) und federt aufs naechste Dach; beim zweiten Sturz reisst sie (r.tr). Danach oder nach verpasstem Haken blendet die Haeuserzeile aus (da.fd), damit nichts Unerreichbares stehen bleibt*/
+const DAM=36,DAB=22;/*groesste Tiefe des Captains, Ruhehoehe der Markise unter der Dachkante*/
+function daWeg(l,dy){for(const q of l)if(q.x>-40&&q.x<W+20&&!q.got)for(let k=0;k<5;k++)PT.push({x:q.x+(q.w||0)/2,y:(q.y===undefined?G-20:q.y)+dy,vx:Math.random()*3-1.5-speed*.3,vy:-Math.random()*2,l:22,c:'rgba(235,225,240,.8)',r:2+Math.random()*3})}
 /*je update() nach der Bewegung von p.y; true = kein Boden unter den Fuessen*/
 function daStep(){if(!da)return false;const mv=l=>{for(const q of l)q.x-=speed};for(const r of da.R)r[0]-=speed;mv(da.o);mv(da.i);mv(da.old);mv(da.oi);da.t++;
  const e=da.R.length?da.R[da.R.length-1]:null,end=e?e[0]+e[1]:-999;
  if(da.st===0&&!da.cut&&(!hk||hk.on===2||hk.on===0&&hk.x<p.x-3*speed))daCut();
- if((da.st===0||da.st===3)&&end<-120){da=null;return false}
+ if(da.st===0&&da.cut&&!da.ab){da.ab=1;daWeg(da.o,daC-DAH);daWeg(da.i,daC-DAH);da.o=[];da.i=[]}
+ if(da.ab)da.fd=Math.min(1,da.fd+1/45);
+ if((da.st===0||da.st===3)&&(end<-120||da.fd>=1)){da=null;return false}
  if(da.st===1){lapOff++;spawnT=Math.max(spawnT,40);if(da.t<=DAT){const u=da.t/DAT;daC=DAH*u*u*(3-2*u)}
+  if(da.bo>0){da.bo--;p.y=G-.01;p.vy=0;p.j=2;daC=DAH-DAM*Math.sin(Math.PI*(1-da.bo/da.bn));if(!da.bo){daC=DAH;p.vy=-11;p.j=1;sq=-.2;au.sfx('jump',2)}return true}
   if(p.y<G||da.t>=DAT&&daOn())return false;
   /*Dachkante: letztes Dach = geschafft, sonst Luecke*/
-  const ok=p.x>=end;p.y=G-.01;p.j=2;hkHd=false;buf=0;da.st=2;da.t=0;da.o=obs;obs=[];da.i=items.filter(i=>i.da);items=[];daCut();
-  if(ok){const g=100*mult();score+=g;msg=TXT.daEnd+' +'+g;au.sfx('combo',5);burst(p.x,p.y-40,'#ffd23c')}else{msg=TXT.daFall;au.sfx('whoosh')}flash=70;return true}
+  const ok=p.x>=end,nx=ok?null:da.R.find(r=>r[0]>p.x);
+  if(nx&&da.sv>0&&da.t>=DAT){da.sv=0;da.bn=da.bo=Math.max(6,Math.min(12,Math.round((nx[0]-p.x)/speed*.7)));p.y=G-.01;p.vy=0;p.j=2;hkHd=false;buf=0;sq=.42;msg=TXT.daSave;flash=60;au.sfx('land');vib([20]);puff(8,2,'rgba(255,240,240,.9)',3);return true}
+  p.y=G-.01;p.j=2;hkHd=false;buf=0;da.st=2;da.t=0;da.o=obs;obs=[];da.i=items.filter(i=>i.da);items=[];daCut();
+  if(!ok){da.ab=1;if(nx)nx.tr=1;daWeg(da.o,0);daWeg(da.i,0);da.o=[];da.i=[]}
+  if(ok){const g=(da.sv?100:50)*mult();/*nach Rettung halber Bonus*/score+=g;msg=TXT.daEnd+' +'+g;au.sfx('combo',5);burst(p.x,p.y-40,'#ffd23c')}else{msg=TXT.daFall;au.sfx('whoosh')}flash=70;return true}
  if(da.st===2){lapOff++;spawnT=Math.max(spawnT,40);if(p.vy>10)p.vy=Math.max(10,p.vy-1.5);
   const lim=G-.01-Math.min(30,da.t*1.5);if(p.y>lim){const s=Math.min(p.y-lim,daC);daC-=s;p.y-=s}
   if(daC>0)return true;daC=0;da.st=3;da.old=[];da.oi=[]}
@@ -267,7 +276,14 @@ function daList(on){if(!da)return;const A=(l,q,dy)=>{for(const o of q){o.dy=dy;l
  if(on){da.nO=obs.length;da.nI=items.length;if(da.st===1){for(const o of obs)o.dy=r;for(const i of items)i.dy=i.da?r:0}A(obs,da.o,r);A(obs,da.old,daC);A(items,da.i,r);A(items,da.oi,daC)}
  else{obs.length=da.nO;items.length=da.nI}}
 const DAW=[['#efd3a2','#c8553d','#e2664a'],['#c98a72','#5f6f9a','#7f90bd'],['#d9a868','#5c8f80','#7fb39f'],['#b9b4c6','#8f8a9a','#d2cedb']],DAX=['rgba(255,255,255,0)','rgba(196,222,244,.1)','rgba(255,208,150,.1)','rgba(150,110,170,.14)'];
-function daDraw(){const v=da.v,[wa,lk,ls]=DAW[v],T=-DAH;
+function daDraw(){if(da.fd>=1)return;x.save();x.globalAlpha=1-da.fd;daBau();x.restore()}
+/*Markise zwischen zwei Daechern, a..b = Luecke; biegt sich unter dem Captain durch*/
+function daMark(a,b,tr){const y=G-DAH+DAB,w=b-a,n=Math.max(4,Math.round(w/22)),s=w/n;x.lineJoin=x.lineCap='round';
+ if(tr){for(const q of[0,1]){x.save();x.translate(q?b:a,y);x.scale(q?-1:1,1);x.beginPath();x.moveTo(0,-3);x.lineTo(26,22);x.lineTo(19,34);x.lineTo(22,52);x.lineTo(10,44);x.lineTo(4,56);x.lineTo(0,50);x.closePath();x.fillStyle='#fff6ea';x.fill();x.save();x.clip();x.fillStyle='#ec3a50';x.fillRect(8,-4,8,64);x.restore();x.strokeStyle=SOL;x.lineWidth=2.6;x.stroke();x.restore()}return}
+ const dp=da.bo>0&&p.x>a-20&&p.x<b+20?Math.max(0,DAH-daC-DAB+4):0,cx=Math.max(a+w*.2,Math.min(b-w*.2,p.x)),Y=q=>{const d=q<cx?(q-a)/(cx-a):(b-q)/(b-cx);return y+dp*Math.sin(Math.max(0,Math.min(1,d))*Math.PI/2)};
+ for(let k=0;k<n;k++){const l=a+k*s,r=l+s,m=(l+r)/2;x.beginPath();x.moveTo(l,Y(l));x.lineTo(m,Y(m));x.lineTo(r,Y(r));x.lineTo(r,Y(r)+16);x.quadraticCurveTo(m,Y(m)+29,l,Y(l)+16);x.closePath();x.fillStyle=k%2?'#fff6ea':'#ec3a50';x.fill();x.strokeStyle=SOL;x.lineWidth=2;x.stroke()}
+ x.beginPath();for(let k=0;k<=n;k++){const q=a+k*s;k?x.lineTo(q,Y(q)):x.moveTo(q,Y(q))}x.strokeStyle=SOL;x.lineWidth=6.5;x.stroke();x.strokeStyle='#ffc93c';x.lineWidth=3;x.stroke()}
+function daBau(){const v=da.v,[wa,lk,ls]=DAW[v],T=-DAH;
  /*Luecken: nach unten dunkel, sobald man oben ist*/
  if(daC>0)for(let k=1;k<da.R.length;k++){const q=da.R[k-1],a=q[0]+q[1],b=da.R[k][0];if(a>W||b<0)continue;const y=G+T,g=x.createLinearGradient(0,y-10,0,y+70);g.addColorStop(0,'rgba(28,16,52,0)');g.addColorStop(1,'rgba(28,16,52,'+.88*daC/DAH+')');x.fillStyle=g;x.fillRect(a,y-10,b-a,DAH+10)}
  for(const[a,w]of da.R){if(a>W+20||a+w<-20)continue;
@@ -280,7 +296,8 @@ function daDraw(){const v=da.v,[wa,lk,ls]=DAW[v],T=-DAH;
    g.fillStyle='rgba(50,20,60,.2)';g.fillRect(-9,T+15,140,8);
    stB(g,-9,T,140,16,0,lk,2.6);g.fillStyle=ls;g.fillRect(-9,T+1.4,140,5);const D=[];for(let k=0;k<6;k++)D.push([k*20+10,T+7,k*20+10,T+14.5]);stL(g,D,'rgba(40,15,45,.45)',1.7)})}
   /*Kanten*/
-  for(const[q,s]of[[a,-1],[a+w,1]])if(q>-20&&q<W+20)kz('dk'+v+s,q,26,176,13,DAX[v],g=>{stL(g,[[-s*.5,T+16,-s*.5,2]],SOL,2.8);stB(g,s<0?-8:-2,T-2,10,20,s<0?[4,0,0,4]:[0,4,4,0],'#ffc93c',2.4);g.fillStyle='#ffe58a';g.fillRect(s<0?-6.4:-1,T,7.4,5)})}}
+  for(const[q,s]of[[a,-1],[a+w,1]])if(q>-20&&q<W+20)kz('dk'+v+s,q,26,176,13,DAX[v],g=>{stL(g,[[-s*.5,T+16,-s*.5,2]],SOL,2.8);stB(g,s<0?-8:-2,T-2,10,20,s<0?[4,0,0,4]:[0,4,4,0],'#ffc93c',2.4);g.fillStyle='#ffe58a';g.fillRect(s<0?-6.4:-1,T,7.4,5)})}
+ for(let k=1;k<da.R.length;k++){const q=da.R[k-1],a=q[0]+q[1],b=da.R[k][0];if(a<W+20&&b>-20)daMark(a,b,da.R[k].tr)}}
 /*Schornstein (Hindernis, Trefferkasten wie Kiste)*/
 function daKam(o){shd(o.x+24,G,33,.55);kz('kam',o.x,60,64,8,'rgba(255,255,255,0)',g=>{stB(g,3,-36,38,36,1,'#c8503a',2.8);for(let r=0;r<4;r++)for(let k=0;k<3;k++)stB(g,4.5+k*13-(r%2)*6+(r%2&&!k?6:0),-34+r*8.6,r%2&&!k?5:11,6.4,1,(k+r)%2?'#e07a5c':'#d9654a');g.fillStyle='rgba(60,0,40,.18)';g.fillRect(30,-35,10,34);stB(g,0,-44,44,10,2,'#f3e2c4',2.8);stB(g,10,-50,9,7,1,'#8a4a3a',2);stB(g,25,-50,9,7,1,'#8a4a3a',2)})}
 /*Lernphase (bis 2x geschafft): Zeitlupe, solange man abspringen bzw. loslassen soll (Schleife loop())*/
@@ -1017,7 +1034,7 @@ function draw(){
  PL=st==='play'&&(inv<=0||Math.floor(inv/5)%2===0);if(PL&&(paused||shopOn)){cap();PL=false}/*in Menues liegt der Captain unter der Tafel*/TL=1;if(st==='play')seaD();
  hudDraw();
  for(let k=0;k<Math.max(3,lives);k++){const on=k<lives,pu=on&&lives===1?1+Math.sin(frame*.25)*.12:1;uiD(on?'hrt':'hrt0',24+k*30,62,1.25*pu)}
- effHud();itToast();hkHint();if(flash>0&&st==='play'){x.globalAlpha=Math.min(1,flash/10);x.textAlign='center';cTx(msg,W/2,tutOn()?206:160,FG_,24,'#fff','#d9c6d2',5);x.globalAlpha=1}
+ effHud();itToast();hkHint();if(flash>0&&st==='play'){x.globalAlpha=Math.min(1,flash/10);x.textAlign='center';cTx(msg,W/2,tutOn()?206:itT>0?169:160,FG_,24,'#fff','#d9c6d2',5);x.globalAlpha=1}
  if(skW>0){x.save();x.globalAlpha=skW/22*.85;x.fillStyle='#fff';x.fillRect(0,41,W,H);x.restore()}
  if(sbn>0&&st==='play'){const T=210-sbn,al=T<20?T/20:sbn<35?sbn/35:1,e=1-Math.pow(1-Math.min(1,T/34),3),off=(1-e)*160,by=50,bh=74,bw=290;
   x.save();
