@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-25',
+ ver:'v2026-12-25b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1611,7 +1611,7 @@ let dk=false;
 const au=(()=>{
  let ctx=null,master,mbus,sbus,lp,noiseBuf,muted=false,timer=null,nextT=0,stp=0,loopN=0,on=false;
  try{muted=localStorage.getItem('csmute')==='1'}catch(e){}
- const mtf=n=>440*Math.pow(2,(n-69)/12),kurve=(p,fn,t,dur)=>{const a=new Float32Array(96);for(let i=0;i<96;i++)a[i]=fn(i/95);p.setValueCurveAtTime(a,t,dur)};
+ const kurve=(p,fn,t,dur)=>{const a=new Float32Array(96);for(let i=0;i<96;i++)a[i]=fn(i/95);p.setValueCurveAtTime(a,t,dur)};
  let RC=null,rb=null,trN=0,capt=false,dg=null,dumpf=0,edZ=.107,akE=false;/*dg = Ducking, dumpf = bis wann die Musik dumpf ist, edZ = Laenge eines Sechzehntels, akE = gerade E-Dur*//*RC/rb = Offline-Kontext und Ausgang waehrend des Vorrechnens, trN = Halbtoene ueber a-Moll, capt = Musik "Captain"*/
  function init(){
   try{
@@ -1644,61 +1644,11 @@ const au=(()=>{
   if(o.at){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+o.at)}else g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
   s.connect(f);f.connect(g);g.connect(o.bus||rb);s.start(t,Math.random());s.stop(t+o.dur+.02);
  }
- /* Musik "Original": Runner-Track im 4/4-Takt, a-Moll, 8 Takte zu 16 Sechzehnteln (Am F C G x2).
-    Teile je Durchlauf (loopN%4): 0 Intro (Beat, Bass, Arpeggio), 1 Hook, 2 Hook + Glanz + Stabs, 3 Breakdown (Takt 0-3, Riser) + Drop (Takt 4-7) */
- const CH=[{r:45,n:[57,60,64]},{r:41,n:[57,60,65]},{r:48,n:[55,60,64]},{r:43,n:[55,59,62]}],AP=[0,1,2,3,1,2,3,2];
- const MEL=new Array(128).fill(0),MLN=new Array(128).fill(0);
- (()=>{const b0=[[0,69,3],[3,72,3],[6,76,2],[8,74,2],[10,72,2],[12,74,2],[14,76,2]],b1=[[0,77,3],[3,76,3],[6,72,4],[10,69,2],[12,72,4]],b2=[[0,79,3],[3,76,3],[6,79,2],[8,81,2],[10,79,2],[12,76,2],[14,74,2]],b3=[[0,74,6],[6,71,2],[8,74,4],[12,79,4]],b7=[[0,74,3],[3,71,3],[6,67,2],[8,71,2],[10,74,2],[12,76,4]];
-  [b0,b1,b2,b3,b0,b1,b2,b7].forEach((B,i)=>B.forEach(([s,n,l])=>{MEL[i*16+s]=n;MLN[i*16+s]=l}))})();
  let mx=null;/* Mischpult: p = Pad (pumpt mit der Kick), l = Lead/Arpeggio mit Echo */
  function mix(){if(mx)return mx;const p=ctx.createGain(),l=ctx.createGain(),d=ctx.createDelay(1),fb=ctx.createGain(),df=ctx.createBiquadFilter(),w=ctx.createGain();
   p.connect(mbus);l.connect(mbus);df.type='lowpass';df.frequency.value=2600;fb.gain.value=.3;w.gain.value=.26;d.delayTime.value=.3;
   l.connect(d);d.connect(df);df.connect(fb);fb.connect(d);df.connect(w);w.connect(mbus);
-  const g=ctx.createWaveShaper(),gc=new Float32Array(1024),gl=ctx.createBiquadFilter(),go=ctx.createGain();for(let i=0;i<1024;i++){const x=i/511.5-1;gc[i]=Math.tanh(3.2*x)}g.curve=gc;g.oversample='2x';gl.type='lowpass';gl.frequency.value=2400;go.gain.value=.55;g.connect(gl);gl.connect(go);go.connect(mbus);/*g = Bass mit Verzerrung (Grit)*/
-  return mx={p,l,d,g}}
- function sched(s,t,ed){
-  const M=mix(),bar=s>>4,b=s&15,c=CH[bar&3],stg=stage(),v=loopN<1?0:1+(loopN-1)%3,tr=loopN>=1&&((loopN-1)/3|0)%2?2:0,mf=n=>mtf(n+tr),/*Intro nur am Anfang, danach Hook -> Hook 2 -> Breakdown/Drop; jede zweite Runde 2 Halbtoene hoeher*/ss=v>=2,br=v===3&&bar<4,dp=v===3&&bar>=4,/*dp = Drop*/beat=(b&3)===0,off=(b&3)===2,m=MEL[s],B=mbus;trN=tr;akE=false;
-  const roll=(st,k)=>{if(b>=15)return;if(b<st?(b&3)===0:b<st+4?!(b&1):true)noise({t,dur:.06,f:1400+b*k,q:.8,vol:.05+b*.009,bus:B})};/*Snare-Wirbel, wird schneller; letzter Schritt Pause*/
-  /* Becken am Anfang der Teile, Drop nach dem Breakdown */
-  if(s===0){noise({t,dur:v?.9:1.3,ft:'highpass',f:v?6000:4500,vol:v?.08:.13,bus:B});if(!v)tone({t,f:95,f2:30,dur:.9,type:'sine',vol:.5,bus:B})}/*Teil 0 startet mit Einschlag*/
-  if(v===3&&s===64){noise({t,dur:1.6,ft:'highpass',f:4000,vol:.16,bus:B});tone({t,f:90,f2:28,dur:1,type:'sine',vol:.5,bus:B})}
-  if((!v||v===1)&&bar===7&&b===0)noise({t,dur:ed*15,ft:'highpass',f:400,f2:8000,vol:.1,bus:B});/*Riser ins naechste Teil*/
-  /* Schlagzeug: Four-on-the-floor, Clap auf 2 und 4, offene Hats auf den Offbeats */
-  if(!br){const bld=bar===7&&(!v||v===1);
-   if(beat&&!(bld&&b>=12)){tone({t,f:150,f2:46,dur:.28,type:'sine',vol:.66,bus:B});noise({t,dur:.014,ft:'highpass',f:2500,vol:.15,bus:B});M.p.gain.setValueAtTime(.08,t);M.p.gain.linearRampToValueAtTime(1,t+ed*3.6)}
-   if((b===4||b===12)&&!bld){[0,.008,.017].forEach(o=>noise({t:t+o,dur:.02,f:1300,q:1,vol:.12,bus:B}));noise({t:t+.025,dur:.15,f:1300,q:.9,vol:.15,bus:B});tone({t,f:220,f2:150,dur:.07,type:'triangle',vol:.1,bus:B})}
-   if(off&&!bld)noise({t,dur:.11,ft:'highpass',f:8000,vol:.075,bus:B});else if((v!==1||stg>=1)&&(b&1)&&!bld)noise({t,dur:.025,ft:'highpass',f:9000,vol:.03,bus:B});
-   if(bld)roll(4,140);else if(bar===7&&b>=12&&v>=2)noise({t,dur:.08,f:1500+(b-12)*600,q:.8,vol:.08+(b-12)*.03,bus:B})}
-  else{/* Breakdown: Hats, ab Takt 2 Wirbel + Riser, kurz Stille vor dem Drop */
-   if(bar===2&&b===0)noise({t,dur:ed*31,ft:'highpass',f:300,f2:8000,vol:.11,bus:B});
-   if(bar===2&&beat)noise({t,dur:.06,f:1400,q:.8,vol:.06,bus:B});
-   if(bar===3)roll(4,160);
-   if(bar>=1&&off&&!(bar===3&&b>=12))noise({t,dur:.04,ft:'highpass',f:9000,vol:.03,bus:B})}
-  /* Bass: Offbeat-Bass (untz-BA) mit Sub, im Breakdown lange Grundtöne */
-  if(br){if(b===0&&bar<3)tone({t,f:mf(c.r),dur:ed*15,type:'triangle',vol:.22,sus:.6,bus:B})}
-  else if(off&&!(bar===7&&b===14&&(!v||v===1))){tone({t,f:mf(c.r),dur:ed*1.7,type:'sawtooth',vol:.22,lp:dp?1900:1400,lp2:350,q:5,bus:M.g});tone({t,f:mf(c.r-12),dur:ed*1.6,type:'sine',vol:.16,sus:.6,bus:B})}
-  /* Arpeggio (nicht im Drop), Filter öffnet sich über den Durchlauf */
-  if(!dp&&!(br&&bar===3&&b>=14)){const an=[c.n[0],c.n[1],c.n[2],c.n[0]+12][AP[b&7]]+12+(stg===2?12:0),fc=br?450+(bar*16+b)*45:1000+bar*200+(v>=2?1300:0);
-   tone({t,f:mf(an),dur:ed*.8,type:'sawtooth',vol:br?.05:.04,lp:fc,lp2:fc*.35,q:3,bus:M.l})}
-  /* Pad (pumpt), Stabs in Hook 2, Big-Room-Supersaw-Akkorde im Drop */
-  if(b===0&&!dp){const pv=br?.034:.02,pl=br?800+bar*350:1500,pd=ed*(br&&bar===3?14:16);c.n.forEach(n=>{tone({t,f:mf(n),dur:pd,type:'sawtooth',vol:pv,sus:.85,at:.08,lp:pl,det:-9,bus:M.p});tone({t,f:mf(n),dur:pd,type:'sawtooth',vol:pv,sus:.85,at:.08,lp:pl,det:9,bus:M.p})})}
-  if((b===6||b===14)&&(v===2||!v&&bar>=4))c.n.forEach(n=>tone({t,f:mf(n+12),dur:ed*1.2,type:'sawtooth',vol:.026,lp:2600,lp2:700,bus:B}));
-  if(dp&&(b===0||b===3||b===6||b===10||b===12)){const d=b===12?ed*3.6:ed*2.4;[c.n[0]+12,c.n[1]+12,c.n[2]+12,c.n[0]+24].forEach(n=>[-16,0,16].forEach(dt=>tone({t,f:mf(n),dur:d,type:'sawtooth',vol:.02,sus:.5,lp:4200,lp2:1200,q:1.2,det:dt,bus:M.p})))}
-  /* Melodie: Hook in Teil 1 und 2, im Breakdown als weiche Glocke */
-  if(m){const L=MLN[s]*ed;
-   if(br)tone({t,f:mf(m),dur:L*1.6,type:'sine',vol:.09,bus:M.l});
-   else if(v===1||v===2){tone({t,f:mf(m),dur:L*.92,type:'sawtooth',vol:.055,sus:.7,lp:2900,q:1.5,det:ss?-14:-6,bus:M.l});tone({t,f:mf(m),dur:L*.92,type:'sawtooth',vol:.055,sus:.7,lp:2900,q:1.5,det:ss?14:6,bus:M.l});
-    if(ss)tone({t,f:mf(m),dur:L*.92,type:'sawtooth',vol:.05,sus:.7,lp:3400,q:1.5,bus:M.l});/*Supersaw*/
-    if(v===2)tone({t,f:mf(m+12),dur:L*.9,type:'sine',vol:.035,bus:M.l});
-    if(stg>=4)tone({t,f:mf(m-12),dur:L*.9,type:'sawtooth',vol:.04,sus:.7,lp:1600,bus:B});
-    if(stg===3){tone({t,f:mf(m+24),dur:L*1.4,type:'sine',vol:.04,bus:B});tone({t,f:mf(m+24)*2.76,dur:L*.5,type:'sine',vol:.014,bus:B})}}}
-  /* Abschnitts-Farben */
-  if(stg===1){/* Bahnhof: Dampf-Shaker + Pfeife */
-   if(!br&&(b&3)===3)noise({t,dur:.05,ft:'bandpass',f:2600,q:1.4,vol:.06,bus:B});
-   if(bar===7&&b===8&&v>=2){tone({t,f:mf(81),dur:ed*6,type:'sine',vol:.045,bus:B});tone({t,f:mf(84),dur:ed*6,type:'sine',vol:.035,bus:B})}}
-  if(stg===2&&b===0&&!dp)tone({t,f:mf(c.n[2]+24),dur:ed*6,type:'triangle',vol:.04,bus:M.l});/* Fils: Glitzern */
-  if(stg>=4&&(bar===3||bar===7)&&b>=8&&!(b&1)&&!br&&v>=2)tone({t,f:220-(b-8)*22,f2:60,dur:.22,type:'sine',vol:.35,bus:B});/* Hohenstaufen: Tom-Wirbel */
- }
+  return mx={p,l,d}}
  /* Musik "Captain": Piraten-Polka mit Beat, a-Moll, Teile zu 8 Takten: A Thema, B Dur-Teil, A2 mit zweiter Stimme, C ruhig + Anlauf, D Thema mit Blech. Ablauf A B A2 C D, dann B A2 C D ..., jede zweite Runde 2 Halbtoene hoeher.
     Akkorde je Takt [Haelfte 1, Haelfte 2], Melodie je Takt [Sechzehntel, Ton, Laenge]. Klaenge = vorgerechnete Instrumente I */
  const AK={a:[45,57,60,64],f:[41,57,60,65],e:[40,56,59,64],c:[48,55,60,64],d:[50,57,62,65],g:[43,55,59,62]},
@@ -1736,6 +1686,55 @@ const au=(()=>{
   /*Combo macht die Musik voller: x2 Hats, x3 Glitzer-Lauf, x4 Bass-Achtel, x5 Melodie eine Oktave hoeher dazu*/
   if(mm>1&&!c)nt('hut',t,b&1?.9:1.3);if(mm>2)nt('zup',t,.3,ch[1+b%3]+(b&4?24:12)+tr,ed*.9,M.l);if(mm>3&&!c&&(b&3)===2&&!bld)nt('bas',t,.8,ch[0]-(ch[0]>46?12:0)+tr,ed*1.6);if(mm>4&&m&&!c)nt('flt',t,.6,m[0]+12+tr,m[1]*ed*.9,M.l);
   if(stg===1&&!c&&(b&3)===3)nt('schell',t,.8);/*Bahnhof: Zug-Shuffle*/
+ }
+ /* Musik "Original": Club-Runner, a-Moll. Teile zu 8 Takten: Intro, dann Kreis A Hook, B zweite Melodie, C Ruhe + Aufbau, D Drop mit Blech; jede zweite Runde 2 Halbtoene hoeher. Klaenge vorgerechnet (o..), Combo legt Schichten dazu */
+ const OK={a:[45,57,60,64],f:[41,57,60,65],c:[48,55,60,64],g:[43,55,59,62],e:[40,56,59,64],m:[40,55,59,64],d:[50,57,62,65]},/*m = e-Moll*/
+ OT=(()=>{const h0=[[0,69,3],[3,72,3],[6,76,2],[8,74,2],[10,72,2],[12,74,2],[14,76,2]],h1=[[0,77,3],[3,76,3],[6,72,4],[10,69,2],[12,72,4]],h2=[[0,79,3],[3,76,3],[6,79,2],[8,81,2],[10,79,2],[12,76,2],[14,74,2]],h3=[[0,74,6],[6,71,2],[8,74,4],[12,79,4]],h7=[[0,74,3],[3,71,3],[6,67,2],[8,71,2],[10,74,2],[12,76,4]],
+  A=[h0,h1,h2,h3,h0,h1,h2,h7],
+  B=[[[0,72,2],[2,72,2],[4,77,4],[8,76,2],[10,72,6]],[[0,74,2],[2,74,2],[4,79,4],[8,77,2],[10,74,6]],[[0,76,3],[3,79,3],[6,83,2],[8,81,2],[10,79,2],[12,76,4]],[[0,81,6],[6,79,2],[8,76,4],[12,72,4]],
+   [[0,77,2],[2,76,2],[4,72,4],[8,77,2],[10,79,2],[12,81,4]],[[0,79,3],[3,77,3],[6,74,2],[8,79,4],[12,83,4]],[[0,84,6],[6,83,2],[8,79,4],[12,76,4]],[[0,80,4],[4,83,4],[8,76,4],[12,74,2],[14,71,2]]],
+  C=[[[0,77,6],[6,76,2],[8,74,8]],[[0,76,6],[6,74,2],[8,72,8]],[[0,72,6],[6,74,2],[8,76,4],[12,77,4]],[[0,79,12]],[[0,69,3],[3,74,3],[6,77,2],[8,77,3],[11,76,3],[14,74,2]],[[0,72,3],[3,77,3],[6,81,2],[8,81,3],[11,79,3],[14,77,2]],[[0,79,2],[2,79,2],[4,79,2],[6,79,2],[8,81,2],[10,81,2],[12,83,2],[14,83,2]],[[0,83,2],[2,83,2],[4,83,2],[6,83,2],[8,88,4]]],
+  mk=(M,c)=>{const K=[...c].map(q=>OK[q]),L=new Array(128).fill(null);M.forEach((T,b)=>T.forEach(([s,n,l])=>{let h=n-3;while(!K[b].slice(1).some(q=>(q-h)%12===0))h--;L[b*16+s]=[n,l,h]}));return{K,L}};
+  return[mk(A,'afcgafcg'),mk(B,'fgmafgce'),mk(C,'dafcdfge'),mk(A,'afcgafcg')]})();
+ const OL=.75,ntO=(k,t,v,n,d,b)=>nt(k,t,v*OL,n,d,b);/*OL = Gesamtlautstaerke von "Original"*/
+ function sched(s,t,ed){
+  const M=mix(),bar=s>>4,b=s&15,b4=b&3,q=loopN?1+(loopN-1)%4:0,T=OT[q?q-1:0],ch=T.K[bar],stg=stage(),mm=mult(),tr=loopN&&((loopN-1)>>2)%2?2:0,m=q?T.L[s]:null,
+   br=q===3&&bar<4,auf=q===3&&bar>=4,D=q===4,still=auf&&bar===7&&b>=12,fill=bar===7&&b>=12&&!auf;trN=tr;akE=ch===OK.e;
+  if(still)return;/*Luftholen vor dem Drop*/
+  /*Uebergaenge*/
+  if(s===0){ntO('crash',t,D?1.5:q?.9:.6);if(D||!q)ntO('oim',t,1)}if(D&&s===64)ntO('crash',t,1);
+  if((auf&&bar===6||!q&&bar===7||q===2&&bar===7)&&b===0)ntO('sog',t,auf?1.3:.8);
+  /*Schlagzeug*/
+  if(!br&&!auf){
+   if(!b4&&!(fill&&q!==4)){ntO('okk',t,1);M.p.gain.setValueAtTime(.12,t);M.p.gain.linearRampToValueAtTime(1,t+ed*3.4)}
+   if(D&&(b===7&&bar&1||b===15&&bar===3))ntO('okk',t,.7);
+   if((b===4||b===12)&&(q||bar>3))ntO('ocl',t,1);
+   if(b4===2)ntO('ooh',t,q||bar>1?.9:.5);if(b&1)ntO('hut',t,b4===3?1.2:.7);
+   if(fill)ntO(b&1?'tom':'ocl',t,.6+(b-12)*.12);if((q===2||D)&&bar===3&&b>=13)ntO('tom',t,.7)}
+  else if(auf){const w=bar<6?4:bar===6?2:1;if(!(b%w))ntO('ocl',t,.25+(bar-4)*.13+b*.012);if(bar<6&&!b4)ntO('okk',t,.75)}
+  else{if(b===0||b===10)ntO('okk',t,.7);if(b===8)ntO('ocl',t,.7);if(b4===2)ntO('hut',t,1)}
+  /*Bass: A federnd auf den Offbeats, B mit Laeufer, D rollend*/
+  {const r=ch[0]+tr,B=(n,v,l)=>ntO('oba',t,v,n,ed*l);
+   if(br){if(b===0)B(r,.6,14)}else if(auf){if(bar<7&&b4===2)B(r,.6,1.6)}
+   else if(D){if(b4)B(r+(b===15?12:0),b4===2?1.05:.8,.95)}
+   else if(q===2){if(b4===2)B(r,1,1.6);else if(b===3||b===11)B(r+12,.6,.9);else if(b===15)B(r+7,.7,.9)}
+   else if(b4===2)B(r,q||bar>1?1:.7,1.7);else if(b===7||b===15)B(r+12,.55,.9);
+   if(mm>3&&!br&&!auf&&!D&&b4===3)B(r,.7,.9)}/*x4: Bass rollt*/
+  /*Akkorde: Flaeche pumpt mit der Kick, Stiche dazu*/
+  if(b===0&&!D)for(let k=1;k<4;k++)ntO('opd',t,br?.9:.6,ch[k]+tr,ed*15.6,M.p);
+  if((q===2||!q&&bar>3)&&(b===3||b===6||b===11))for(let k=1;k<4;k++)ntO('ost',t,.55,ch[k]+12+tr,ed*1.2,M.l);
+  if(D&&(b===0||b===3||b===6||b===10||b===12)){const l=ed*(b===12?3.4:2);for(let k=1;k<4;k++){ntO('ost',t,.95,ch[k]+12+tr,l,M.p);ntO('hrn',t,.5,ch[k]+tr,l)}}/*Blech = Verwandtschaft zum Captain*/
+  /*Perlender Lauf*/
+  if(!D&&!(auf&&bar>5)&&(q!==1||bar>3||mm>2)&&!(q===2&&b&1&&mm<3)){const i=[0,1,2,3,1,2,3,2][b&7],n=[ch[1],ch[2],ch[3],ch[1]+12][i]+12+tr;ntO('opl',t,(br?.55:.42)+(b===0?.15:0),n,ed*1.8,M.l)}
+  /*Melodie*/
+  if(m){const l=m[1]*ed*.94,n=m[0]+tr;
+   if(br)ntO('obl',t,.95,n,l*1.5,M.l);
+   else{ntO('old',t,D?1.05:.95,n,l,M.l);if(q===2||D||auf||bar>3)ntO('old',t,.42,m[2]+tr,l,M.l);if(D||mm>4)ntO('old',t,.5,n+12,l,M.l);
+    if(q===2)ntO('opl',t,.6,n+12,l,M.l);if(stg>=4)ntO('hrn',t,.55,n-12,l);if(stg===3)ntO('obl',t,.55,n+12,l*1.3,M.l)}}
+  /*Combo: x2 Schellen, x3 dichter Lauf (oben), x4 rollender Bass (oben), x5 Oktave (oben) + Akkordstiche*/
+  if(mm>1&&!br&&!auf&&b4===2)ntO('schell',t,1.1);if(mm>4&&!D&&!br&&!auf&&(b===0||b===6||b===12))for(let k=1;k<4;k++)ntO('ost',t,.6,ch[k]+12+tr,ed*1.6,M.p);
+  /*Abschnitts-Farben*/
+  if(stg===1&&!br&&b4===3)ntO('schell',t,.9);if(stg===2&&b===0)ntO('obl',t,.45,ch[3]+24+tr,ed*7,M.l);if(stg>=4&&(bar&3)===3&&b>=8&&!(b&1)&&!br&&!auf&&!fill)ntO('tom',t,.7);
  }
  function tick(){
   if(!on||!ctx)return;
@@ -1825,6 +1824,20 @@ const au=(()=>{
  add('zup',BS.zup,n=>[.3,.13,.05,0,1,t=>{const f=midi(n);tone({t,f,dur:.24,type:'sawtooth',vol:.3,at:.002,lp:f*8,lp2:f*1.5,q:1.5});tone({t,f:f*2,dur:.12,type:'triangle',vol:.14,at:.002})}]);/*gezupft*/
  add('hrn',BS.hrn,n=>[1.05,.13,.1,0,1,t=>blech(t,n,1,.2,.003,6)]);
  add('flt',BS.flt,n=>[1.05,.1,.12,0,1,t=>{tone({t,dur:1,type:'sine',vol:.3,at:.03,sus:.85,fn:u=>midi(n)*(1+.007*Math.sin(u*34)*Math.min(1,u*4))});tone({t,f:midi(n)*2,dur:.9,type:'sine',vol:.05,at:.03,sus:.8});noise({t,dur:.9,f:midi(n)*1.5,q:2,vol:.025,at:.02})}]);
+ /*Instrumente fuer "Original" (o..)*/
+ Object.assign(BS,{oba:[41,48,55],old:[67,72,77,82,87,92],opl:[69,76,83,90],obl:[72,79,86],opd:[57,64],ost:[69,76]});
+ const osaw=(t,n,dur,v,D,a)=>D.forEach(d=>tone({t,f:midi(n),dur,type:'sawtooth',vol:v,det:d,at:a.at||.006,sus:a.sus,lp:a.lp,lp2:a.lp2,q:a.q||1}));
+ Object.assign(I,{
+  okk:[.36,.36,0,0,1,t=>{tone({t,dur:.32,type:'sine',vol:.9,at:.001,sus:.3,fn:u=>45+190*Math.exp(-u*15)});noise({t,dur:.014,ft:'highpass',f:2600,vol:.35})},1.9],
+  ocl:[.34,.19,.18,0,1,t=>{[0,.008,.017].forEach(o=>noise({t:t+o,dur:.02,f:1400,q:.9,vol:.4}));noise({t:t+.025,dur:.17,f:1900,q:.6,vol:.45});tone({t,f:240,f2:165,dur:.09,type:'triangle',vol:.35})},1.5],
+  ooh:[.16,.075,0,0,1,t=>noise({t,dur:.13,ft:'highpass',f:7800,vol:.3})],
+  oim:[1.3,.3,.2,0,1,t=>{tone({t,dur:1.1,type:'sine',vol:.9,at:.001,fn:u=>30+75*Math.exp(-u*7)});noise({t,dur:.4,ft:'lowpass',f:900,f2:120,vol:.4})},1.6]});
+ add('oba',BS.oba,n=>[.5,.2,0,0,1,t=>{osaw(t,n,.46,.2,[-7,7],{sus:.6,lp:1900,lp2:380,q:5});tone({t,f:midi(n),dur:.46,type:'square',vol:.09,sus:.6,lp:900,lp2:300});tone({t,f:midi(n-12),dur:.46,type:'sine',vol:.34,sus:.7})},1.7]);
+ add('old',BS.old,n=>[.95,.115,.1,0,1,t=>{osaw(t,n,.9,.12,[-19,-9,0,10,18],{at:.008,sus:.85,lp:Math.min(9000,midi(n)*7),lp2:midi(n)*3.2,q:1.1});tone({t,f:midi(n-12),dur:.9,type:'square',vol:.05,sus:.85,lp:1800})}]);
+ add('opl',BS.opl,n=>[.42,.09,.1,0,1,t=>{osaw(t,n,.32,.16,[-6,6],{at:.002,lp:midi(n)*6,lp2:midi(n)*1.1,q:4});tone({t,f:midi(n+12),dur:.14,type:'sine',vol:.08,at:.002})}]);
+ add('obl',BS.obl,n=>[1.3,.1,.16,0,1,t=>{tone({t,f:midi(n),dur:1.2,type:'sine',vol:.35,at:.003});tone({t,f:midi(n)*2,dur:.7,type:'sine',vol:.14,at:.003});tone({t,f:midi(n)*2.76,dur:.4,type:'sine',vol:.08,at:.002})}]);
+ add('opd',BS.opd,n=>[1.95,.06,.12,0,1,t=>osaw(t,n,1.9,.1,[-12,-4,5,12],{at:.09,sus:.9,lp:1700,lp2:1200})]);
+ add('ost',BS.ost,n=>[.46,.08,.12,0,1,t=>osaw(t,n,.42,.12,[-14,-5,6,15],{at:.003,sus:.5,lp:4200,lp2:900,q:1.6})]);
  const R={},SR=44100;
  function vorab(){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return;let ir=null;
   const L=[];for(const T of[S,I])for(const k in T)for(let i=0;i<T[k][4];i++)L.push([k,i,T[k]]);
