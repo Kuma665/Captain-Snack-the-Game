@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23g',
+ ver:'v2026-12-23h',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -118,7 +118,7 @@ let sm=0,nmCd=0,lm=1,bump=0;let slowT=0,chase=null;let spawnT=90;let combo=0;con
 const SNACK=[{n:'Chili-Chips',c:'#7a1fa2',pts:10},{n:'Drink',c:'#d11a2a',pts:10},{n:'Bärchen',c:'#2fbf4a',pts:10},{n:'Plüsch',c:'#ff8fc0',pts:25},{n:'Feuer-Nudeln',c:'#ff3b5c',pts:20},{n:'Squishy',c:'#ff8fcf',pts:15}];
 function reset(){hkReset();capReset();duckS=0;skForce=0;lifeReset();fireT=fireCd=hiJ=magT=squT=waveT=waveCd=0;shield=false;lifeBought=0;shBought=0;shopOn=false;pendShop=false;shopWarn=0;lap=0;lapOff=0;sumS=-1;sumDone=false;lapNow=false;SB=[[-1e9,0]];skF=false;skB=0;skW=0;lastSt=0;ws0=ws;tjAt=0;tdAt=0;tutNear=false;p={x:110,y:G,vy:0,j:0,duck:false};obs=[];items=[];speed=6;score=0;coins=0;combo=0;spawnT=90;patN=0;patL=-1;patR=0;slowT=0;sm=0;nmCd=0;lm=1;bump=0;PT=[];chase=null;lives=3;inv=0;baseSp=4.2;buf=0;slT=0;dogOut=null;dogN=0;dogR=0;dogD=0;slAcc=0;cmbSp=1;frame=0;fire=0;dk=false;shk=0;frz=0;cd=0;st='play';au.start();au.sfx('start')}
 let buf=0,slT=0,dogHold=0,dogOut=null,dogN=0,dogR=0,dogD=0;
-function jump(){au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn())return;hkHd=true;hkPid=null;if(hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr){airPuff();hkF=hkD=28;hkF0=hkR}else if(gr)puff(4,1.6,'rgba(214,204,188,.8)',3)}else buf=10}
+function jump(){au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn())return;hkHd=true;hkPid=null;if(hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr){airPuff();hkF=hkD=28;hkV=1;hkF0=hkR}else if(gr)puff(4,1.6,'rgba(214,204,188,.8)',3)}else buf=10}
 function cutJump(e){if(!e||hkPid===null||hkPid===e.pointerId)hkHd=false;if(hkOn()){if(!e||hk.pid===null||hk.pid===e.pointerId)hk.rq=1;return}if(hk&&hk.on===2&&p.y<G)return;if(st==='play'&&p.vy<-7)p.vy=-7}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&inGame())skipStage();if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!(e.repeat&&hk))jump()}if(e.code==='ArrowDown'&&!paused&&!shopOn&&cd<=0)p.duck=true});
 addEventListener('keyup',e=>{if(e.code==='ArrowDown'&&!paused&&cd<=0)p.duck=false;if(e.code==='Space'||e.code==='ArrowUp')cutJump()});
@@ -181,7 +181,7 @@ let rp=0;
 /*ENTERHAKEN: hk={x Hakenpunkt, on 0 frei|1 schwingt|2 benutzt}. Gefuehrter Schwung: Captain bleibt bei p.x, nur p.y folgt der Bahn, die Welt laeuft mit speed weiter (Tempo kann nie einbrechen).
   Zeiten in Frames: HKA Greif-Fenster vor dem Haken, HKB Aufschwung danach, HKC freie Bahn nach dem Haken; HKL/HKE tiefster/hoechster Punkt. Losgelassen wird ueber hk.rq erst in hkStep (Pause, Standbild)*/
 let hk=null,hkHd=false,hkPid=null,hkPend=false,hkR=0,hkF=0,hkF0=0,hkOk=0;try{hkOk=+localStorage.getItem('cshk2')||0}catch(e){}
-const HKY=104,HKA=34,HKB=26,HKC=100,HKL=286,HKE=212,HKT=34;let hkD=HKT;/*Dauer des laufenden Saltos*/
+const HKY=104,HKA=34,HKB=26,HKC=100,HKL=286,HKE=212,HKT=34;let hkD=HKT,hkV=-1;/*laufender Salto: Dauer, Richtung (1 vorwaerts = nach rechts, -1 rueckwaerts)*/
 const hkOn=()=>!!hk&&hk.on===1,hkGold=()=>hkOn()&&(hk.t-hk.n1)/HKB>=.45,hkNear=()=>{if(!hk||hk.on)return false;const n=(hk.x-p.x)/speed;return n>=2&&n<=HKA};
 function hkReset(){hk=null;hkHd=false;hkPid=null;hkPend=false;hkR=hkF=0}
 function hkGrab(){if(!hkNear()||p.y>=G-12)return false;hk.on=1;hk.t=0;hk.rq=0;hk.pid=hkPid;hk.n1=Math.max(12,(hk.x-p.x)/speed);hk.y0=p.y;hk.v0=Math.max(-7,Math.min(5,p.vy));hkF=0;sq=-.1;au.sfx('hook');vib(15);return true}
@@ -191,7 +191,7 @@ function hkPlace(){let r=W+60;for(const o of obs)r=Math.max(r,o.x+o.w+62*speed);
 function hkStep(){
  if(st==='play'&&tj&&td&&(ff()%1500===1150||lap===0&&ff()===350))hkPend=true;
  if(hkPend&&!hk&&chase===null&&!pendShop)hkPlace();
- if(hkF>0){hkF--;const u=1-hkF/hkD;hkR=hkF0+(-Math.PI*2-hkF0)*u*(2-u);if(hkF===0||p.y>=G)hkF=hkR=0}
+ if(hkF>0){hkF--;const u=1-hkF/hkD;hkR=hkF0+(hkV*Math.PI*2-hkF0)*u*(2-u);if(hkF===0||p.y>=G)hkF=hkR=0}
  else if(!hkOn())hkR=Math.abs(hkR)<.01?0:hkR*.8;
  if(!hk)return false;
  hk.x-=speed;
@@ -202,7 +202,7 @@ function hkStep(){
  if(hk.on!==1)return false;
  hk.t++;
  if(hk.rq||hk.t>hk.n1+HKB+8){const ok=hk.rq&&hkGold();hk.on=2;p.j=1;
-  if(ok){p.vy=-11;capC=CPC;hkF=hkD=HKT;hkF0=hkR;const g=50*mult();score+=g;FT.push({x:p.x+165,y:p.y-60,t:60,s:TXT.hkOk+' +'+g,c:'#ffd23c'});burst(p.x,p.y-50,'#ffd23c');au.sfx('combo',4);vib(25);
+  if(ok){p.vy=-11;capC=CPC;hkF=hkD=HKT;hkV=-1;hkF0=hkR;const g=50*mult();score+=g;FT.push({x:p.x+165,y:p.y-60,t:60,s:TXT.hkOk+' +'+g,c:'#ffd23c'});burst(p.x,p.y-50,'#ffd23c');au.sfx('combo',4);vib(25);
    if(hkOk<3){hkOk++;try{localStorage.setItem('cshk2',hkOk)}catch(e){}}}
   else{p.vy=hk.t<8?-7:-6;au.sfx('jump',1)}
   return false}
