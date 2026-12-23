@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-25c',
+ ver:'v2026-12-25d',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1739,11 +1739,21 @@ const au=(()=>{
   if(m){const l=m[1]*ed*.94,n=m[0]+tr;
    if(br)ntO('obl',t,.95,n,l*1.5,M.l);
    else{ntO('old',t,D?1.05:.95,n,l,M.l);if(q===2||D||auf||bar>3)ntO('old',t,.42,m[2]+tr,l,M.l);if(D||mm>4)ntO('old',t,.5,n+12,l,M.l);
-    if(q===2)ntO('opl',t,.6,n+12,l,M.l);if(stg>=4)ntO('hrn',t,.55,n-12,l);if(stg===3)ntO('obl',t,.55,n+12,l*1.3,M.l)}}
+    if(q===2)ntO('opl',t,.6,n+12,l,M.l);if(stg>=4)ntO('hrn',t,.7,n-12,l);if(stg===3||daC>60)ntO('obl',t,.7,n+12,l*1.3,M.l);if(fireT>0)ntO('hrn',t,.8,n,l,M.l)}}
   /*Combo: x2 Schellen, x3 dichter Lauf (oben), x4 rollender Bass (oben), x5 Oktave (oben) + Akkordstiche*/
   if(mm>1&&!br&&!auf&&b4===2)ntO('schell',t,1.1);if(mm>4&&!D&&!br&&!auf&&(b===0||b===6||b===12))for(let k=1;k<4;k++)ntO('ost',t,.6,ch[k]+12+tr,ed*1.6,M.p);
   /*Abschnitts-Farben*/
-  if(stg===1&&!br&&b4===3)ntO('schell',t,.9);if(stg===2&&b===0)ntO('obl',t,.45,ch[3]+24+tr,ed*7,M.l);if(stg>=4&&(bar&3)===3&&b>=8&&!(b&1)&&!br&&!auf&&!fill)ntO('tom',t,.7);
+  const voll=!br&&!auf,akkord=(v,l)=>{for(let k=1;k<4;k++)ntO('hrn',t,v,ch[k]+tr,ed*l)};
+  /*Bahnhof = Zug-Rattern + Signal, Fils = perlende Glocken, Schloss = Marsch + Fanfaren (+ Glocken), Hohenstaufen = Trommeln + breites Blech*/
+  if(stg===1){if(voll){ntO('hut',t,[1.7,.6,.9,1.5][b4]);if(b4===3)ntO('schell',t,1)}if((bar&3)===3&&(b===8||b===11))for(const k of[1,3])ntO('obl',t,.6,ch[k]+24+tr,ed*(b===8?2.4:5),M.l)}
+  if(stg===2){const n=[ch[3],ch[1]+12,ch[2]+12,ch[1]+12][(b>>1)&3]+12+tr;if(!(b&1))ntO('obl',t,b4?.38:.5,n,ed*3,M.l)}
+  if(stg===3&&voll){if(b===0||b===6||b===8||b===14)ntO('tom',t,.55);if(!(bar&1)&&!D&&(b===0||b===3||b===4))akkord(.45,b===4?3:.9)}
+  if(stg>=4&&voll){if(b===3||b===6||b===11||b===14)ntO('tom',t,.6);if(b===0&&!(bar&1)&&!D)akkord(.45,7)}
+  /*Situationen: Hund = Alarm-Bass + Trommeln, Dach = luftig (Glocken oben, Schellen), Feuer = Blech spielt mit + Becken, letztes Leben = doppelter Kick wie ein Herzschlag*/
+  if(chase!==null){ntO('oba',t,b4?.5:.7,ch[0]+(b4===2?1:0)+tr,ed*.8);if(!(b&1))ntO('tom',t,b4?.55:.8)}
+  if(daC>60&&!br)ntO('schell',t,b&1?.7:1.1);
+  if(fireT>0&&!b4)ntO('crash',t,b?.25:.55);
+  if(lives===1){if(voll){if(b===2||b===10)ntO('okk',t,.55)}else if(b===0||b===2)ntO('okk',t,.5)}
  }
  function tick(){
   if(!on||!ctx)return;
