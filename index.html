@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23n',
+ ver:'v2026-12-23o',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -349,7 +349,7 @@ function bgHomeless(ax,gy,sc){x.save();x.translate(ax,gy);x.scale(sc,sc);const a
   x.save();x.globalAlpha=al;rr(cx-w/2,by-20,w,20,8,'#fff','#2b1a12');x.fillStyle='#fff';x.beginPath();x.moveTo(cx-4,by-1);x.lineTo(cx,by+7);x.lineTo(cx+4,by-1);x.fill();
   x.fillStyle='#2b1a12';x.font='bold 12px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText(tx,cx,by-6);x.restore()}}
 function ortsschild(ox){
- x.fillStyle='#777';x.fillRect(ox-2,G-84,4,84);rr(ox-48,G-122,96,38,3,'#ffd400','#111');x.textAlign='center';x.fillStyle=x.strokeStyle='#111';x.lineWidth=1.4;x.font='bold 17px Trebuchet MS,sans-serif';x.strokeText('Göppingen',ox,G-96);x.fillText('Göppingen',ox,G-96)}
+ x.fillStyle=SOL;x.fillRect(ox-3.6,G-86,7.2,86);x.fillStyle='#8a8f9c';x.fillRect(ox-1.6,G-86,3.2,85);rr(ox-48,G-122,96,38,3,'#ffd400','#111');x.textAlign='center';x.fillStyle=x.strokeStyle='#111';x.font='bold 17px Trebuchet MS,sans-serif';x.fillText('Göppingen',ox,G-96)}
 const T5=[1500,3000,4500,6000];
 /* Cheat: L3 (Controller) bzw. Taste N springt zum naechsten Abschnitt */
 function skipStage(){if(st!=='play'||paused)return;const nx=T5.find(t=>t>ff());if(nx){frame=lapOff+nx-1;skForce=T5.indexOf(nx)+1;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,50)}else lapNow=true;skF=true;skW=22}/*Cheat: Hindernisse sofort im Stil des neuen Abschnitts*/
@@ -391,7 +391,7 @@ function hohenTile(n,bx){const w=184,g=((n%4)+4)%4,r=hs(n+31);
   spruce(bx+22,G,110,'#21503a','#2c6144');spruce(bx+160,G,96,'#21503a','#2c6144');
   x.fillStyle='#5a3b22';x.fillRect(bx+86,G-96,8,96);
   rr(bx+36,G-92,106,20,2,'#d8a84a','#5a3b22');x.fillStyle='#3a2412';x.font='bold 11px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText('Gipfel '+(Math.max(1,KFOR-GAPT-n)/10).toFixed(1).replace('.',',')+' km',bx+88,G-78);
-  rr(bx+36,G-66,106,16,2,'#c4943a','#5a3b22');x.fillText('Burgruine '+Math.max(1,KFOR-GAPT-n)*100+' m',bx+89,G-54);
+  rr(bx+36,G-66,106,16,2,'#c4943a','#5a3b22');x.fillStyle='#3a2412';x.fillText('Burgruine '+Math.max(1,KFOR-GAPT-n)*100+' m',bx+89,G-54);
   x.fillStyle='#e8d36a';for(let k=0;k<5;k++){x.beginPath();x.arc(bx+100+k*11,G-4-(k%2)*3,2.4,0,7);x.fill()}}
  else{/* Felsen + Steinmann + Kiefer */
   x.fillStyle='#74777e';x.beginPath();x.moveTo(bx+20,G);x.lineTo(bx+34,G-62);x.lineTo(bx+70,G-82);x.lineTo(bx+110,G-56);x.lineTo(bx+126,G);x.fill();x.fillStyle='#8f929a';x.beginPath();x.moveTo(bx+34,G-62);x.lineTo(bx+70,G-82);x.lineTo(bx+84,G-40);x.lineTo(bx+50,G-30);x.fill();
@@ -1114,7 +1114,9 @@ function poly(pts,w,col){x.lineCap='round';x.lineJoin='round';x.beginPath();x.mo
 let K=1,KM=1.5,kW=0,kT=0,kN=0,kS=0,LOW=900,LOH=400;const lo=document.createElement('canvas');lo.width=LOW;lo.height=LOH;const lx=lo.getContext('2d');
 const TX=[],EFB=[];let TL=0,PL=false,PUI=false;const lo2=document.createElement('canvas');lo2.width=LOW;lo2.height=LOH;const lx2=lo2.getContext('2d');
 const quant=(c)=>{return;const id=c.getImageData(0,0,LOW,LOH),d=id.data,q=17;for(let i=0;i<d.length;i+=4){d[i]=Math.round(d[i]/q)*q;d[i+1]=Math.round(d[i+1]/q)*q;d[i+2]=Math.round(d[i+2]/q)*q}c.putImageData(id,0,0)};
-const rec=k=>function(t,a,b){if(paused&&!PUI&&a>=240&&a<=660&&b>=52&&b<=378)return;TX.push({L:TL,k,t,a,b,font:x.font,fs:x.fillStyle,ss:x.strokeStyle,lw:x.lineWidth,al:x.textAlign,ga:x.globalAlpha,m:x.getTransform()})};
+/*Nur HUD/Menue (TL===1) kommt in die scharfe Textebene obendrueber. Schrift in der Spielwelt wird sofort an Ort und Stelle gezeichnet, damit Laternen, Kiosk, Hindernisse sie verdecken (unter 9 px wie bisher weggelassen)*/
+const rec=k=>function(t,a,b){if(TL!==1){if(parseFloat((/[\d.]+(?=px)/.exec(x.font)||[16])[0])<9)return;const C=CanvasRenderingContext2D.prototype;if(k==='s'){x.lineJoin='round';C.strokeText.call(x,t,a,b)}else C.fillText.call(x,t,a,b);return}
+ if(paused&&!PUI&&a>=240&&a<=660&&b>=52&&b<=378)return;TX.push({L:TL,k,t,a,b,font:x.font,fs:x.fillStyle,ss:x.strokeStyle,lw:x.lineWidth,al:x.textAlign,ga:x.globalAlpha,m:x.getTransform()})};
 const FX=document.createElement('canvas');FX.width=900;FX.height=400;{const f=FX.getContext('2d');const vg=f.createRadialGradient(450,210,220,450,200,580);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,5,3,.38)');f.fillStyle=vg;f.fillRect(0,0,900,400)}
 const loB=document.createElement('canvas');loB.width=LOW;loB.height=LOH;const lxb=loB.getContext('2d');
 /*SCHARF: Zeichenflaeche in Bildschirmaufloesung (Faktor K, max. KM=1.5); KM sinkt bei Ruckeln (Schnitt >19 ms)*/addEventListener('resize',()=>kW=0);
@@ -1155,9 +1157,7 @@ draw=function(){
    x.fillStyle=t.fs;x.fillText(t.t,t.a,t.b)}
   x.restore()}};
  x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;x.fillStyle='#1a1210';x.fillRect(0,0,900,400);zd(loB);x.restore();
- txt(0);
  x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;zd(lo);x.restore();
- txt(2);
  x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;if(pl2)zd(lo2);
  x.drawImage(FX,0,0);
  if(shk>1){x.fillStyle='rgba(200,16,46,'+Math.min(.3,shk/80)+')';x.fillRect(0,0,900,400)}
@@ -1765,10 +1765,8 @@ function zug(al){const c=frame%1000;if(c>380)return;const L=336,px=W+30-c*(W+L+6
  x.save();x.globalAlpha=al;rc(0,y+3,W,2,'rgba(60,60,70,.5)');
  for(let i=0;i<6;i++){const cx=px+i*56;rc(cx,y-20,52,20,i?'#e6e8ee':'#c8102e');rc(cx,y-8,52,4,'#c8102e');for(let j=0;j<4;j++)rc(cx+5+j*12,y-16,8,5,'#ffe08a');rc(cx,y,52,3,'#3a3a44')}
  if(c<90&&px<W-20){x.fillStyle='#fff';x.font='bold 14px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText('Tuuut!',px+28,y-30)}x.restore()}
-/*Schrift direkt ins Bild statt in die scharfe Textebene, sonst scheint sie durch den Kiosk*/
-const fest=(t,a,b)=>CanvasRenderingContext2D.prototype.fillText.call(x,t,a,b);
-function strasse(a,t){x.fillStyle=SOL;x.fillRect(a-3.4,G-90,6.8,90);x.fillStyle='#5c7f80';x.fillRect(a-1.4,G-90,2.8,89);rr(a-42,G-109,84,21,5,'#fffaf0',SOL);rr(a-39,G-106,78,15,3,'#fffaf0','#2b5fa8');x.fillStyle='#1f3a6e';x.font='bold 10px Trebuchet MS,sans-serif';x.textAlign='center';fest(t,a,G-94)}
-function tafel(bx){const a=bx+98,y=G-160,b=Math.floor(frame/70)%2;x.fillStyle='#3a3f4a';x.fillRect(a+27,y+30,4,G-y-30);x.fillRect(a+23,G-2,12,2);rr(a-4,y,70,30,3,'#15181e','#6a6e76');x.fillStyle='#ffb020';x.font='bold 10px Trebuchet MS,sans-serif';x.textAlign='center';fest('RE 22 ULM',a+31,y+12);x.fillStyle=b?'#ff4a3a':'#ffb020';fest(b?'VERSPÄTUNG':'+ 25 MIN',a+31,y+25)}
+function strasse(a,t){x.fillStyle=SOL;x.fillRect(a-3.4,G-90,6.8,90);x.fillStyle='#5c7f80';x.fillRect(a-1.4,G-90,2.8,89);rr(a-42,G-109,84,21,5,'#fffaf0',SOL);rr(a-39,G-106,78,15,3,'#fffaf0','#2b5fa8');x.fillStyle='#1f3a6e';x.font='bold 10px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText(t,a,G-94)}
+function tafel(bx){const a=bx+98,y=G-160,b=Math.floor(frame/70)%2;x.fillStyle='#3a3f4a';x.fillRect(a+27,y+30,4,G-y-30);x.fillRect(a+23,G-2,12,2);rr(a-4,y,70,30,3,'#15181e','#6a6e76');x.fillStyle='#ffb020';x.font='bold 10px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText('RE 22 ULM',a+31,y+12);x.fillStyle=b?'#ff4a3a':'#ffb020';x.fillText(b?'VERSPÄTUNG':'+ 25 MIN',a+31,y+25)}
 function barb(al){const a=frame*.016,px=620+Math.cos(a)*190,py=100+Math.sin(a)*34,fl=Math.sin(frame*.22)*10;
  x.save();x.globalAlpha=al;x.translate(px,py);x.scale((Math.sin(a)<0?1:-1)*1.7,1.7);
  el(0,0,9,5,'#14141c');el(8,-3,4.5,4.5,'#14141c');rc(12,-4,5,2,'#e0a82e');rc(9,-4,1.5,1.5,'#fff');ln2('#14141c',3,-2,-1,-8,-9-fl,-18,-6-fl*.5);ln2('#14141c',3,2,-1,6,-10-fl,-2,-13-fl*.6);ln2('#14141c',3,-8,1,-16,3);
