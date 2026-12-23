@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24x',
+ ver:'v2026-12-24y',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1196,7 +1196,7 @@ function hitFx(){for(let k=0;k<18;k++){const an=Math.random()*6.28,v=2+Math.rand
 function hitFlash(){if(hitW>0){x.fillStyle='rgba(255,255,255,'+(hitW/12*.45)+')';x.fillRect(0,41,900,400);if(!paused)hitW--}}
 /*ENDBILD: Schiffbruch = Captain plumpst hin, sitzt benommen da (Sterne kreisen, Snacks verstreut); Rekord = Jubel mit Pokal und Konfetti. Laeuft nach der Uhr (frame steht hier)*/
 const KONF=['#ff5568','#ffd23c','#4ab0f0','#4fdc7e','#ff9fd6'];
-/*STARTBILD: Captain steht vor seinem Kiosk, Squishy huepft neben der Tuer, Kunden gehen rein und raus, Passanten gehen vorbei. frame und lapOff laufen in loop() gemeinsam (Abschnitts-Uhr steht), die Welt steht bei WSS (Kiosk-Schild frei neben dem Captain).
+/*STARTBILD: Captain steht vor seinem Kiosk, Squishy huepft vorn neben ihm, Kunden gehen rein und raus, Passanten gehen vorbei. frame und lapOff laufen in loop() gemeinsam (Abschnitts-Uhr steht), die Welt steht bei WSS (Kiosk-Schild frei neben dem Captain).
   Reihenfolge: Passanten, Captain, Squishy, dann Girlande, Tafel, Sprechblase. Logo und Schriftzug zeichnet der letzte draw()-Schritt um SCX*/
 const WSS=2473,SCX=645,SBT=[SCX-110,175];/*SBT = Startknopf, auch fuer die Tippflaeche*/
 ws=WSS;
@@ -1217,7 +1217,7 @@ function startBild(){
  for(let r=0;r<2;r++)for(let i=0;i<KUN.length;i++){if(KUN[i][2])kunde(i,r,1);kunde(i,r)}
  for(const[v,o,L,y,r,f]of SPA){const d=((frame*Math.abs(v)+o)%L),a=v>0?d-80:L-80-d;if(a<-60||a>W+60)continue;const q=f();q.y=y;q.fx=v>0?1:-1;q.g=r?0:1;q.run=[d/((r?RUNW:GEHW)*q.s*ERX)*6.2832,1];shd(a,G+y+1,27,.4);per(a,q)}
  const sp=p,os=rp,cx=80,B=H-26;p={x:cx,y:B,vy:0,j:0,duck:false};rp=.22*Math.sin(frame*.045);capM=capSteh;x.save();x.translate(cx,B);x.scale(1.8,1.8);x.translate(-cx,-B);cap();x.restore();capM=null;rp=os;p=sp;
- {const u=(frame*.026)%1,hop=Math.sin(u*Math.PI),bd=Math.max(0,1-hop*4)*.1,s=1.3;shd(350,G+27,27*(1-hop*.3),.42);x.save();x.translate(350,G+29-hop*26);x.rotate(Math.sin(frame*.026*Math.PI)*.1);x.scale(s*(1+bd-hop*.03),s*(1-bd+hop*.04));x.drawImage(snImg(5),-28,-52,56,66);x.restore()}/*Squishy: echte Form, nur leichtes Federn*/
+ {const u=(frame*.026)%1,hop=Math.sin(u*Math.PI),bd=Math.max(0,1-hop*4)*.1,s=1.5;shd(198,G+44,31*(1-hop*.3),.42);x.save();x.translate(198,G+55-hop*26);x.rotate(Math.sin(frame*.026*Math.PI)*.1);x.scale(s*(1+bd-hop*.03),s*(1-bd+hop*.04));x.drawImage(snImg(5),-28,-52,56,66);x.restore()}/*Squishy: echte Form, nur leichtes Federn*/
  seaD();panel(SCX-237,79,474,150);
  {const[a,b]=SBT,pb=1+Math.sin(frame*.08)*.03;x.save();x.translate(SCX,b+21);x.scale(pb,pb);x.translate(-SCX,-b-21);btn3(a,b,220,42,12,'red',true);x.textAlign='center';x.fillStyle='#fff';x.font='bold 19px Trebuchet MS,sans-serif';x.fillText(TXT.start.btn,SCX,b+27);x.restore()}
  {const sb=[()=>{x.beginPath();x.roundRect(194,80,146,68,12)},()=>{x.beginPath();x.moveTo(198,112);x.lineTo(158,130);x.lineTo(202,132);x.closePath()}];x.lineJoin='round';x.strokeStyle=SOL;x.lineWidth=5;x.fillStyle='#fff';for(const f of sb){f();x.stroke()}for(const f of sb){f();x.fill()}
