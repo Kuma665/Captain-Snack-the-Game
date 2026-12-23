@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24f',
+ ver:'v2026-12-24g',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -246,7 +246,7 @@ function daMake(r){if(!daCan())return;const v=estSp(),R=[],o=[],i=[],sn=(x,y,s,n
  da={sv:1,bo:0,bn:1,fd:0,st:0,v:stage(),R,o,i,old:[],oi:[],t:0,key:daKey()}}
 /*nur behalten, was schon zu sehen ist*/
 function daCut(){da.R=da.R.filter(r=>r[0]<W+20);const e=Math.max(...da.R.map(r=>r[0]+r[1]),-999);da.o=da.o.filter(o=>o.x+o.w<e);da.i=da.i.filter(i=>i.x<e&&!i.got);da.cut=1}
-function daGo(){if(!da||da.st!==0||da.cut)return false;da.st=1;da.t=0;daS=da.key;da.old=obs;obs=da.o;da.o=[];da.oi=items.filter(i=>!i.hk);items=items.filter(i=>i.hk).concat(da.i);da.i=[];
+function daGo(){if(!da||da.st!==0||da.cut)return false;da.st=1;da.t=0;daS=da.key;da.old=obs;obs=da.o;da.o=[];da.oi=items.filter(i=>!i.hk&&!i.zg);items=items.filter(i=>i.hk||i.zg).concat(da.i);da.i=[];
  if(chase!==null){dogOut={x:chase,t:0};chase=null;dogR=0}slowT=0;msg=TXT.daGo;flash=70;return true}
 /*MARKISE in jeder Luecke: faengt den ersten Sturz ab (da.sv), Captain sinkt bn Bilder ein (daC) und federt aufs naechste Dach; beim zweiten Sturz reisst sie (r.tr). Danach oder nach verpasstem Haken blendet die Haeuserzeile aus (da.fd), damit nichts Unerreichbares stehen bleibt*/
 const DAM=36,DAB=22;/*groesste Tiefe des Captains, Ruhehoehe der Markise unter der Dachkante*/
@@ -338,7 +338,10 @@ score+=speed*.08;
  if(slowT>0){slowT--;if(frame%2===0)PT.push({x:p.x+Math.random()*26-13,y:p.y-(p.duck&&p.y>=G?10:12)-Math.random()*44,vx:0,vy:.3+Math.random()*.6,l:30,c:'rgba(100,185,255,1)',r:2.2+Math.random()*2})}if(inv>0)inv--;
  if(dogOut){dogOut.t++;dogOut.x-=speed+2.5+dogOut.t*.12;if(dogOut.x<-90||dogOut.t>120)dogOut=null}
  if(chase!==null){if(dogR){chase-=3.2;if(chase<=-30){dogR=0;dogHold=0}}else{const ahead=obs.some(o=>o.t==='sign'&&o.x+o.w>p.x-40&&o.x<p.x+speed*85+60);if(ahead&&chase<20&&++dogHold<=120)chase=Math.min(chase+1.05,19.9);else chase+=1.05}if(chase!==null&&!dogR){if(chase>=20&&chase-1.05<20)au.sfx('bark');if(chase>=p.x-20){slowT=0;if(p.y<G-14){dogD++;FT.push({x:p.x,y:p.y-90,t:50,s:TXT.dogDodge,c:'#ffffff'});au.sfx('whoosh');if(--dogN>0)dogR=1;else{chase=null;dogOut={x:p.x-20,t:0}}}else{chase=null;if(hurt())return}}}}/*Hund greift dogN-mal an (2, ab Abschnitt 2 dreimal), faellt nach jedem Ausweichen zurueck (dogR) und kommt mit neuer Vorwarnung wieder*/
- for(const i of items){i.x-=itV(i);if((magT>0||i.rn)&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230){i.x+=dx*.16;i.y+=dy*.16}}
+ for(const i of items){i.x-=itV(i);
+  /*Enterhaken zieht alle sichtbaren Snacks an (zg): festes Tempo statt Anteil, so kommen sie nacheinander an*/if(hkOn()&&!i.got&&i.x<W-10)i.zg=1;
+  if(i.zg&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y,d=Math.hypot(dx,dy)||1,v=Math.min(1,(speed+10)/d);i.x+=dx*v;i.y+=dy*v;if(frame%3===0)PT.push({x:i.x,y:i.y,vx:-dx/d*1.5,vy:-dy/d*1.5,l:14,c:'#ffd86a',r:2.5})}
+  else if((magT>0||i.rn)&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230){i.x+=dx*.16;i.y+=dy*.16}}
   if(!i.got&&hit(box,{x:i.x-26,y:i.y-26,w:52,h:52})){i.got=1;itSeen(i);coins++;combo++;if(FLY.length<10)FLY.push({x:i.x,y:i.y,s:i.s,t:0});qGot(i.s.n);if(i.s.n==='Feuer-Nudeln')noodleFx();burst(i.x,i.y,i.s.c);au.sfx('coin',combo,i.s.n==='Plüsch');const gain=i.s.pts*mult()*(i.sp?3:1);score+=gain;FT.push({x:i.x,y:i.y-14,t:44,s:'+'+gain,c:i.sp?'#ffd86a':'#ffffff'});msg=i.s.n+' +'+gain+(mult()>1?'  (x'+mult()+')':'');flash=30;if(i.sp){au.sfx('combo',5);snackFx(i.s.n)}if(i.s.n==='Chili-Chips'&&++fire%5===0){msg='Scharfe Chili-Chips! 🔥 Doppelte Punkte';score+=50;au.sfx('feuer');shk=Math.max(shk,7);vib([30,40,30,40,60])}}}
  for(const i of items)if(i.x<=-40&&!i.got&&!i.hk)combo=0
  items=items.filter(i=>i.x>-40&&!i.got);
