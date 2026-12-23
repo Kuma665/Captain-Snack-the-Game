@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23l',
+ ver:'v2026-12-23m',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -484,6 +484,7 @@ const mkGTL=S=>{const TW=240,TH=H-G,c=document.createElement('canvas');c.width=T
  g.fillStyle='#2b2636';g.beginPath();g.roundRect(196,33,28,6.4,2);g.fill();g.fillStyle='#8a8298';for(let q=0;q<5;q++)g.fillRect(199.5+q*4.6,34.4,2,3.6);
  return c};
 const SHD=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.85)');r.addColorStop(.45,'rgba(0,0,0,.55)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
+const DUNST=.45,GLW=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,252,235,1)');r.addColorStop(.55,'rgba(255,250,225,.75)');r.addColorStop(1,'rgba(255,248,215,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();/*heller Schein hinter Captain und Snacks, einmal vorgezeichnet*/
 function shd(cx,y,rx,a){const ga=x.globalAlpha;x.globalAlpha=ga*a;x.drawImage(SHD,cx-rx,y-rx*.22,rx*2,rx*.44);x.globalAlpha=ga}
 const CLDP=[[[0,0,22],[22,-8,28],[50,0,22],[26,6,24]],[[0,2,18],[18,-10,24],[42,-4,26],[64,4,18],[32,8,22]],[[0,0,16],[16,-6,20],[36,0,17]]],mkCLD=S=>CLDP.map(P=>{const c=document.createElement('canvas');c.width=150*S;c.height=90*S;const g=c.getContext('2d');g.scale(S,S);g.translate(34,50);
  const blob=()=>{g.beginPath();for(const[dx,dy,r]of P){g.moveTo(dx+r,dy);g.arc(dx,dy,r,0,7)}};
@@ -667,6 +668,9 @@ function bg(){
   rr(dx+8,G+2,dw-16,8,3,'#2e2e32');
   {const lg=x.createLinearGradient(0,G,0,G+24);lg.addColorStop(0,'rgba(255,225,140,.45)');lg.addColorStop(1,'rgba(255,225,140,0)');x.fillStyle=lg;x.beginPath();x.moveTo(sx+10,G);x.lineTo(sx+SW-10,G);x.lineTo(sx+SW+40,G+24);x.lineTo(sx-30,G+24);x.fill()}
  }
+ /*RUHIGER HINTERGRUND: Dunst ueber Haeuser, Kiosk, Passanten, damit Captain, Snacks und Hindernisse herausstechen (Staerke DUNST)*/
+ {const hc=sk2[2],dz=x.createLinearGradient(0,G-250,0,G-170);dz.addColorStop(0,rgbA(hc,0));dz.addColorStop(1,rgbA(hc,DUNST));x.fillStyle=dz;x.fillRect(0,G-250,W,250);
+  if(st==='play'){x.globalAlpha=.6;x.drawImage(GLW,p.x-80,p.y-128,160,170);x.globalAlpha=1}}
  {const o=-(ws%240);for(let k=0;k<5;k++)x.drawImage(GTL,o+k*240,G,240.6,H-G)}
  {const lg=x.createLinearGradient(0,G,0,G+12);lg.addColorStop(0,rgbA(sk2[2],.18));lg.addColorStop(1,rgbA(sk2[2],0));x.fillStyle=lg;x.fillRect(0,G,W,12)}/*Himmelslicht auf der Bordkante*/
 }
@@ -685,7 +689,7 @@ function item(i){
  x.save();x.translate(i.x,i.y+b);x.scale(i.sp?1.45:1.2,i.sp?1.45:1.2);
  if(i.sp){const k=i.s.n==='Chili-Chips'?'255,120,30':i.s.n==='Drink'?'90,190,255':i.s.n==='Squishy'?'255,140,210':'80,220,120',pu=1+Math.sin(frame*.15)*.12,gg=x.createRadialGradient(0,0,4,0,0,40*pu);gg.addColorStop(0,'rgba('+k+',.75)');gg.addColorStop(.6,'rgba('+k+',.3)');gg.addColorStop(1,'rgba('+k+',0)');x.fillStyle=gg;x.beginPath();x.arc(0,0,40*pu,0,7);x.fill();
   x.save();x.rotate(frame*.03);x.strokeStyle='#ffd86a';x.lineWidth=2;x.setLineDash([5,5]);x.beginPath();x.arc(0,0,26,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#fff6c8';for(let q=0;q<4;q++){x.save();x.rotate(q*Math.PI/2);x.translate(33,0);x.beginPath();x.moveTo(0,-5);x.lineTo(2,0);x.lineTo(0,5);x.lineTo(-2,0);x.closePath();x.fill();x.restore()}x.restore()}
- {const hg=x.createRadialGradient(0,0,2,0,0,28);hg.addColorStop(0,'rgba(255,240,160,.7)');hg.addColorStop(.6,'rgba(255,225,120,.22)');hg.addColorStop(1,'rgba(255,225,120,0)');x.fillStyle=hg;x.beginPath();x.arc(0,0,28,0,7);x.fill()}
+ x.drawImage(GLW,-30,-31,60,60);
  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(0,19-b*.5,9,2.5,0,0,7);x.fill();
  x.textAlign='center';
  const OL='rgba(20,8,4,.85)',zig=(y0,dir,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(-10,y0);for(let k=0;k<=5;k++){x.lineTo(-10+k*4,y0+(k%2?dir*3:0))}x.lineTo(10,y0+dir*6);x.lineTo(-10,y0+dir*6);x.closePath();x.fill();x.strokeStyle=OL;x.lineWidth=1.4;x.stroke()};
@@ -801,11 +805,24 @@ function obGlow(o){
  if(o.t==='sign'){const sc=o.x+o.w/2,hw=o.w/2+26,sb=G-50+6,sp=.5+.2*Math.sin(frame*.14),lg=x.createLinearGradient(sc-hw,0,sc+hw,0);
   lg.addColorStop(0,'rgba(255,30,30,0)');lg.addColorStop(.3,'rgba(255,50,40,'+(sp*.45)+')');lg.addColorStop(.5,'rgba(255,80,60,'+(sp*.85)+')');lg.addColorStop(.7,'rgba(255,50,40,'+(sp*.45)+')');lg.addColorStop(1,'rgba(255,30,30,0)');
   x.save();x.beginPath();x.rect(sc-hw,41,hw*2,sb-41);x.clip();x.fillStyle=lg;x.fillRect(sc-hw,41,hw*2,sb-41);x.restore()}
- const cx=o.x+o.w/2,cy=o.t==='sign'?G-50-18:o.t==='puddle'?G-6:G-o.h/2,r=Math.max(o.w,o.t==='sign'?64:o.h)*.7+10,pu=.5+.12*Math.sin(frame*.12);
- const g=x.createRadialGradient(cx,cy,r*.15,cx,cy,r);{const pd=o.t==='puddle';g.addColorStop(0,pd?'rgba(60,200,255,'+(pu*.9+.2)+')':'rgba(255,70,60,'+(pu*.8+.15)+')');g.addColorStop(.6,pd?'rgba(40,170,255,'+(pu*.5)+')':'rgba(255,40,40,'+(pu*.45)+')');g.addColorStop(1,pd?'rgba(30,150,255,0)':'rgba(255,30,30,0)')}
- x.save();x.beginPath();x.rect(cx-r,Math.max(41,cy-r),r*2,G+1-Math.max(41,cy-r));x.clip();x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);
- if(o.t!=='sign'){x.fillStyle='rgba(20,10,5,.4)';x.beginPath();x.ellipse(cx,G+1,o.w*.6,4,0,0,7);x.fill()}
- x.restore()}
+ const pd=o.t==='puddle',sg=o.t==='sign',c=o.x+o.w/2,pu=.8+.2*Math.sin(frame*.14);
+ if(!sg&&!pd){x.fillStyle='rgba(20,10,5,.4)';x.beginPath();x.ellipse(c,G+1,o.w*.6+4,4.5,0,0,7);x.fill()}
+ obPath(o,c);x.lineJoin='round';x.strokeStyle=pd?'rgba(20,110,230,'+pu+')':'rgba(235,30,40,'+pu+')';x.lineWidth=12;x.stroke();if(sg){x.fillStyle='#fff6dc';x.fill()}x.strokeStyle='#fff6dc';x.lineWidth=6.5;x.stroke()}
+/*Aussenform je Hindernis fuer den Rand; Form eines Hindernisses geaendert -> hier mitaendern*/
+function obPath(o,c){const a=o.x,w=o.w,h=o.h,b=G-h,v=o.v|0,B=G-50,P=q=>{q.forEach((r,i)=>i?x.lineTo(r[0],r[1]):x.moveTo(r[0],r[1]));x.closePath()};x.beginPath();
+ if(o.t==='puddle')x.ellipse(c,G+12,40,8,0,0,7);
+ else if(o.t==='sign'){const sw=Math.sin(frame*.08+a*.02),k=sw*2;
+  if(v===0)x.rect(c-w/2+sw*3,B-44,w,44);
+  else if(v===1)x.rect(a-4,B-30,w+8,31);
+  else if(v===2)P([[a-8,B-38],[a+w+8,B-38],[a+w+8,B-30],[a+w-6,B-30],[a+w-6,B-16],[a+w+8,B-16],[a+w+8,B],[a-8,B],[a-8,B-16],[a+6,B-16],[a+6,B-30],[a-8,B-30]]);
+  else if(v===3)P([[a-4,B-50],[a+w+4,B-50],[a+w-4+k,B-8],[c+k,B-4],[c-k*.5,B+2],[a+4-k*.5,B-8]]);
+  else P([[a-10,B-32],[a+w+6,B-38],[a+w+8,B-4],[a-8,B]])}
+ else if(o.t!=='crate')x.rect(a,b,w,h);
+ else if(v===1)x.roundRect(a,b+3,w,h-3,6);
+ else if(v===2){x.moveTo(a+6,b);x.quadraticCurveTo(a-3,b+h/2,a+6,G);x.lineTo(a+w-6,G);x.quadraticCurveTo(a+w+3,b+h/2,a+w-6,b);x.closePath()}
+ else if(v===3)x.roundRect(a,b,w,h,8);
+ else if(v===4)P([[a,G],[a+3,b+22],[a+12,b+4],[a+26,b],[a+39,b+10],[a+w,b+30],[a+w-2,G]]);
+ else x.rect(a,b,w,h)}
 /*VERFOLGER-HUND: Deutscher Schaeferhund aus Goeppingen (Seitenansicht, Rueckenlinie faellt nach hinten ab, tiefe Brust, schmale Taille)*/
 function chaseDog(a,b){
  const lg=Math.sin(frame*.5)*6,bob=Math.abs(Math.sin(frame*.25))*2.5,OL='#2e1a0c',wag=Math.sin(frame*.45)*5,fl=Math.sin(frame*.5)*3,snap=(Math.sin(frame*.4)+1)*1.6,bb=b-6-bob;
@@ -897,7 +914,8 @@ function btn3(a,b,w,h,r,k,glow){const c=BTC[k];
  x.lineWidth=2;x.strokeStyle=glow?'#ffe38a':'#4a2e14';x.beginPath();x.roundRect(a,b,w,h,r);x.stroke()}
 function draw(){
  TL=0;bg();hkDraw();
- for(const o of obs){if(o.lf){x.save();x.translate(0,-o.lf)}obGlow(o);
+ for(const o of obs){if(o.lf){x.save();x.translate(0,-o.lf)}obGlow(o);if(o.lf)x.restore()}/*Raender zuerst, damit sie nie ueber Nachbarn liegen*/
+ for(const o of obs){if(o.lf){x.save();x.translate(0,-o.lf)}
   if(o.t==='crate'&&o.v>0){const a=o.x,b=G-o.h,w=o.w,h=o.h;shd(a+w/2+2,G,w*.62+6,.55);
    if(o.v===1){/* Bahnhof: Koffer */
     x.strokeStyle='#2b2b30';x.lineWidth=4;x.beginPath();x.moveTo(a+14,b+4);x.lineTo(a+14,b-4);x.lineTo(a+30,b-4);x.lineTo(a+30,b+4);x.stroke();
