@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-25b',
+ ver:'v2026-12-25c',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1681,11 +1681,20 @@ const au=(()=>{
   if(m){const d=m[1]*ed*.9,n=m[0]+tr;
    if(c){nt('flt',t,.95,n+(n<74?12:0),d,M.l);nt('akk',t,.3,m[2]+tr,d)}
    else{nt('akk',t,q===4?.75:.9,n,d,M.l);if(q===4)nt('hrn',t,.8,n,d,M.l);if(q)nt('akk',t,.42,m[2]+tr,d);
-    if(stg===2)nt('flt',t,.4,n+12,d,M.l);if(stg>=4)nt('hrn',t,.5,n-12,d);
-    if(stg===3&&R.pling1){const o=ctx.createBufferSource(),g=ctx.createGain();o.buffer=R.pling1;o.playbackRate.value=Math.pow(2,(n+(n<77?12:0)-84)/12);g.gain.value=.55*KL;o.connect(g);g.connect(M.l);o.start(t)}}}
+    if(stg===2||daC>60)nt('flt',t,.65,n+12,d,M.l);if(stg>=4)nt('hrn',t,.7,n-12,d);if(fireT>0&&q!==4)nt('hrn',t,.7,n,d,M.l);
+    if(stg===3&&R.pling1){const o=ctx.createBufferSource(),g=ctx.createGain();o.buffer=R.pling1;o.playbackRate.value=Math.pow(2,(n+(n<77?12:0)-84)/12);g.gain.value=.85*KL;o.connect(g);g.connect(M.l);o.start(t)}}}
   /*Combo macht die Musik voller: x2 Hats, x3 Glitzer-Lauf, x4 Bass-Achtel, x5 Melodie eine Oktave hoeher dazu*/
   if(mm>1&&!c)nt('hut',t,b&1?.9:1.3);if(mm>2)nt('zup',t,.3,ch[1+b%3]+(b&4?24:12)+tr,ed*.9,M.l);if(mm>3&&!c&&(b&3)===2&&!bld)nt('bas',t,.8,ch[0]-(ch[0]>46?12:0)+tr,ed*1.6);if(mm>4&&m&&!c)nt('flt',t,.6,m[0]+12+tr,m[1]*ed*.9,M.l);
-  if(stg===1&&!c&&(b&3)===3)nt('schell',t,.8);/*Bahnhof: Zug-Shuffle*/
+  /*Abschnitte: Bahnhof = Zug-Rattern + Pfiff, Fils = fliessender Lauf (+ Floete), Schloss = Marsch mit Fanfaren (+ Glocken), Hohenstaufen = Trommeln + Blech*/
+  if(stg===1){if(!c){nt('hut',t,[1.5,.5,.8,1.3][b&3]);if((b&3)===3)nt('schell',t,.9)}if((bar&3)===3&&(b===8||b===11))for(const k of[1,3])nt('flt',t,.45,ch[k]+24+tr,ed*(b===8?2:4.5),M.l)}
+  if(stg===2)nt('zup',t,b&3?.26:.36,[ch[1],ch[2],ch[3],ch[1]+12,ch[3],ch[2],ch[1],ch[2]][b&7]+12+tr,ed*2,M.l);
+  if(stg===3&&!c){if(b===0||b===6||b===8||b===14)nt('tom',t,.4);if(!(bar&1)&&(b===0||b===3||b===4))for(let k=1;k<4;k++)nt('hrn',t,.34,ch[k]+tr,ed*(b===4?3:.9))}
+  if(stg>=4&&!c){if(b===0||b===3||b===6||b===8||b===11)nt('tom',t,b&7?.4:.6);if(b===0&&!(bar&1))for(let k=1;k<4;k++)nt('hrn',t,.36,ch[k]+tr,ed*7)}
+  /*Situationen: Hund hinter ihm = treibende Trommeln und Bass, Dach = luftig (Floete oben, Schellen), Feuer = Blech spielt mit, letztes Leben = Herzschlag*/
+  if(chase!==null){if(!(b&1))nt('tom',t,b&3?.5:.75);nt('bas',t,.5,(ch[0]>46?ch[0]-12:ch[0])+(b&2?1:0)+tr,ed*.8)}
+  if(daC>60&&!c)nt('schell',t,b&1?.5:.8);
+  if(fireT>0&&!(b&3))nt('crash',t,b?.18:.4);
+  if(lives===1&&(b===0||b===2))nt('okk',t,b?.45:.65);
  }
  /* Musik "Original": Club-Runner, a-Moll. Teile zu 8 Takten: Intro, dann Kreis A Hook, B zweite Melodie, C Ruhe + Aufbau, D Drop mit Blech; jede zweite Runde 2 Halbtoene hoeher. Klaenge vorgerechnet (o..), Combo legt Schichten dazu */
  const OK={a:[45,57,60,64],f:[41,57,60,65],c:[48,55,60,64],g:[43,55,59,62],e:[40,56,59,64],m:[40,55,59,64],d:[50,57,62,65]},/*m = e-Moll*/
