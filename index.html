@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24o',
+ ver:'v2026-12-24p',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -31,9 +31,11 @@ const TXT={
   shield:{t:'Schutzschild',d:['Schützt dich vor','einem Treffer'],no:'Hast du schon'},shield2:'Schon 2× gekauft',
   fire:{t:'Chili-Feuer',d:['5 Sekunden Feuer:','nichts tut dir weh'],no:'Feuer ist voll'},
   mag:{t:'Bärchen-Magnet',d:['7 Sekunden lang','fliegen Snacks zu dir'],no:'Magnet ist voll'},
+  squ:{t:'Squishy',d:['8 Sekunden lang auf','Kisten federn: Boing!'],no:'Squishy ist voll'},
   rain:{t:'Snack-Regen',d:['10 Snacks fliegen','dir entgegen'],no:''},
-  box:{t:'Überraschung',d:['Eins davon für dich:',''],no:''},
-  boxR:{life:'Ein Extra-Herz!',shield:'Ein Schutzschild!',fire:'5 Sekunden Feuer!',mag:'7 Sekunden Magnet!',pts:'150 Punkte!'}},
+  box:{t:'Überraschung',d:['Eins davon für dich:',''],no:'Nur 1× pro Besuch'},
+  boxR:{life:'Ein Extra-Herz!',shield:'Ein Schutzschild!',fire:'5 Sekunden Feuer!',mag:'7 Sekunden Magnet!',pts:'150 Punkte!'},
+  deal:'−30 %',say:{hi:[['Arrr!','Greif zu!'],['Ahoi, Matrose!','Was darf’s sein?'],['Frische Ware,','frisch geplündert!']],low:['Nur noch ein Herz?','Nimm das hier!'],poor:['Leere Taschen?','Sammle mehr Snacks!'],ok:['Arrr!','Gute Wahl!'],no:['So viel hast du','noch nicht!'],box:['Ohoho,','was ist da drin?']}},
  hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',daGo:'Ab aufs Dach!',daEnd:'Dach geschafft!',daSave:'Boing! Gerettet!',daFall:'Hoppla! Weiter auf der Straße',
  near:'Knapp!',dogDodge:'Ausgewichen!',dogAgain:'Er gibt nicht auf!',dogSniff:'Ein Hund wittert dich!',
  /*Item-Erklaerung: Anleitung -> Items (s/s2 = Index in SNACK, sp = leuchtend/Power-up) und Hinweis beim ersten Fund*/
@@ -117,7 +119,7 @@ function hurt(){if(inv>0||fireT>0)return false;if(shield){shield=false;inv=70;au
 function heart(a,b,s,c){x.fillStyle=c;x.beginPath();x.moveTo(a,b+s*.9);x.bezierCurveTo(a-s*1.3,b-s*.1,a-s*.7,b-s,a,b-s*.35);x.bezierCurveTo(a+s*.7,b-s,a+s*1.3,b-s*.1,a,b+s*.9);x.fill()}
 let sm=0,nmCd=0,lm=1,bump=0;let slowT=0,chase=null;let spawnT=90;let combo=0;const mult=()=>Math.min(1+Math.floor(combo/3),5);
 const SNACK=[{n:'Chili-Chips',c:'#7a1fa2',pts:10},{n:'Drink',c:'#d11a2a',pts:10},{n:'Bärchen',c:'#2fbf4a',pts:10},{n:'Plüsch',c:'#ff8fc0',pts:25},{n:'Feuer-Nudeln',c:'#ff3b5c',pts:20},{n:'Squishy',c:'#ff8fcf',pts:15}];
-function reset(){hkReset();capReset();duckS=0;skForce=0;lifeReset();fireT=fireCd=hiJ=magT=squT=waveT=waveCd=0;shield=false;lifeBought=0;shBought=0;shopOn=false;pendShop=false;shopWarn=0;lap=0;lapOff=0;sumS=-1;sumDone=false;lapNow=false;SB=[[-1e9,0]];skF=false;skB=0;skW=0;lastSt=0;ws0=ws;tjAt=0;tdAt=0;tutNear=false;p={x:110,y:G,vy:0,j:0,duck:false};obs=[];items=[];speed=6;score=0;coins=0;combo=0;spawnT=90;patN=0;patL=-1;patR=0;slowT=0;sm=0;nmCd=0;lm=1;bump=0;PT=[];chase=null;lives=3;inv=0;baseSp=4.2;buf=0;slT=0;dogOut=null;dogN=0;dogR=0;dogD=0;slAcc=0;cmbSp=1;frame=0;fire=0;dk=false;shk=0;frz=0;cd=0;st='play';au.start();au.sfx('start')}
+function reset(){hkReset();capReset();duckS=0;skForce=0;lifeReset();fireT=fireCd=hiJ=magT=squT=waveT=waveCd=0;shield=false;lifeBought=0;shBought=0;shHold=0;shopOn=false;pendShop=false;shopWarn=0;lap=0;lapOff=0;sumS=-1;sumDone=false;lapNow=false;SB=[[-1e9,0]];skF=false;skB=0;skW=0;lastSt=0;ws0=ws;tjAt=0;tdAt=0;tutNear=false;p={x:110,y:G,vy:0,j:0,duck:false};obs=[];items=[];speed=6;score=0;coins=0;combo=0;spawnT=90;patN=0;patL=-1;patR=0;slowT=0;sm=0;nmCd=0;lm=1;bump=0;PT=[];chase=null;lives=3;inv=0;baseSp=4.2;buf=0;slT=0;dogOut=null;dogN=0;dogR=0;dogD=0;slAcc=0;cmbSp=1;frame=0;fire=0;dk=false;shk=0;frz=0;cd=0;st='play';au.start();au.sfx('start')}
 /*Hund wartet, bis DGF Bilder lang kein Schild (Ducken) kommt: Anlauf 67 + Landung ca. 38; gerechnet mit vollem Tempo, weil die Pfuetzen-Bremse vorher enden kann. Waehrend der Jagd kommen keine neuen Hindernisse, das Warten endet also immer (600 = nur Notbremse)*/
 const DGF=105;let buf=0,slT=0,dogHold=0,dogOut=null,dogN=0,dogR=0,dogD=0;
 function jump(){au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn())return;hkHd=true;hkPid=null;if(hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr){airPuff();hkF=hkD=28;hkV=1;hkF0=hkR}else if(gr)puff(4,1.6,staub('.8'),3)}else buf=10}
@@ -1123,7 +1125,7 @@ function draw(){
  if(daC>0){x.save();x.translate(0,daC)}
  {const dx=chase!==null?chase-30:dogOut?dogOut.x-30:null;if(dx!==null){const o={t:'dog',x:dx,y:0};obGlow(o);chaseDog(o.x,G)}}if(daC>0)x.restore();/*Verfolger-Hund erst nach den Zuegen, sonst wirkt er wie im Zug*/
  for(const i of items){if(i.dy){x.save();x.translate(0,i.dy);item(i);x.restore()}else item(i)}daList(0);
- PL=st==='play'&&(inv<=0||Math.floor(inv/5)%2===0);if(PL&&(paused||shopOn)){cap();PL=false}/*in Menues liegt der Captain unter der Tafel*/TL=1;if(st==='play')hudZ(seaD);/*Girlande zoomt nicht mit*/
+ PL=st==='play'&&(inv<=0||Math.floor(inv/5)%2===0);if(PL&&(paused||shopOn)){if(!shopOn)cap();PL=false}/*in Menues liegt der Captain unter der Tafel*/TL=1;if(st==='play')hudZ(seaD);/*Girlande zoomt nicht mit*/
  hudDraw();
   hudZ(()=>{for(let k=0;k<Math.max(3,lives);k++){const on=k<lives,pu=on&&lives===1?1+Math.sin(frame*.25)*.12:1;uiD(on?'hrt':'hrt0',24+k*30,62,1.25*pu)}});
  effHud();itToast();hkHint();if(flash>0&&st==='play'){x.globalAlpha=Math.min(1,flash/10);x.textAlign='center';cTx(msg,W/2,tutOn()?206:itT>0?169:160,FG_,24,'#fff','#d9c6d2',5);x.globalAlpha=1}
@@ -2089,11 +2091,12 @@ function snackFx(n){
  else if(n==='Bärchen'){magT=420;msg='Bärchen-Magnet! Snacks fliegen zu dir';flash=50}
  else if(n==='Squishy'){squT=480;msg=TXT.squOn;flash=50;au.sfx('boing');sq=.45}}
 function tickFx(){
- if(fireT>0){fireT--;const n=fireT<90?2:4;for(let k=0;k<n;k++)PT.push({x:p.x-8+Math.random()*8,y:p.y-10-Math.random()*50,vx:-speed*.5-Math.random()*2,vy:-.6-Math.random()*1.4,l:18+Math.random()*10,c:Math.random()<.5?'#ff7a2a':'#ffd23c',r:3.5+Math.random()*3.5});if(fireT<90&&fireT%18===0)au.sfx('warn');if(fireT===0){msg='Feuer vorbei!';flash=40;au.sfx('aus')}}
+ if(shHold>0){shHold--;if(obs.some(o=>o.x>p.x&&o.x<p.x+speed*45))shHold=0}const ab=shHold>0?0:1;/*im Kiosk gekauft: Zeit laeuft erst kurz vor dem ersten Hindernis, hoechstens 5 s Aufschub*/
+ if(fireT>0){fireT-=ab;const n=fireT<90?2:4;for(let k=0;k<n;k++)PT.push({x:p.x-8+Math.random()*8,y:p.y-10-Math.random()*50,vx:-speed*.5-Math.random()*2,vy:-.6-Math.random()*1.4,l:18+Math.random()*10,c:Math.random()<.5?'#ff7a2a':'#ffd23c',r:3.5+Math.random()*3.5});if(fireT<90&&fireT%18===0)au.sfx('warn');if(fireT===0){msg='Feuer vorbei!';flash=40;au.sfx('aus')}}
  if(fireCd>0)fireCd--;
  if(waveT>0)waveT--;if(waveCd>0)waveCd--;
- if(magT>0){magT--;if(frame%3===0)for(const i of items){if(i.got)continue;const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230)PT.push({x:i.x,y:i.y,vx:dx*.07,vy:dy*.07,l:14,c:'#7dff9e',r:2.5})}if(magT<90&&magT%18===0)au.sfx('warn');if(magT===0){msg='Magnet vorbei!';flash=40;au.sfx('aus')}}
- if(squT>0){squT--;if(frame%6===0)PT.push({x:p.x+(Math.random()-.5)*30,y:p.y-10-Math.random()*50,vx:-speed*.3,vy:-.5-Math.random(),l:22,c:Math.random()<.5?'#ffb3dd':'#ffffff',r:2+Math.random()*2});if(squT<90&&squT%18===0)au.sfx('warn');if(squT===0){msg=TXT.squOff;flash=40;au.sfx('aus')}}}
+ if(magT>0){magT-=ab;if(frame%3===0)for(const i of items){if(i.got)continue;const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230)PT.push({x:i.x,y:i.y,vx:dx*.07,vy:dy*.07,l:14,c:'#7dff9e',r:2.5})}if(magT<90&&magT%18===0)au.sfx('warn');if(magT===0){msg='Magnet vorbei!';flash=40;au.sfx('aus')}}
+ if(squT>0){squT-=ab;if(frame%6===0)PT.push({x:p.x+(Math.random()-.5)*30,y:p.y-10-Math.random()*50,vx:-speed*.3,vy:-.5-Math.random(),l:22,c:Math.random()<.5?'#ffb3dd':'#ffffff',r:2+Math.random()*2});if(squT<90&&squT%18===0)au.sfx('warn');if(squT===0){msg=TXT.squOff;flash=40;au.sfx('aus')}}}
 function fireFx(cy){const low=fireT<90,bl=low&&Math.floor(fireT/7)%2===0,sc=low?.45+.55*fireT/90:1;
  if(!bl){const v=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);v.addColorStop(0,'rgba(255,90,20,0)');v.addColorStop(1,'rgba(255,70,10,'+(.38*sc)+')');x.fillStyle=v;x.fillRect(0,41,W,H)}
  const g=x.createRadialGradient(p.x,cy,6,p.x,cy,62*sc);g.addColorStop(0,'rgba(255,210,70,'+(bl?.2:.6)+')');g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,cy,62*sc,0,7);x.fill();
@@ -2134,17 +2137,19 @@ function capBars(){cbT=999;if(st!=='play'||paused)return;const bl=t=>t<90&&Math.
   if(a[1]==='squ')x.drawImage(snImg(5),bx-11-28*.5,by+4-34*.5,28,33);else uiD(a[1],bx-11,by+4,.78)})}
 function effHud(){capBars();dogHud();if(st!=='play'||paused||!shield)return;/*Feuer/Magnet/Squishy stehen nur noch ueber dem Kopf*/
  const R=W-(btnOff>0?btnOff+6:12);x.save();x.textAlign='right';x.font='bold 14px Trebuchet MS,sans-serif';x.fillStyle='#d6f0ff';x.fillText(TXT.shHud,R-26,66);hudZ(()=>uiD('shd',R-10,61,.56));x.restore()}
-let lifeBought=0,shBought=0,SH=[];
+let lifeBought=0,shBought=0,SH=[],shBox=false,shDeal='',shSay=[],shHop=null,shHold=0;/*shBox: Ueberraschung schon gekauft (je Besuch); shDeal: Angebot im Sonderpreis; shHop: gekaufte Karte huepft {i,t}; shHold: gekaufte Effekte laufen erst ab dem ersten Hindernis (tickFx)*/
+const shPr=o=>Math.ceil(o.c()*(o.k===shDeal?.7:1)),shCan=o=>o.ok()&&coins>=shPr(o),shBoxR=()=>[lives<5&&lifeBought<3?['life',12]:0,!shield&&shBought<2?['shield',16]:0,['fire',27],['mag',27],['pts',18]].filter(q=>q);/*Inhalt der Ueberraschung mit Gewicht, gleiche Grenzen wie die Karten*/
 /*KIOSK: Angebote mit Schluessel k (Texte in TXT.sh[k]); no() = Grund, warum gerade nicht kaufbar*/
 const OFFERS=[
  {k:'life',c:()=>26+12*lifeBought,ok:()=>lives<5&&lifeBought<3,no:()=>lifeBought>=3?TXT.sh.left.replace('{n}',0):TXT.sh.life.no,buy(){lives++;lifeBought++}},
  {k:'shield',c:()=>32,ok:()=>!shield&&shBought<2,no:()=>shield?TXT.sh.shield.no:TXT.sh.shield2,buy(){shield=true;shBought++}},
  {k:'fire',c:()=>11,ok:()=>fireT<1800,no:()=>TXT.sh.fire.no,buy(){fireT=Math.min(fireT+300,1800)}},
  {k:'mag',c:()=>12,ok:()=>magT<1800,no:()=>TXT.sh.mag.no,buy(){magT=Math.min(magT+420,1800)}},
- {k:'rain',c:()=>20,ok:()=>true,no:()=>'',buy(){for(let k=0;k<10;k++)items.push({s:SNACK[Math.floor(Math.random()*3)],x:W+80+k*55,y:G-50-(k%3)*30,rn:1})}},
- {k:'box',c:()=>18,ok:()=>true,no:()=>'',buy(){const R=[];if(lives<5)R.push('life');if(!shield)R.push('shield');R.push('fire','mag','pts');const r=R[Math.floor(Math.random()*R.length)];
-  if(r==='life')lives++;else if(r==='shield')shield=true;else if(r==='fire')fireT=Math.min(fireT+300,1800);else if(r==='mag')magT=Math.min(magT+420,1800);else score+=150;
-  shRev={k:r,t:0};return TXT.sh.boxR[r]}}];
+ {k:'rain',c:()=>15,ok:()=>true,no:()=>'',buy(){for(let k=0;k<10;k++)items.push({s:SNACK[Math.floor(Math.random()*3)],x:W+80+k*55,y:G-50-(k%3)*30,rn:1})}},
+ {k:'box',c:()=>18,ok:()=>!shBox,no:()=>TXT.sh.box.no,buy(){shBox=true;const R=shBoxR();let z=Math.random()*R.reduce((u,q)=>u+q[1],0),r='pts';for(const q of R){z-=q[1];if(z<0){r=q[0];break}}
+  if(r==='life'){lives++;lifeBought++}else if(r==='shield'){shield=true;shBought++}else if(r==='fire')fireT=Math.min(fireT+300,1800);else if(r==='mag')magT=Math.min(magT+420,1800);else score+=150;
+  shRev={k:r,t:0};return TXT.sh.boxR[r]}},
+ {k:'squ',c:()=>13,ok:()=>squT<1800,no:()=>TXT.sh.squ.no,buy(){squT=Math.min(squT+480,1800)}}];
 let shPrev=-1,shRev=null,shCard=0;/*shRev: Geschenkbox-Aufdecken {k,t}; shCard: zuletzt gewaehlte Karte*/
 /*Symbole: Schild und Geschenk gezeichnet, Herz per heart(), Feuer/Magnet als leuchtender Snack (item), Punkte als Stern*/
 const shIco=(cx,cy,s)=>uiD('shd',cx,cy,s);
@@ -2158,14 +2163,25 @@ function offIco(k,cx,cy,s){
  else if(k==='shield')shIco(cx,cy,s);
  else if(k==='fire')itIco({s:0,sp:1},cx,cy,.75*s);
  else if(k==='mag')itIco({s:2,sp:1},cx,cy,.75*s);
+ else if(k==='squ')itIco({s:5,sp:1},cx,cy,.75*s);
  else if(k==='rain'){itIco({s:1},cx-16*s,cy+5*s,.6*s);itIco({s:2},cx+16*s,cy+5*s,.6*s);itIco({s:0},cx,cy-6*s,.65*s)}
  else if(k==='box')giftIco(cx,cy,s);
  else if(k==='pts')icoStar(cx,cy,20*s)}
-function openShop(){shopOn=true;ssel=0;shCard=0;shPrev=-1;shMsg='';shRev=null;p.duck=false;const pool=OFFERS.filter(o=>o.ok()),rest=OFFERS.filter(o=>!pool.includes(o));while(pool.length<3&&rest.length)pool.push(rest.shift());
- pool.sort(()=>Math.random()-.5);SH=pool.slice(0,3).sort((a,b)=>OFFERS.indexOf(a)-OFFERS.indexOf(b));au.sfx('kiosk')}
+function openShop(){shopOn=true;ssel=0;shCard=0;shPrev=-1;shMsg='';shRev=null;shHop=null;shBox=false;shDeal='';p.duck=false;const pool=OFFERS.filter(o=>o.ok()),rest=OFFERS.filter(o=>!pool.includes(o));while(pool.length<3&&rest.length)pool.push(rest.shift());
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ /*mit dem letzten Herz ist das Extraleben immer dabei*/
+ const low=lives===1&&OFFERS[0].ok();if(low){pool.splice(pool.indexOf(OFFERS[0]),1);pool.unshift(OFFERS[0])}
+ /*mindestens ein Angebot bezahlbar, wenn es eins gibt*/
+ if(!pool.slice(0,3).some(shCan)){const j=pool.findIndex(shCan);if(j>2)[pool[2],pool[j]]=[pool[j],pool[2]]}
+ SH=pool.slice(0,3).sort((a,b)=>OFFERS.indexOf(a)-OFFERS.indexOf(b));
+ /*Sonderpreis auf ein Effekt-Angebot, nie auf Herz, Schild, Ueberraschung*/
+ const dl=SH.filter(o=>o.ok()&&!['life','shield','box'].includes(o.k));if(dl.length&&Math.random()<.5)shDeal=dl[Math.floor(Math.random()*dl.length)].k;
+ ssel=shCard=low&&shCan(OFFERS[0])?0:Math.max(0,SH.findIndex(shCan));
+ {const S=TXT.sh.say;shSay=!SH.some(shCan)?S.poor:low?S.low:S.hi[Math.floor(Math.random()*S.hi.length)]}
+ au.sfx('kiosk')}
 function shopBuy(i){const o=SH[i];if(!o)return;ssel=i;
- if(coins>=o.c()&&o.ok()){coins-=o.c();const r=o.buy();au.sfx('kauf');burst(p.x,p.y-40,'#ffd86a');shMsg=o.k==='box'?'':TXT.sh.bought.replace('{t}',TXT.sh[o.k].t);shPrev=-1}
- else{au.sfx('nein');shMsg=!o.ok()?o.no():TXT.sh.miss.replace('{n}',o.c()-coins)+'!'}}
+ if(shCan(o)){coins-=shPr(o);const r=o.buy();if(o.k===shDeal)shDeal='';if(['fire','mag','squ','box'].includes(o.k))shHold=300;shHop={i,t:16};shSay=o.k==='box'?TXT.sh.say.box:TXT.sh.say.ok;au.sfx('kauf');burst(p.x,p.y-40,'#ffd86a');shMsg=o.k==='box'?'':TXT.sh.bought.replace('{t}',TXT.sh[o.k].t);shPrev=-1}
+ else{au.sfx('nein');if(o.ok())shSay=TXT.sh.say.no;shMsg=!o.ok()?o.no():TXT.sh.miss.replace('{n}',shPr(o)-coins)+'!'}}
 function shopAct(){if(shRev){if(shRev.t>=34)shRev=null;return}/*Geschenk-Anzeige: erst nach dem Aufdecken wegtippbar*/
  if(ssel>=SH.length){shopOn=false;cd=80;au.sfx('tick');return}
  if(shPrev!==ssel){shPrev=ssel;shMsg='';au.sfx('tick');return}/*erst ansehen, beim zweiten Mal kaufen*/
@@ -2182,23 +2198,32 @@ let shLast=-2;
 function shopUI(){
  if(shLast!==ssel){if(shPrev!==ssel)shPrev=-1;shLast=ssel}
  p.duck=false;if(shT<12)shT++;{const s=.88+.12*ease(shT/12);x.fillStyle='rgba(38,18,34,'+(.66*Math.min(1,shT/8))+')';x.fillRect(0,41,W,H);x.save();x.translate(W/2,205);x.scale(s,s);x.translate(-W/2,-205)}
- panel(160,44,580,344);if(shRev){shRevUI();x.restore();return}/*beim Aufdecken nur das Geschenk zeigen*/
- x.font='bold 28px Georgia,serif';x.save();{const t1='Captain ',t2='Snack',t3='-Kiosk',w1=x.measureText(t1).width,w2=x.measureText(t2).width,w3=x.measureText(t3).width,x0=W/2-(w1+w2+w3)/2;x.textAlign='left';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=SOL;[[t1,0,'#ec3a50'],[t2,w1,'#ffd23c'],[t3,w1+w2,'#ec3a50']].forEach(([t,o,c])=>{x.strokeText(t,x0+o,84);x.fillStyle=c;x.fillText(t,x0+o,84)})}x.restore();
+ panel(160,44,580,344);
+ /*gestreifte Markise*/{const n=22,w=608/n,a0=W/2-304;for(const pass of[0,1])for(let k=0;k<n;k++){const a=a0+k*w;x.beginPath();x.moveTo(a,42);x.lineTo(a+w,42);x.lineTo(a+w,57);x.arc(a+w/2,57,w/2,0,Math.PI);x.closePath();if(pass){x.fillStyle=k%2?'#fff6df':'#ec3a50';x.fill();x.fillStyle='rgba(58,34,51,.16)';x.fillRect(a,42,w,4)}else{x.strokeStyle=SOL;x.lineWidth=5;x.lineJoin='round';x.stroke()}}}
+ /*Captain mit Sprechblase*/
+ {const sp=p,ss=st;st='start';p={x:78,y:H-22,vy:0,j:0,duck:false};x.save();x.translate(78,H-22);x.scale(1.7,1.7);x.translate(-78,-(H-22));cap();x.restore();p=sp;st=ss;
+  const q=shRev?TXT.sh.say.box:shSay,sb=[()=>{x.beginPath();x.roundRect(6,98,144,50,12)},()=>{x.beginPath();x.moveTo(74,146);x.lineTo(84,168);x.lineTo(98,146);x.closePath()}];x.lineJoin='round';x.strokeStyle=SOL;x.lineWidth=5;x.fillStyle='#fff';for(const f of sb){f();x.stroke()}for(const f of sb){f();x.fill()}
+  x.fillStyle=SOL;x.font='bold 13px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText(q[0],78,119);x.fillText(q[1],78,136)}
+ if(shRev){shRevUI();x.restore();return}/*beim Aufdecken nur das Geschenk zeigen*/
+ {const T_=[['Captain ','#ff5568','#c4203a'],['Snack','#ffd23c','#ec9320'],['-Kiosk','#ff5568','#c4203a']];x.font='bold 23px '+FG_;const w=T_.map(q=>x.measureText(q[0]).width);let a=W/2-(w[0]+w[1]+w[2])/2;x.textAlign='left';T_.forEach((q,i)=>{cTx(q[0],a,92,FG_,23,q[1],q[2],4);a+=w[i]})}
  /*Geldbeutel: Deine Snacks gross*/
- {x.font='bold 15px Trebuchet MS,sans-serif';const t=TXT.sh.wallet,tw=x.measureText(t).width,nw=x.measureText(''+coins).width*1.25,w=tw+nw+46,a=W/2-w/2;feld(a,95,w,26,13);
-  x.textAlign='left';x.fillStyle=MT;x.fillText(t,a+12,113);icoBag(a+tw+24,108,.85);x.font='bold 18px Trebuchet MS,sans-serif';x.fillStyle=MR;x.fillText(''+coins,a+tw+36,114)}
+ {x.font='bold 15px Trebuchet MS,sans-serif';const t=TXT.sh.wallet,tw=x.measureText(t).width,nw=x.measureText(''+coins).width*1.25,w=tw+nw+46,a=W/2-w/2;feld(a,99,w,24,12);
+  x.textAlign='left';x.fillStyle=MT;x.fillText(t,a+12,116);icoBag(a+tw+24,111,.8);x.font='bold 18px Trebuchet MS,sans-serif';x.fillStyle=MR;x.fillText(''+coins,a+tw+36,117)}
  const n=SH.length;
- for(let i=0;i<n;i++){const o=SH[i],T=TXT.sh[o.k],[a,b,w,h]=shCardR(i),sel=i===ssel,cf=sel&&shPrev===i,miss=o.c()-coins,ok=o.ok(),can=ok&&miss<=0,cx=a+w/2;
+ for(let i=0;i<n;i++){const o=SH[i],T=TXT.sh[o.k],[a,b,w,h]=shCardR(i),sel=i===ssel,cf=sel&&shPrev===i,pr=shPr(o),miss=pr-coins,ok=o.ok(),can=ok&&miss<=0,cx=a+w/2,hp=shHop&&shHop.i===i?Math.sin(shHop.t/16*Math.PI):0;x.save();x.translate(cx,b+h/2-hp*4);x.scale(1+hp*.03,1+hp*.03);x.translate(-cx,-b-h/2);
   {const rc_=cf?'#3fb45a':'#ffd23c';if(sel)rr(a-6,b-6,w+12,h+15,19,SOL);rr(a-(sel?4:2.5),b-(sel?4:2.5),w+(sel?8:5),h+(sel?11:9),sel?17:16,sel?rc_:SOL);if(sel)rr(a-1,b-1,w+2,h+5,15,SOL)}
   rr(a,b,w,h+3,14,can?'#e8cf9e':'#b9ad9c');rr(a,b,w,h,14,can?'#fff6df':'#ded4c4');
-  x.fillStyle=can?'#ffe39a':'rgba(58,34,51,.1)';x.beginPath();x.arc(cx,b+42,31,0,7);x.fill();
-  x.save();if(!can)x.globalAlpha=.55;offIco(o.k,cx,b+42,1.15);x.restore();
-  x.textAlign='center';x.fillStyle=can?MT:'#6e6656';x.font='bold 17px Trebuchet MS,sans-serif';x.fillText(T.t,cx,b+92);
-  x.font='13px Trebuchet MS,sans-serif';x.fillText(T.d[0],cx,b+107);
-  if(o.k==='box'){const K2=[];if(lives<5)K2.push('life');if(!shield)K2.push('shield');K2.push('fire','mag','pts');K2.forEach((k,j)=>offIco(k,cx+(j-(K2.length-1)/2)*25,b+126,.36))}else x.fillText(T.d[1],cx,b+125);
-  {const s=!ok?o.no():miss>0?TXT.sh.miss.replace('{n}',miss):o.k==='life'?TXT.sh.left.replace('{n}',3-lifeBought):'';if(s){x.font='bold 13px Trebuchet MS,sans-serif';x.fillStyle=!can?'#b0121f':'#7a6a50';x.fillText(s,cx,b+143)}}
+  x.fillStyle=can?'#ffe39a':'rgba(58,34,51,.1)';x.beginPath();x.arc(cx,b+40,30,0,7);x.fill();
+  x.save();if(!can)x.globalAlpha=.55;offIco(o.k,cx,b+40,1.15);x.restore();
+  x.textAlign='center';x.fillStyle=can?MT:'#6e6656';x.font='bold 17px Trebuchet MS,sans-serif';x.fillText(T.t,cx,b+88);
+  x.font='13px Trebuchet MS,sans-serif';x.fillText(T.d[0],cx,b+103);
+  if(o.k==='box'){const K2=shBoxR();K2.forEach((q,j)=>offIco(q[0],cx+(j-(K2.length-1)/2)*25,b+117,.36))}else x.fillText(T.d[1],cx,b+119);
+  {const s=!ok?o.no():miss>0?TXT.sh.miss.replace('{n}',miss):o.k==='life'?TXT.sh.left.replace('{n}',3-lifeBought):'';if(s){x.font='bold 13px Trebuchet MS,sans-serif';x.fillStyle=!can?'#b0121f':'#7a6a50';x.fillText(s,cx,b+138)}}
   if(cf){rr(cx-54,b+146,108,28,14,SOL);rr(cx-52,b+148,104,24,12,'#2f9a4a');x.fillStyle='#fff';x.font='bold 15px Trebuchet MS,sans-serif';x.fillText(TXT.sh.buy,cx,b+165)}
-  else{x.font='bold 16px Trebuchet MS,sans-serif';const pw=x.measureText(''+o.c()).width+40;rr(cx-pw/2-2,b+146,pw+4,28,14,SOL);rr(cx-pw/2,b+148,pw,24,12,can?HB:'#8a7c84');icoBag(cx-pw/2+15,b+159.5,.8,1);x.textAlign='left';x.fillStyle='#fff';x.fillText(''+o.c(),cx-pw/2+27,b+166);x.textAlign='center'}}
+  else{x.font='bold 16px Trebuchet MS,sans-serif';const pw=x.measureText(''+pr).width+40;rr(cx-pw/2-2,b+146,pw+4,28,14,SOL);rr(cx-pw/2,b+148,pw,24,12,can?HB:'#8a7c84');icoBag(cx-pw/2+15,b+159.5,.8,1);x.textAlign='left';x.fillStyle='#fff';x.fillText(''+pr,cx-pw/2+27,b+166);x.textAlign='center'}
+  if(o.k===shDeal){x.save();x.translate(a+w-22,b+20);x.rotate(.16);rr(-27,-13,54,26,13,SOL);rr(-24.5,-10.5,49,21,10.5,'#ec3a50');x.fillStyle='#fff';x.font='bold 14px Trebuchet MS,sans-serif';x.fillText(TXT.sh.deal,0,5);x.restore()}
+  x.restore()}
+ if(shHop&&--shHop.t<=0)shHop=null;
  {const[a,b,w,h]=shGoR(),sel=ssel===n;btn3(a,b,w,h,10,sel?'red':'tan',sel);x.fillStyle=sel?'#fff':MT;x.font='bold 18px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText(TXT.sh.go,W/2,b+24)}
  {const pend=shPrev>=0&&shPrev===ssel&&SH[ssel];x.textAlign='center';x.font='bold 13px Trebuchet MS,sans-serif';
   if(shMsg){x.fillStyle='#1f7a2e';x.fillText(shMsg,W/2,368)}
@@ -2206,7 +2231,7 @@ function shopUI(){
  x.restore()}
 /*Geschenkbox aufdecken: Box wackelt und geht auf (34 Bilder), dann Strahlen + grosses Symbol + Name; Tippen schliesst (oder nach ~4 s)*/
 function shRevUI(){const t=++shRev.t,c=W/2,cy=196;if(t===30)au.sfx('rekord');if(t>260){shRev=null;return}
- rr(171,55,558,320,8,HP);
+ rr(171,72,558,303,8,HP);
  x.textAlign='center';x.fillStyle='#ffd86a';x.font='bold 18px Trebuchet MS,sans-serif';x.fillText(TXT.sh.got,c,94);
  if(t<34){const sh=Math.sin(t*1.3)*(t<24?.12:0);x.save();x.translate(c,cy);x.rotate(sh);giftIco(0,0,2.6,t<24?0:(t-24)/10);x.restore();return}
  const e=ease(Math.min(1,(t-34)/14));x.save();x.translate(c,cy);x.rotate(t*.01);x.fillStyle='rgba(255,216,106,'+(.16*e)+')';for(let k=0;k<12;k++){x.rotate(Math.PI/6);x.beginPath();x.moveTo(0,0);x.lineTo(-14,-130);x.lineTo(14,-130);x.closePath();x.fill()}x.restore();
