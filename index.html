@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23u',
+ ver:'v2026-12-23v',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -765,7 +765,7 @@ const SNP=[
   itStar(g,.3,2.6,10.6,7.8,10,'#ffd83c',1.8);
   itCel(g,()=>{g.beginPath();g.moveTo(-5.4,-3);g.bezierCurveTo(1,-6,8,0,6.2,8.6);g.bezierCurveTo(3.4,5.4,-1.2,6.2,-4,2.4);g.quadraticCurveTo(-6,-.4,-5.4,-3);g.closePath()},'#ff4b38','#c01c1c',1.7,-1.2,-1.2);
   stL(g,[[-5,-2.6,-6.6,-6.4]],SOL,4.4);stL(g,[[-5,-2.6,-6.6,-6.4]],'#4fb84a',2.2);stL(g,[[-2.6,-1.6,1.6,-.2]],'rgba(255,255,255,.8)',1.4)},
- g=>{/*Drink*/g.rotate(.12);stL(g,[[2.5,-14,7,-25,13,-27]],SOL,5.4);stL(g,[[2.5,-14,7,-25,13,-27]],'#fff',3);stL(g,[[3.7,-17,4.6,-19.2],[6.2,-23,7,-25],[9.6,-25.8,11.2,-26.4]],'#ff4b5e',3);
+ g=>{/*Drink*/g.rotate(.12);
   const pf=()=>{g.beginPath();g.moveTo(-7.5,-14.5);g.lineTo(7.5,-14.5);g.lineTo(10,-10.5);g.lineTo(10,13);g.lineTo(7.6,16.6);g.quadraticCurveTo(0,18.6,-7.6,16.6);g.lineTo(-10,13);g.lineTo(-10,-10.5);g.closePath()};
   itCel(g,pf,'#ff4458','#bd1836');g.save();pf();g.clip();g.fillStyle='#ffc93c';g.fillRect(-12,-10.6,24,3.2);g.fillRect(-12,11,24,3.2);g.fillStyle='rgba(120,10,50,.25)';g.fillRect(6.6,-16,5,36);g.restore();pf();g.stroke();
   itE(g,0,-14.5,7.5,2.5,'#e6ebf2',1.9);itE(g,.6,-14.5,3.6,1.1,SOL);
@@ -830,7 +830,7 @@ function kiTaube(a,b,f){um(()=>{if(f<0){const n=Math.abs(Math.sin(frame*.2))*2;l
  else{const w=Math.sin(f*.9)*7;pg('#7f88a6',[[a+6,b-1],[a+15,b],[a+6,b+3]]);el(a,b,8.4,4.8,'#a5aec8',.2);el(a-8,b-3.4,4,4,'#7f88a6');pg('#ffb03c',[[a-11.6,b-5],[a-16,b-3],[a-11.6,b-1.8]]);pg('#c6cde0',[[a-3,b-1],[a+6,b-10-w],[a+7,b]]);if(!UM)el(a-9,b-4.4,1.1,1.1,SOL)}})}
 function item(i){
  if(!i.got&&!i.ng){const hh=G-i.y;if(hh>0&&hh<240)shd(i.x,G+2,15,.32*(1-hh/240))}/*Bodenschatten unter schwebenden Snacks*/
- const b=Math.sin(frame*.1+i.x*.02)*4,k=SNACK.indexOf(i.s),pq=i.ph||(i.ph=Math.random()*6),s=i.sp?1.55:1.34;
+ const b=Math.sin(frame*.1+i.x*.02)*4,k=SNACK.indexOf(i.s),pq=i.ph||(i.ph=Math.random()*6),s=i.sp?1.25:1.06;
  x.save();x.translate(i.x,i.y+b);x.scale(s,s);
  if(i.sp){const u=1+Math.sin(frame*.15)*.06;x.save();x.rotate(frame*.02);x.scale(u,u);x.drawImage(spImg(k),-46,-46,92,92);x.restore()}
  x.drawImage(GLW,-28,-30,56,58);
