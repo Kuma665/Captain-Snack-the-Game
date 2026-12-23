@@ -14,11 +14,11 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24z',
+ ver:'v2026-12-25',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
- credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
- mus:{capt:'Captain',orig:'Original',edm:'EDM'},
+ credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
+ mus:{capt:'Captain',orig:'Original'},
  err:'Fehler',line:'Zeile',
  recNew:'Neuer Rekord!',recSay:'Arrr! Rekord geknackt!',recEnd:['Arrr! Rekord','geknackt! Der','Pokal ist mein!'],fah:['REKORD','LETZTER LAUF','Letzten Lauf überholt!'],overSay:[['Uff … wo sind','meine Snacks?','Nochmal!'],['Arrr! Das war','knapp. Nochmal,','Matrose!'],['Ich sehe Sterne …','lauter leckere','Sterne!']],
  start:{say:['Arrr! Hilf mir,','die Snacks zu','sammeln!'],btn:'Tippen zum Start'},
@@ -1587,7 +1587,7 @@ function pauseUI(){
   {const hl=HELP[dev],y0=214-(hl.length-1)*12;/*Zeilen mittig zwischen Untertitel und Knopf*/hl.forEach((t,i)=>{if(dev==="pad")padText(t,W/2,y0+i*24,14,{align:'center',col:MT,dk:1});else x.fillText(t,W/2,y0+i*24)})}
   for(let i=0;i<2;i++){const[a,b,w,h]=mBtn(i),sel=i===psel;btn3(a,b,w,h,10,sel?'red':'tan',sel);x.fillStyle=sel?'#fff':MT;x.font='bold 19px Trebuchet MS,sans-serif';x.fillText(L[i],a+w/2,b+27)}
  }else{
-  L=view===2?[au.muted()?'Ton: aus':'Ton: an','Musik: '+TXT.mus[music]+(music==='edm'&&au.isBad()?' (Fehler)':''),'Vibration: '+(vibOn?'an':'aus'),skinLbl(),'Zurück']:['Weiter','Neustart','Einstellungen','Spielanleitung'];
+  L=view===2?[au.muted()?'Ton: aus':'Ton: an','Musik: '+TXT.mus[music],'Vibration: '+(vibOn?'an':'aus'),skinLbl(),'Zurück']:['Weiter','Neustart','Einstellungen','Spielanleitung'];
   const n=L.length,h=rowH(n);L.forEach((t,i)=>{const y=rowY(i,n),sel=i===psel;btn3(290,y,320,h,12,sel?'red':'tan',sel);x.fillStyle=sel?'#fff':MT;x.font='bold '+(view===2&&i===3?17:n>4?20:22)+'px Trebuchet MS,sans-serif';x.fillText(t,W/2,y+h/2+7);if(view===2&&(i===1||i===3)){x.fillStyle=sel?"#fff":MR;const aw=Math.min(150,x.measureText(t).width*.53+20);for(const s of[-1,1]){const cx=W/2+s*aw,cy=y+h/2;x.beginPath();x.moveTo(cx+s*7,cy);x.lineTo(cx-s*5,cy-9);x.lineTo(cx-s*5,cy+9);x.closePath();x.fill()}}});
  }
  x.restore();
@@ -1610,21 +1610,6 @@ const vib=p=>{if(!vibOn)return;try{if(navigator.vibrate)navigator.vibrate(p)}cat
 let dk=false;
 const au=(()=>{
  let ctx=null,master,mbus,sbus,lp,noiseBuf,muted=false,timer=null,nextT=0,stp=0,loopN=0,on=false;
- /*EDM-OPTION*/let edm=false,edmG=null;let edmRate=1,edmBuf=null,edmSrc=null,edmLoad=false,edmBad=false,edmEl=null,edmElOn=false,edmWant=false,edmU=null;const bufs={},bads={},lds={};
- function edmSet(v){edm=v}
- function edmGo(on,url){
-  if(!ctx)return;
-  edmWant=on;
-   if(url&&url!==edmU){if(edmSrc){try{edmSrc.stop()}catch(e){}try{edmSrc.disconnect()}catch(e){}edmSrc=null}if(edmEl){try{edmEl.pause()}catch(e){}edmEl=null;edmElOn=false}edmU=url;edmBuf=bufs[url]||null;edmBad=!!bads[url]}if(edmBad)edm=false;/*Stueckwechsel: altes Stueck stoppen, Puffer je Datei merken*/
-  const elGo=()=>{if(!edm||!edmWant||edmSrc||edmElOn)return;try{if(!edmEl){edmEl=new Audio(url);edmEl.loop=true}edmEl.volume=muted?0:.36;edmEl.playbackRate=edmRate;edmElOn=true;const p=edmEl.play();if(p&&p.catch)p.catch(()=>{edmElOn=false})}catch(e){edmElOn=false}};/*Ersatz: normales audio-Element, wenn die Datei nicht per XHR ladbar ist (file:// oder Netzfehler)*/
-  if(!on){if(edmSrc){try{edmSrc.stop()}catch(e){}try{edmSrc.disconnect()}catch(e){}edmSrc=null}if(edmEl&&edmElOn){try{edmEl.pause()}catch(e){}edmElOn=false}return}
-  if(edmSrc||edmElOn)return;if(location.protocol==='file:'){elGo();return}
-  const play=()=>{if(!edm||edmSrc||!edmBuf)return;try{const s=ctx.createBufferSource();s.buffer=edmBuf;s.loop=true;s.playbackRate.value=edmRate;if(!edmG){edmG=ctx.createGain();edmG.gain.value=.6;/*mbus .75: EDM gleich laut wie vorher (.9*.5)*/edmG.connect(mbus)}s.connect(edmG);s.start(0);edmSrc=s}catch(e){edmBad=true;edm=false}};
-  if(edmBuf){play();return}
-  if(lds[url]||edmBad)return;const fp=edmFetch(url);if(!fp)return;lds[url]=true;
-  fp.then(ab=>{const done=buf=>{bufs[url]=buf;lds[url]=false;if(edmU===url){edmBuf=buf;play()}},fail=()=>{lds[url]=false;bads[url]=true;if(edmU===url){edmBad=true;edm=false}};
-   try{const pr=ctx.decodeAudioData(ab,done,fail);if(pr&&pr.catch)pr.catch(fail)}catch(e){fail()}},()=>{lds[url]=false;if(edmU===url)elGo()})/*Netzfehler: kein Dauerfehler, edmFetch versucht es spaeter erneut*/
- }/*/EDM-OPTION*/
  try{muted=localStorage.getItem('csmute')==='1'}catch(e){}
  const mtf=n=>440*Math.pow(2,(n-69)/12),kurve=(p,fn,t,dur)=>{const a=new Float32Array(96);for(let i=0;i<96;i++)a[i]=fn(i/95);p.setValueCurveAtTime(a,t,dur)};
  let RC=null,rb=null,trN=0,capt=false,dg=null,dumpf=0,edZ=.107,akE=false;/*dg = Ducking, dumpf = bis wann die Musik dumpf ist, edZ = Laenge eines Sechzehntels, akE = gerade E-Dur*//*RC/rb = Offline-Kontext und Ausgang waehrend des Vorrechnens, trN = Halbtoene ueber a-Moll, capt = Musik "Captain"*/
@@ -1755,10 +1740,9 @@ const au=(()=>{
  function tick(){
   if(!on||!ctx)return;
   const stg=stage(),bpm=Math.min(150,138+4*(baseSp-4.2))*(lives===1?1.05:1),ed=60/bpm/4;if(mx)mx.d.delayTime.setTargetAtTime(ed*3,ctx.currentTime,.5);
-  /*EDM-OPTION*/edmRate=Math.min(1.18,.91+(baseSp-3.6)*.075)*(lives===1?1.06:1);if(edmSrc)try{edmSrc.playbackRate.setTargetAtTime(edmRate,ctx.currentTime,.9)}catch(e){}if(edmEl&&edmElOn&&Math.abs(edmEl.playbackRate-edmRate)>.01)try{edmEl.playbackRate=edmRate}catch(e){}/*/EDM-OPTION*/
   if(nextT<ctx.currentTime-.2)nextT=ctx.currentTime+.05;
   lp.frequency.setTargetAtTime(paused?500:ctx.currentTime<dumpf?420:sm>0?900:slowT>0?700:14000,ctx.currentTime,.05);
-  while(!edm/*EDM-OPTION*/&&(edZ=ed)&&nextT<ctx.currentTime+.15){(capt?schedC:sched)(stp,nextT,ed);nextT+=ed;stp++;if(stp>=128){stp=0;loopN++}}
+  while((edZ=ed)&&nextT<ctx.currentTime+.15){(capt?schedC:sched)(stp,nextT,ed);nextT+=ed;stp++;if(stp>=128){stp=0;loopN++}}
  }
  function start(){init();if(!ctx)return;const t=ctx.currentTime;mbus.gain.cancelScheduledValues(t);mbus.gain.setValueAtTime(.75,t);stp=0;loopN=0;on=true;nextT=t+.35;clearInterval(timer);timer=setInterval(tick,25);tick()}
  function stop(){on=false;clearInterval(timer);timer=null;if(ctx){const t=ctx.currentTime;mbus.gain.setTargetAtTime(0,t,.04);lp.frequency.setTargetAtTime(14000,t,.05)}}
@@ -1861,7 +1845,7 @@ const au=(()=>{
  function spiel(k,r,v,w){const e=S[k],t=ctx.currentTime;if(!e||akt>15||t-(zul[k]===undefined?-1:zul[k])<.03)return;zul[k]=t;
   let i=e[4]>1?zu()*e[4]|0:0;if(e[4]>1&&i===zui[k])i=(i+1)%e[4];zui[k]=i;const b=R[k+(i||'')];if(!b)return;
   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=(r||1)*(1+(zu()-.5)*e[3]);g.gain.value=v||1;s.connect(g);g.connect(sbus);akt++;s.onended=()=>{akt--;g.disconnect()};s.start(w?t+w:0)}
- const ton=()=>edm||!on?1:Math.pow(2,trN/12);/*Toene folgen der Tonart der Musik*/
+ const ton=()=>!on?1:Math.pow(2,trN/12);/*Toene folgen der Tonart der Musik*/
  const E={
   jump(n){spiel(n>1?'salto':'jump')},
   hurt(){spiel('hurt');duck(.8,.35);dumpf=ctx.currentTime+.7},
@@ -1870,14 +1854,13 @@ const au=(()=>{
   rekord(){spiel('rekord');duck(.55,1.2)},
   cbreak(){spiel('cbreak');dumpf=ctx.currentTime+1.1},/*Combo weg: Musik kurz dumpf*/
   coin(c,big){c=Math.max(c,1);const i=c>10?7+c%3:c-1;let h=[0,2,4,7,9][i%5]+12*(i/5|0),w=0;const hi=h>=12;
-   if(on&&!edm){if(akE)h+=h%12===7?1:h%12===0?-1:0;/*E-Dur: G -> Gis, C -> H*/const t=ctx.currentTime;let g=nextT;while(g-edZ/2>=t)g-=edZ/2;if(g-t<.055)w=Math.max(0,g-t)}/*Ton rastet aufs naechste Zweiunddreissigstel ein, Pop und Knuspern kommen sofort*/
+   if(on){if(akE)h+=h%12===7?1:h%12===0?-1:0;/*E-Dur: G -> Gis, C -> H*/const t=ctx.currentTime;let g=nextT;while(g-edZ/2>=t)g-=edZ/2;if(g-t<.055)w=Math.max(0,g-t)}/*Ton rastet aufs naechste Zweiunddreissigstel ein, Pop und Knuspern kommen sofort*/
    const r=ton();spiel('pop',1+Math.min(c,12)*.025);spiel('crunch',1,.8);spiel(hi?'pling1':'pling0',Math.pow(2,(h-(hi?12:0))/12)*r,1.15,w);
    if(c>=6)spiel('pling1',Math.pow(2,(h%12)/12)*r,.35,w+edZ);/*ab Combo 6 Echo-Ton dazu*/if(big||c>=5&&c%5===0)spiel('glitz',r);if(big){spiel('boing',1.3,.6);duck(.5,.2)}},
   combo(m){m=Math.max(1,Math.min(5,m|0));spiel('combo'+m,ton());if(m>1)duck(.3+m*.1,.12+m*.04)}
  };
  const sfx=(k,...a)=>{try{if(ctx&&!muted)E[k]?E[k](...a):spiel(k)}catch(e){}};
  function setMuted(m){muted=m;try{localStorage.setItem('csmute',m?'1':'0')}catch(e){}
-  if(edmEl)edmEl.volume=m?0:.36;
   if(master)master.gain.setTargetAtTime(m?0:.8,ctx.currentTime,.02);
   const b=document.getElementById('mute');if(b){b.textContent=m?'\u{1F507}':'\u{1F50A}';b.setAttribute('aria-pressed',String(m))}}
  const mb=document.getElementById('mute');
@@ -1885,7 +1868,7 @@ const au=(()=>{
  addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&inMenu()){init();setMuted(!muted)}});/*M nur in Menues*/
  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
  setMuted(muted);
- return{setCapt:v=>{if(v!==capt){capt=v;stp=0;loopN=0}},edmSet,edmGo,isEdm:()=>edm,isBad:()=>edmBad,init,start,stop,sfx,pause:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.33,ctx.currentTime,.06)}catch(e){}},resume:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.75,ctx.currentTime,.06)}catch(e){}},toggle:()=>{init();setMuted(!muted)},muted:()=>muted};
+ return{setCapt:v=>{if(v!==capt){capt=v;stp=0;loopN=0}},init,start,stop,sfx,pause:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.33,ctx.currentTime,.06)}catch(e){}},resume:()=>{try{if(ctx&&on)mbus.gain.setTargetAtTime(.75,ctx.currentTime,.06)}catch(e){}},toggle:()=>{init();setMuted(!muted)},muted:()=>muted};
 })();
 /*END*/
 /* ===== HINTERGRUND-LEBEN: Figuren, Gags, Wetter, Reaktionen, Mini-Quests ===== */
@@ -2321,22 +2304,10 @@ let seaHook=null;/*nur noch Event-Uhr und Event-Name; die Deko selbst zeichnet s
 /* Tastatur: Fokus ans Spiel holen, Buttons duerfen keine Leertaste schlucken */
 {const fo=()=>{try{window.focus()}catch(e){}};fo();addEventListener('pointerdown',fo,true);
 for(const b of document.querySelectorAll('button')){b.tabIndex=-1;b.addEventListener('pointerup',()=>b.blur());b.addEventListener('click',()=>b.blur())}}
-/*EDM-OPTION: zusaetzliche Musik zum Umschalten im Pausenmenue. Zum Entfernen: alles zwischen EDM-OPTION-Markern loeschen, Menue-Eintrag "Musik" und pn()/MY0 zuruecksetzen. */
-let music='capt';try{const v=localStorage.getItem('csmusic2');if(v==='edm'||v==='orig')music=v}catch(e){}/*Reihenfolge: capt (Standard) -> orig (beide im Code erzeugt) -> edm*/
-const MUS={edm:'edm.mp3?v=1'};/*sapan4 "EDM Gaming Music" (Pixabay) als eigene Datei, wird erst bei Bedarf geladen*/
-const mURL=()=>MUS[music]||'';
-const edmP={},edmNx={};/*Download der Musikdatei: einmal je Datei, nach Netzfehler Neuversuch fruehestens nach 8 s*/
-function edmFetch(url){if(!edmP[url]&&Date.now()>=(edmNx[url]||0))edmP[url]=new Promise((ok,no)=>{const r=new XMLHttpRequest();r.open('GET',url);r.responseType='arraybuffer';r.onload=()=>(r.status===200||(r.status===0&&r.response&&r.response.byteLength))?ok(r.response):no();r.onerror=r.ontimeout=()=>no();r.send()}).catch(e=>{edmP[url]=null;edmNx[url]=Date.now()+8000;throw e});return edmP[url]}
-addEventListener('load',()=>setTimeout(()=>{if(music==='edm'){const p=edmFetch(mURL());if(p)p.catch(()=>{})}},600));/*vorab laden, damit die Musik beim Start bereit ist*/
-let edmRun=false;
-function edmSync(){const f=music==='edm';au.setCapt(music==='capt');au.edmSet(f);au.edmGo(f&&edmRun&&!document.hidden,mURL())}
-['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(music==='edm'&&edmRun)edmSync()},true));
-function musicToggle(d){const MO=["capt","orig","edm"];music=MO[(MO.indexOf(music)+(d<0?2:1))%3];try{localStorage.setItem('csmusic2',music)}catch(e){}au.init();edmSync()}
-{const _s=au.start,_t=au.stop;
-au.start=()=>{_s();edmRun=true;edmSync()};
-au.stop=()=>{_t();edmRun=false;edmSync()}}
-document.addEventListener('visibilitychange',edmSync);
-/*/EDM-OPTION*/
+/*MUSIK: capt (Standard) oder orig, beide im Code erzeugt; umschalten im Pausenmenue*/
+let music='capt';try{if(localStorage.getItem('csmusic2')==='orig')music='orig'}catch(e){}
+au.setCapt(music==='capt');
+function musicToggle(){music=music==='capt'?'orig':'capt';try{localStorage.setItem('csmusic2',music)}catch(e){}au.init();au.setCapt(music==='capt')}
 /*SEASONS: Weihnachtsmarkt, Fasching, Halloween. Automatisch nach Datum, per R3 (Controller) bzw. Taste R durchschalten: Auto > Silvester > Valentin > Fasching > Ostern > Fussball > Geburtstag > Halloween > Weihnachten > Aus. URL-Test: ?skin=xmas|fasnet|halloween|off*/
 let _q='';try{_q=new URLSearchParams(location.search).get('skin')||''}catch(e){}if(_q==='fasching')_q='fasnet';if(_q==='em'||_q==='wm')_q='fussball';
 const dateSeason=()=>{
