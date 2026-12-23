@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24m',
+ ver:'v2026-12-24n',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -578,6 +578,9 @@ const mkGTL=S=>{const TW=240,TH=H-G,c=document.createElement('canvas');c.width=T
  return c};
 const SHD=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.85)');r.addColorStop(.45,'rgba(0,0,0,.55)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
 const GLW=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,252,235,1)');r.addColorStop(.55,'rgba(255,250,225,.75)');r.addColorStop(1,'rgba(255,248,215,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();/*heller Schein hinter Captain und Snacks, einmal vorgezeichnet*/
+/*Staerke des Scheins: je dunkler der Himmel (GLS je Abschnitt, Nacht-Events) und vor dem Kiosk schwaecher, sonst wirkt er dort wie ein weisses Leuchten*/
+const GLS=[1,1,.85,.5,.32];let glH=1;
+const glA=a=>{const k=Math.max(0,Math.min(1,(a-KIO.x+30)/60,(KIO.x+KIO.w+30-a)/60))*(1-daC/DAH);return Math.min(glH,1-.5*k)};
 function shd(cx,y,rx,a){const ga=x.globalAlpha;x.globalAlpha=ga*a;x.drawImage(SHD,cx-rx,y-rx*.22,rx*2,rx*.44);x.globalAlpha=ga}
 const CLDP=[[[0,0,22],[22,-8,28],[50,0,22],[26,6,24]],[[0,2,18],[18,-10,24],[42,-4,26],[64,4,18],[32,8,22]],[[0,0,16],[16,-6,20],[36,0,17]]],mkCLD=S=>CLDP.map(P=>{const c=document.createElement('canvas');c.width=150*S;c.height=90*S;const g=c.getContext('2d');g.scale(S,S);g.translate(34,50);
  const blob=()=>{g.beginPath();for(const[dx,dy,r]of P){g.moveTo(dx+r,dy);g.arc(dx,dy,r,0,7)}};
@@ -776,7 +779,7 @@ const KTOP=-200,mkKSP=stSp(780,250,50,g=>{const SW=680,T=KTOP;
  stB(g,644,-158,14,9,2,'#e9e4ee',2);stC(g,646,-153.5,2.6,SOL);stP(g,[[1,-.5],[1,-8],[439,-8],[439,-.5]],'#b3a49c',2);stP(g,[[593,-.5],[593,-8],[679,-8],[679,-.5]],'#b3a49c',2);if(EV())stKette(g,-4,684,-193,12)});
 function bg(){
  const ss=K+(EV()?SEASON:'');if(sprS!==ss){sprS=ss;GTL=mkGTL(K);CLD=mkCLD(K);HSP=mkHSP(K).map(c=>ruhig(c,.32));KSP=ruhig(mkKSP(K),.25);LSP=ruhig(mkLSP(K),.25);DSP=mkDSP(K);if(WI()){HSP.forEach(c=>schnee(c,K,6));schnee(KSP,K,6);schnee(LSP,K,3);schnee(DSP,K,5,1)}if(nachtE()){HSP.forEach(c=>nTint(c,.24));nTint(KSP,.12);nTint(DSP,.4);nTint(GTL,.2)}}
- const sky=x.createLinearGradient(0,0,0,G);const[_sa,_sb,_se]=stg2(),sf=_sa+(_sb-_sa)*_se,sk2=SKY[_sa].map((c,k)=>mix(c,SKY[_sb][k],_se));sky.addColorStop(0,sk2[0]);sky.addColorStop(.7,sk2[1]);sky.addColorStop(1,sk2[2]);
+ const sky=x.createLinearGradient(0,0,0,G);const[_sa,_sb,_se]=stg2(),sf=_sa+(_sb-_sa)*_se,sk2=SKY[_sa].map((c,k)=>mix(c,SKY[_sb][k],_se));glH=(GLS[_sa]+(GLS[_sb]-GLS[_sa])*_se)*(nachtE()?.65:1);sky.addColorStop(0,sk2[0]);sky.addColorStop(.7,sk2[1]);sky.addColorStop(1,sk2[2]);
  x.fillStyle=sky;x.fillRect(0,0,W,H);
  const nacht=SEASON==='halloween'||SEASON==='silvester',mn=nacht||sf>=3.5,sc0=mn?'205,220,255':'255,233,138';let g=x.createRadialGradient(760,70,10,760,70,130);g.addColorStop(0,'rgba('+sc0+',.55)');g.addColorStop(1,'rgba('+sc0+',0)');x.fillStyle=g;x.fillRect(620,0,280,220);x.fillStyle=mn?'#e8eeff':WI()?'#fff6d6':'#ffe98a';if(!mn&&!WI()){const sr=frame*.004;x.globalAlpha=.55;x.beginPath();for(let k=0;k<12;k++){const a=sr+k*.5236;x.moveTo(760+Math.cos(a-.1)*41,70+Math.sin(a-.1)*41);x.lineTo(760+Math.cos(a)*(k%2?56:50),70+Math.sin(a)*(k%2?56:50));x.lineTo(760+Math.cos(a+.1)*41,70+Math.sin(a+.1)*41)}x.fill();x.globalAlpha=1}x.beginPath();x.arc(760,70,34,0,7);x.fill();if(!mn){x.strokeStyle=WI()?'#ead9a8':'#f2b33c';x.lineWidth=3;x.stroke();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.arc(751,60,14,0,7);x.fill()}
  if(nacht||sf>3){const sA=nacht?1:Math.min(1,sf-3);for(let k=0;k<34;k++){const tw=.4+.6*Math.abs(Math.sin(frame*.03+k*1.7));x.fillStyle='rgba(255,246,220,'+tw*.85*sA+')';x.fillRect((k*97)%900,(k*53)%150+6,k%5===0?2:1,k%5===0?2:1)}}
@@ -840,7 +843,7 @@ function bg(){
   {const lg=x.createLinearGradient(0,G,0,G+24);lg.addColorStop(0,'rgba(255,225,140,.45)');lg.addColorStop(1,'rgba(255,225,140,0)');x.fillStyle=lg;x.beginPath();x.moveTo(sx+10,G);x.lineTo(sx+SW-10,G);x.lineTo(sx+SW+40,G+24);x.lineTo(sx-30,G+24);x.fill()}
  }
  if(da)daDraw();x.restore();
- if(st==='play'){x.globalAlpha=.5;x.drawImage(GLW,p.x-74,p.y-122,148,156);x.globalAlpha=1}/*heller Schein hinter dem Captain*/
+ if(st==='play'){x.globalAlpha=.5*glA(p.x);x.drawImage(GLW,p.x-74,p.y-122,148,156);x.globalAlpha=1}/*heller Schein hinter dem Captain*/
  if(daC<H-G){x.save();x.translate(0,daC);
  {const o=-(ws%240);for(let k=0;k<5;k++)x.drawImage(GTL,o+k*240,G,240.6,H-G)}
  {const lg=x.createLinearGradient(0,G,0,G+12);lg.addColorStop(0,rgbA(sk2[2],.18));lg.addColorStop(1,rgbA(sk2[2],0));x.fillStyle=lg;x.fillRect(0,G,W,12)}/*Himmelslicht auf der Bordkante*/
@@ -937,7 +940,7 @@ function item(i){
  const b=Math.sin(frame*.1+i.x*.02)*4,k=SNACK.indexOf(i.s),pq=i.ph||(i.ph=Math.random()*6),s=i.sp?1.25:1.06;
  x.save();x.translate(i.x,i.y+b);x.scale(s,s);
  if(i.sp){const u=1+Math.sin(frame*.15)*.06;x.save();x.rotate(frame*.02);x.scale(u,u);x.drawImage(spImg(k),-46,-46,92,92);x.restore()}
- x.drawImage(GLW,-28,-30,56,58);
+ if(i.got)x.drawImage(GLW,-28,-30,56,58);else{const ga=x.globalAlpha;x.globalAlpha=ga*glA(i.x);x.drawImage(GLW,-28,-30,56,58);x.globalAlpha=ga}
  x.save();if(k===5){const w=Math.sin(frame*.18+pq);x.translate(0,14);x.scale(1+w*.09,1-w*.09);x.translate(0,-14)}else x.rotate(Math.sin(frame*.07+pq)*.1);
  x.drawImage(snImg(k),-28,-34,56,66);x.restore();
  if(k===1)for(let q=0;q<3;q++){const t=(frame*.04+q*.33)%1;x.globalAlpha=1-t;x.fillStyle='#e6f7ff';x.strokeStyle='#4a9ad0';x.lineWidth=.9;x.beginPath();x.arc(-5+q*3+Math.sin(frame*.15+q)*1.2,-17-t*10,1.9-t*.7,0,7);x.fill();x.stroke();x.globalAlpha=1}
@@ -950,7 +953,7 @@ function obGlow(o){
  if(o.t!=='crate'&&o.t!=='sign'&&o.t!=='cart'&&!(o.t==='puddle'&&!o.hit))return;
  if(o.x>W+80||o.x+o.w<-80)return;
  const pd=o.t==='puddle',sg=o.t==='sign',c=o.x+o.w/2,cy=sg?G-70:G-o.h/2,rx=o.w*.5+30,ry=pd?0:sg?52:o.h*.5+30;
- if(!pd){x.globalAlpha=.6;x.drawImage(GLW,c-rx,cy-ry,rx*2,ry*2);x.globalAlpha=1}
+ if(!pd){x.globalAlpha=.6*glA(c);x.drawImage(GLW,c-rx,cy-ry,rx*2,ry*2);x.globalAlpha=1}
  if(!sg&&!pd){x.fillStyle='rgba(20,10,5,.4)';x.beginPath();x.ellipse(c,G+1,o.w*.6+4,4.5,0,0,7);x.fill()}
  obPath(o,c);x.lineJoin='round';x.strokeStyle=pd?'#0b3f78':'#1f0f16';x.lineWidth=pd?4:6;x.stroke()}
 /*Aussenform je Hindernis fuer den Rand; Form eines Hindernisses geaendert -> hier mitaendern*/
