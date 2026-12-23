@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24s',
+ ver:'v2026-12-24t',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -2140,8 +2140,10 @@ function effDraw(){if(st!=='play')return;const cy=effMitte(),k=effK();
   x.restore();x.globalAlpha=1}
  if(shield)shA=Math.min(20,shA+1);else shA=0}
 const effAn=()=>st==='play'&&!paused&&!shopOn&&(fireT>0||magT>0||squT>0||shield);
-function effVorn(){const k=effK(),cy=effMitte();
- if(squT>0){/*Squishy als Kissen unter den Fuessen*/const q=Math.sin(frame*.3)*.09,w=122*(1+q),h=52*(1-q*1.6);x.globalAlpha=effLow(squT)?.5:1;x.drawImage(snImg(5),p.x-w/2,p.y+14-h*.86,w,h);x.globalAlpha=1}
+let sqY=null,sqI=0,sqD=0;/*Squishy-Begleiter: Hoehe (folgt dem Captain verzoegert), Auftauchen 0-1, Ausweichen beim Ducken 0-1*/
+function effVorn(){if(squT<=0){sqY=null;sqI=sqD=0}const k=effK(),cy=effMitte();
+ if(squT>0){/*Squishy huepft neben ihm her, echte Form (als plattes Kissen wirkte er verzerrt)*/if(sqY===null)sqY=p.y;sqY+=(p.y-sqY)*.2;sqI=Math.min(1,sqI+.07);sqD+=((p.duck?1:0)-sqD)*.25;const u=(frame*.045)%1,hop=Math.sin(u*Math.PI),bd=Math.max(0,1-hop*4)*.12,e=ease(sqI),s=.86*e,a=p.x-56-40*sqD;if(sqY>G-30)shd(a,G+2,17*e*(1-hop*.3),.4);
+  x.save();x.globalAlpha=effLow(squT)?.5:1;x.translate(a,Math.min(G,sqY)+3-hop*20);x.rotate((u-.5)*.22);x.scale(s*(1+bd-hop*.03),s*(1-bd+hop*.04));x.drawImage(snImg(5),-28,-52,56,66);x.restore()}
  if(fireT>0)flam(FLV,effLow(fireT)?.45:.95);
  if(magT>0){/*Magnet schwebt vor ihm, Oeffnung nach vorn*/x.save();x.globalAlpha=effLow(magT)?.45:1;x.translate(p.x+48,cy+4+Math.sin(frame*.12)*3);x.rotate(Math.PI/2+Math.sin(frame*.16)*.12);x.scale(-1,-1);uiD('mag',0,0,1.42);x.restore()}
  if(shield){const e=shA/20,o=e<1?1+Math.sin(e*Math.PI)*.18:1,s=(.5+.5*e)*o*(1+Math.sin(frame*.12)*.012);x.save();x.globalAlpha=e;x.translate(p.x-(k<1?7:0),cy-(k<1?2:0));x.scale(s*(k<1?1.18:1),s*(k<1?.66:1));x.drawImage(schS(),-76,-82,152,164);
