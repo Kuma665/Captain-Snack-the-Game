@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-23w',
+ ver:'v2026-12-23x',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -865,9 +865,10 @@ function obPath(o,c){const a=o.x,w=o.w,h=o.h,b=G-h,v=o.v|0,B=G-50,P=q=>{q.forEac
  else if(v===4)P([[a,G],[a+3,b+22],[a+12,b+4],[a+26,b],[a+39,b+10],[a+w,b+30],[a+w-2,G]]);
  else x.rect(a,b,w,h)}
 /*VERFOLGER-HUND: Schaeferhund aus Goeppingen im Comic-Stil, Galopp aus dem zurueckgelegten Weg (ws). Pfoten laufen auf einer Bahn, Knie wird daraus berechnet (dgLeg)*/
+const DGS=.8;/*Groesse des Hundes, verkleinert um die Schnauzenspitze (a+90) am Boden: Biss-Stelle bleibt gleich*/
 function dgLeg(hx,hy,ph,gy,kn,c){const fx=hx+Math.cos(ph)*17,fy=gy-Math.max(0,-Math.sin(ph))*11,dx=fx-hx,dy=fy-hy,d=Math.min(33.6,Math.hypot(dx,dy)),q=Math.sqrt(Math.max(0,17*17-d*d/4))*kn,L=Math.hypot(dx,dy)||1,kx=hx+dx/2+dy/L*q,ky=hy+dy/2-dx/L*q;ln2(c,7,hx,hy,kx,ky,fx,fy-1);el(fx+2.6,fy-1.4,5,3,c)}
-function chaseDog(a,b){const ph=ws/92*Math.PI*2,F='#e8a550',D='#4b3445',C='#ffe6bf',FD='#a86f3c',bob=2.5+Math.sin(ph*1)*2.5,gy=30+bob,jw=3+Math.sin(ph*2)*1.6,wg=Math.sin(ph)*5;
- shd(a+30,b+1,38-bob,.5);x.save();x.lineCap='round';x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2.4;for(let k=0;k<3;k++){const yy=b-16-k*12,l=12+((frame*3+k*9)%18);x.beginPath();x.moveTo(a-16-k*3,yy);x.lineTo(a-16-k*3-l,yy);x.stroke()}
+function chaseDog(a,b){const ph=ws/(92*DGS)*Math.PI*2,F='#e8a550',D='#4b3445',C='#ffe6bf',FD='#a86f3c',bob=2.5+Math.sin(ph*1)*2.5,gy=30+bob,jw=3+Math.sin(ph*2)*1.6,wg=Math.sin(ph)*5;
+ x.save();x.translate(a+90,b);x.scale(DGS,DGS);x.translate(-a-90,-b);shd(a+30,b+1,38-bob,.5);x.lineCap='round';x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2.4;for(let k=0;k<3;k++){const yy=b-16-k*12,l=12+((frame*3+k*9)%18);x.beginPath();x.moveTo(a-16-k*3,yy);x.lineTo(a-16-k*3-l,yy);x.stroke()}
  x.translate(a+28,b-30-bob);
  um(()=>{dgLeg(-17,2,ph+.7,gy,-1,FD);dgLeg(21,4,ph+Math.PI+.7,gy,1,FD);pg(D,[[-20,-12],[-34,-20+wg*.5,-48,-13+wg],[-40,-5+wg*.6,-22,0]]);if(!UM)pg(F,[[-39,-14+wg*.8],[-44,-14.5+wg,-48,-13+wg],[-43,-8+wg*.8,-37,-7+wg*.5]])});
  x.rotate(Math.sin(ph+.6)*.05);
@@ -1060,7 +1061,7 @@ const _draw=draw;
 draw=function(){
  _draw();
  if(!paused)sq*=.78;
- if(st==='play'&&!idle()&&(chase!==null||dogOut)&&daC<1&&frame%3===0){const dx=(chase!==null?chase:dogOut.x)-34;PT.push({x:dx,y:G-2,vx:-1.2-Math.random(),vy:-.5-Math.random()*.8,l:20,c:'rgba(190,170,140,.8)',r:2+Math.random()*2.5})}
+ if(st==='play'&&!idle()&&(chase!==null||dogOut)&&daC<1&&frame%3===0){const dx=(chase!==null?chase:dogOut.x)-14;PT.push({x:dx,y:G-2,vx:-1.2-Math.random(),vy:-.5-Math.random()*.8,l:20,c:'rgba(190,170,140,.8)',r:2+Math.random()*2.5})}
  if(st==='play'&&!idle()&&p.y>=G&&frame%5===0)PT.push({x:p.x-14,y:G,vx:-speed*.4,vy:-.6,l:20,c:'rgba(210,200,185,.8)',r:3});
  if(st==='play'&&!idle()&&p.duck&&p.y>=G&&frame%(slT>0?2:3)===0)PT.push({x:p.x-34,y:G-2,vx:-speed*.5,vy:-1.2,l:22,c:'rgba(255,200,90,.9)',r:2});
  if(st==='play'&&!idle()&&mult()>=5&&frame%8===0)PT.push({x:p.x+(Math.random()-.5)*44,y:p.y-20-Math.random()*60,vx:-speed*.3,vy:-.8,l:20,c:'rgba(255,236,150,.8)',r:1.6});
