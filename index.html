@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24y',
+ ver:'v2026-12-24z',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1298,7 +1298,7 @@ const rec=k=>function(t,a,b){if(TL!==1){if(parseFloat((/[\d.]+(?=px)/.exec(x.fon
 const FX=document.createElement('canvas');FX.width=900;FX.height=400;{const f=FX.getContext('2d');const vg=f.createRadialGradient(450,210,220,450,200,580);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,5,3,.38)');f.fillStyle=vg;f.fillRect(0,0,900,400)}
 const loB=document.createElement('canvas');loB.width=LOW;loB.height=LOH;const lxb=loB.getContext('2d');
 /*SCHARF: Zeichenflaeche in Bildschirmaufloesung (Faktor K, max. KM=1.5); KM sinkt bei Ruckeln (Schnitt >19 ms)*/addEventListener('resize',()=>kW=0);
-function resK(){const n=performance.now();if(kT&&st==='play'&&!paused){const d=n-kT;if(d<100){kS+=d;kN++;if(kN>=120){if(kS/kN>19&&KM>1){KM=Math.max(1,KM-.5);kW=0}kS=kN=0}}}kT=n;
+function resK(){const n=performance.now();if(kT&&(st==='play'||st==='start'&&frame>120)&&!paused){/*Startbild: Ruckeln beim Laden zaehlt nicht*/const d=n-kT;if(d<100){kS+=d;kN++;if(kN>=120){if(kS/kN>19&&KM>1){KM=Math.max(1,KM-.5);kW=0}kS=kN=0}}}kT=n;
  if(!kW)kW=cv.clientWidth||900;const k=Math.max(1,Math.min(KM,Math.round(kW*(window.devicePixelRatio||1)/900*4)/4));
  if(k!==K){K=k;LOW=Math.round(900*K);LOH=Math.round(400*K);for(const c of[cv,lo,lo2,loB]){c.width=LOW;c.height=LOH}}}
 const lumC=document.createElement('canvas').getContext('2d');let lumM={},lumN=0;/*einmalig, nicht pro Bild (GC-Haenger)*/
