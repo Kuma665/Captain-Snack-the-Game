@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-24',
+ ver:'v2026-12-24b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: sapan4 – „EDM Gaming Music“ (Pixabay) · Original-Musik und Sounds im Spiel erzeugt',
@@ -981,6 +981,8 @@ function plq(a,b,w,h,hl){rr(a-2,b-2,w+4,h+4,h/2+2,hl?'#ffd23c':SOL);rr(a,b,w,h,h
 /*Meldungskasten: Umriss SOL, Farbkante c*/
 function mBox(a,b,w,h,r,c){rr(a-4,b-4,w+8,h+8,r+4,SOL);rr(a-2,b-2,w+4,h+4,r+2,c);rr(a,b,w,h,r,HPL);x.fillStyle='rgba(30,12,26,.32)';x.beginPath();x.roundRect(a,b+h*.62,w,h*.38,[0,0,r,r]);x.fill()}
 const CBC=['','','#ffd23c','#ffa51f','#ff7a2e','#ff5548'],CBS=['','','#ec9320','#e0701a','#cf3f1c','#bd1836'];/*Combo-Farben hell/Schatten je Stufe*/
+/*Festes HUD (Herzen, Schild, Band, Tutorial) nicht mitzoomen (x4/x5, Knapp-Zeitlupe), sonst rutscht es unter die Leiste: Zoom herausrechnen; Schrift zoomt ohnehin nie, darum nimmt rec() den Ausgleich (HZF) wieder heraus*/
+let HZF=null;function hudZ(f){if(Zm<=1.0005)return f();x.save();x.translate(zox,zoy);x.scale(1/Zm,1/Zm);x.translate(-zox,-zoy);HZF=new DOMMatrix([Zm,0,0,Zm,zox*K*(1-Zm),zoy*K*(1-Zm)]);f();HZF=null;x.restore()}
 function hudDraw(){
  x.fillStyle=SOL;x.fillRect(0,0,W,41);x.fillStyle=HB;x.fillRect(0,0,W,36);x.fillStyle='rgba(30,12,26,.3)';x.fillRect(0,29,W,7);x.fillStyle='#ffc93c';x.fillRect(0,37.5,W,2);x.fillStyle='rgba(58,34,51,.25)';x.fillRect(0,41,W,2);
  if(st!=='play')FLY.length=0;if(!paused&&hudPop>0)hudPop--;
@@ -1033,18 +1035,18 @@ function draw(){
  for(const i of items){if(i.dy){x.save();x.translate(0,i.dy);item(i);x.restore()}else item(i)}daList(0);
  PL=st==='play'&&(inv<=0||Math.floor(inv/5)%2===0);if(PL&&(paused||shopOn)){cap();PL=false}/*in Menues liegt der Captain unter der Tafel*/TL=1;if(st==='play')seaD();
  hudDraw();
- for(let k=0;k<Math.max(3,lives);k++){const on=k<lives,pu=on&&lives===1?1+Math.sin(frame*.25)*.12:1;uiD(on?'hrt':'hrt0',24+k*30,62,1.25*pu)}
+  hudZ(()=>{for(let k=0;k<Math.max(3,lives);k++){const on=k<lives,pu=on&&lives===1?1+Math.sin(frame*.25)*.12:1;uiD(on?'hrt':'hrt0',24+k*30,62,1.25*pu)}});
  effHud();itToast();hkHint();if(flash>0&&st==='play'){x.globalAlpha=Math.min(1,flash/10);x.textAlign='center';cTx(msg,W/2,tutOn()?206:itT>0?169:160,FG_,24,'#fff','#d9c6d2',5);x.globalAlpha=1}
  if(skW>0){x.save();x.globalAlpha=skW/22*.85;x.fillStyle='#fff';x.fillRect(0,41,W,H);x.restore()}
- if(sbn>0&&st==='play'){const T=210-sbn,al=T<20?T/20:sbn<35?sbn/35:1,e=1-Math.pow(1-Math.min(1,T/34),3),off=(1-e)*160,by=50,bh=74,bw=290;
+  if(sbn>0&&st==='play')hudZ(()=>{const T=210-sbn,al=T<20?T/20:sbn<35?sbn/35:1,e=1-Math.pow(1-Math.min(1,T/34),3),off=(1-e)*160,by=50,bh=74,bw=290;
   x.save();
   if(T<70){x.globalAlpha=.3*(1-T/70)*al;x.fillStyle='#fff';for(let i=0;i<16;i++){const yy=50+(i*53)%290,ln=90+(i*37)%150,xx=W+60-((T*38+i*131)%(W+300));x.fillRect(xx,yy,ln,2)}}
   x.globalAlpha=al;
   /*Band mit eingekerbten Enden, faehrt aus der Mitte auf; laesst die Herzen links frei*/
   {const w=bw*Math.max(.15,e),bd=(d,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(W/2-w-d,by-d);x.lineTo(W/2+w+d,by-d);x.lineTo(W/2+w-20+d,by+bh/2);x.lineTo(W/2+w+d,by+bh+d);x.lineTo(W/2-w-d,by+bh+d);x.lineTo(W/2-w+20-d,by+bh/2);x.closePath();x.fill()};bd(3,SOL);bd(0,HPL);x.fillStyle='#ffc93c';x.fillRect(W/2-w+10,by+5,w*2-20,2);x.fillRect(W/2-w+10,by+bh-7,w*2-20,2)}
   x.textAlign='center';x.font='bold 15px Trebuchet MS,sans-serif';x.fillStyle='#ffd86a';x.fillText('\u2605  '+sbNum+'  \u2605',W/2+off,by+26);
-  cTx(sbName,W/2-off,by+57,FG_,32,'#fff','#d9c6d2',5);
-  x.restore()}
+   cTx(sbName,W/2-off,by+57,FG_,32,'#fff','#d9c6d2',5);
+   x.restore()});
  if(st==='play')mnT=0;
  if(st!=='play'){if(st==='over'){if(mnT<20)mnT++}else mnT=20;const mi=Math.min(1,mnT/10),ms=.82+.18*ease(mnT/16);
   x.fillStyle='rgba(38,18,34,'+(.5*mi)+')';x.fillRect(0,41,W,H);seaD();
@@ -1097,7 +1099,7 @@ draw=function(){
   else if(q.k==='star'){const r=q.r*(.5+.5*Math.max(0,q.l/(q.L||30)))*1.6;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.beginPath();x.moveTo(0,-r*2);x.lineTo(r*.45,-r*.45);x.lineTo(r*2,0);x.lineTo(r*.45,r*.45);x.lineTo(0,r*2);x.lineTo(-r*.45,r*.45);x.lineTo(-r*2,0);x.lineTo(-r*.45,-r*.45);x.closePath();x.fill();x.restore()}
   else{x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill()}}
  x.globalAlpha=1;PT=PT.filter(q=>q.l>0);if(PT.length>260)PT.splice(0,PT.length-260);
- if(st==='play'&&!paused){fxDraw();hitFlash();zoneDraw();tutDraw();qHud()}
+ if(st==='play'&&!paused){fxDraw();hitFlash();zoneDraw();hudZ(tutDraw);qHud()}
  if(st!=='play'){
   const sp=p;p={x:85,y:H-26,vy:0,j:0,duck:false};x.save();x.translate(85,H-26);x.scale(1.8,1.8);x.translate(-85,-(H-26));cap();x.restore();p=sp;
   const tx=st==='start'?['Arrr! Hilf mir,','die Snacks zu','sammeln!']:['Arrr! Das war','knapp. Nochmal,','Matrose!'];
@@ -1144,7 +1146,7 @@ const TX=[];let TL=0,PL=false,PUI=false;const lo2=document.createElement('canvas
 const quant=(c)=>{return;const id=c.getImageData(0,0,LOW,LOH),d=id.data,q=17;for(let i=0;i<d.length;i+=4){d[i]=Math.round(d[i]/q)*q;d[i+1]=Math.round(d[i+1]/q)*q;d[i+2]=Math.round(d[i+2]/q)*q}c.putImageData(id,0,0)};
 /*Nur HUD/Menue (TL===1) kommt in die scharfe Textebene obendrueber. Schrift in der Spielwelt wird sofort an Ort und Stelle gezeichnet, damit Laternen, Kiosk, Hindernisse sie verdecken (unter 9 px wie bisher weggelassen)*/
 const rec=k=>function(t,a,b){if(TL!==1){if(parseFloat((/[\d.]+(?=px)/.exec(x.font)||[16])[0])<9)return;const C=CanvasRenderingContext2D.prototype;if(k==='s'){x.lineJoin='round';C.strokeText.call(x,t,a,b)}else C.fillText.call(x,t,a,b);return}
- if(paused&&!PUI&&a>=240&&a<=660&&b>=52&&b<=378)return;TX.push({n:TN,L:TL,k,t,a,b,font:x.font,fs:x.fillStyle,ss:x.strokeStyle,lw:x.lineWidth,al:x.textAlign,ga:x.globalAlpha,m:x.getTransform()})};
+ if(paused&&!PUI&&a>=240&&a<=660&&b>=52&&b<=378)return;TX.push({n:TN,L:TL,k,t,a,b,font:x.font,fs:x.fillStyle,ss:x.strokeStyle,lw:x.lineWidth,al:x.textAlign,ga:x.globalAlpha,m:HZF?HZF.multiply(x.getTransform()):x.getTransform()})};
 const FX=document.createElement('canvas');FX.width=900;FX.height=400;{const f=FX.getContext('2d');const vg=f.createRadialGradient(450,210,220,450,200,580);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,5,3,.38)');f.fillStyle=vg;f.fillRect(0,0,900,400)}
 const loB=document.createElement('canvas');loB.width=LOW;loB.height=LOH;const lxb=loB.getContext('2d');
 /*SCHARF: Zeichenflaeche in Bildschirmaufloesung (Faktor K, max. KM=1.5); KM sinkt bei Ruckeln (Schnitt >19 ms)*/addEventListener('resize',()=>kW=0);
@@ -1156,15 +1158,16 @@ const cpy=(c,s)=>{c.globalCompositeOperation='copy';c.drawImage(s,0,0);c.globalC
 const _bgOrig=bg;bg=function(){_bgOrig();bgFx();lxb.imageSmoothingEnabled=true;cpy(lxb,cv);x.clearRect(0,0,900,400);TL=2};
 const _draw2=draw;
 draw=function(){
- resK();x.setTransform(K,0,0,K,0,0);TX.length=0;x.fillText=rec('f');x.strokeText=rec('s');
+  resK();
+  {const tz=(st==='play'&&!paused&&lives>0)?1+(mult()>=5?.06:mult()===4?.025:0)+(sm>0?.045*Math.min(1,sm/10):0):1;
+   Zm+=(tz-Zm)*.07;if(Math.abs(Zm-1)<.0005)Zm=1;
+   const tx=sm>0?p.x:450,ty=sm>0?p.y-30:G;zox+=(tx-zox)*.1;zoy+=(ty-zoy)*.1}/*vor dem Zeichnen, damit hudZ() denselben Zoom sieht*/
+  x.setTransform(K,0,0,K,0,0);TX.length=0;x.fillText=rec('f');x.strokeText=rec('s');
  _draw2();
  delete x.fillText;delete x.strokeText;
  lx.imageSmoothingEnabled=true;cpy(lx,cv);
  const pl2=PL;if(pl2){x.clearRect(0,0,900,400);cap();lx2.imageSmoothingEnabled=true;cpy(lx2,cv)}
  const am=shk*.5,sx=Math.round((Math.random()-.5)*am)*2,sy=Math.round((Math.random()-.5)*am)*2;shk*=.9;if(shk<.4)shk=0;
- {const tz=(st==='play'&&!paused&&lives>0)?1+(mult()>=5?.06:mult()===4?.025:0)+(sm>0?.045*Math.min(1,sm/10):0):1;
-  Zm+=(tz-Zm)*.07;if(Math.abs(Zm-1)<.0005)Zm=1;
-  const tx=sm>0?p.x:450,ty=sm>0?p.y-30:G;zox+=(tx-zox)*.1;zoy+=(ty-zoy)*.1}
  const zd=img=>{if(Zm<=1.0005){x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);return}
   x.save();x.beginPath();x.rect(0,41,900,359);x.clip();x.translate(zox,zoy);x.scale(Zm,Zm);x.translate(-zox,-zoy);x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore();
   x.save();x.beginPath();x.rect(0,0,900,41);x.clip();x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore()};
@@ -1898,7 +1901,7 @@ function capBars(){cbT=999;if(st!=='play'||paused)return;const bl=t=>t<90&&Math.
  L.forEach((a,i)=>{const bx=p.x-bw/2+8+sd,by=base-i*17,f=Math.max(4,bw*Math.min(1,a[0]/600));rr(bx-3,by-3,bw+6,14,7,'rgba(255,255,255,.8)');rr(bx-2,by-2,bw+4,12,6,SOL);rr(bx,by,bw,8,4,'#6a5068');rr(bx,by,f,8,4,a[2]);if(f>8){x.fillStyle='rgba(255,255,255,.45)';x.fillRect(bx+3,by+1.5,f-6,1.8)}
   if(a[1]==='squ')x.drawImage(snImg(5),bx-11-28*.5,by+4-34*.5,28,33);else uiD(a[1],bx-11,by+4,.78)})}
 function effHud(){capBars();dogHud();if(st!=='play'||paused||!shield)return;/*Feuer/Magnet/Squishy stehen nur noch ueber dem Kopf*/
- const R=W-(btnOff>0?btnOff+6:12);x.save();x.textAlign='right';x.font='bold 14px Trebuchet MS,sans-serif';x.fillStyle='#d6f0ff';x.fillText(TXT.shHud,R-26,66);uiD('shd',R-10,61,.56);x.restore()}
+ const R=W-(btnOff>0?btnOff+6:12);x.save();x.textAlign='right';x.font='bold 14px Trebuchet MS,sans-serif';x.fillStyle='#d6f0ff';x.fillText(TXT.shHud,R-26,66);hudZ(()=>uiD('shd',R-10,61,.56));x.restore()}
 let lifeBought=0,shBought=0,SH=[];
 /*KIOSK: Angebote mit Schluessel k (Texte in TXT.sh[k]); no() = Grund, warum gerade nicht kaufbar*/
 const OFFERS=[
