@@ -14,12 +14,12 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-28',
+ ver:'v2026-12-28b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
  mus:{capt:'Captain',orig:'Original'},
- kosT:'Kost\u00fcm: ',kos:{klassisch:'Klassisch',admiral:'Admiral',korsar:'Schwarzer Korsar',gold:'Goldener Captain',zucker:'Zuckerwatte',smaragd:'Smaragd'},
+ kosT:'Kost\u00fcm: ',kos:{klassisch:'Klassisch',admiral:'Admiral',korsar:'Schwarzer Korsar',gold:'Goldener Captain',zucker:'Zuckerwatte',smaragd:'Smaragd',traube:'Traube',lagune:'Lagune',karamell:'Karamell',eis:'Eis-Captain',schoko:'Schoko-Erdbeer',bonbon:'Buntes Bonbon'},
  err:'Fehler',line:'Zeile',
  recNew:'Neuer Rekord!',recSay:'Arrr! Rekord geknackt!',recEnd:['Arrr! Rekord','geknackt! Der','Pokal ist mein!'],fah:['REKORD','LETZTER LAUF','Letzten Lauf überholt!'],overSay:[['Uff … wo sind','meine Snacks?','Nochmal!'],['Arrr! Das war','knapp. Nochmal,','Matrose!'],['Ich sehe Sterne …','lauter leckere','Sterne!']],
  start:{say:['Arrr! Hilf mir,','die Snacks zu','sammeln!'],btn:'Tippen zum Start'},
@@ -1396,7 +1396,13 @@ const KOS=[
  {k:'korsar',m:['#444961','#1f212e','#6a7191','#34384b','#15161f','#525873','#272935','#111219','#30334a'],g:['#d3dae6','#8791a3','#ffffff','#e6ebf3','#aab3c2'],h:['#8a1a2c','#530e19','#68121f','#3d0911'],b:['#3a3d4d','#101117','#23252f','#0b0b10','#5a6078','#343847'],r:['#d3dae6','#8791a3'],l:['#9c2034','#741626','#400b14'],u:['#2a2c38','#0e0f14','#1b1c25']},
  {k:'gold',m:['#f5c842','#bb851c','#ffe884','#dba82e','#966712','#f7d35e','#b27e1a','#7c550c','#cb982c'],g:['#fff6d8','#d2bc80','#ffffff','#fffbe8','#ecd9a0'],h:['#f6efe0','#c4b89e','#d8cfbb','#a3987f'],b:['#8a5a1e','#4e300c','#6b4516','#3a2308','#b98030','#8a5a1e'],r:['#fff6d8','#d2bc80'],l:['#fff6d8','#e2d5ae','#b0a174'],u:['#6b4516','#3a2308','#3a2308']},
  {k:'zucker',m:['#ff7fb6','#d04a86','#ffb8d7','#ec66a2','#b03a72','#ff9cc6','#c9508a','#93305f','#e05c98'],g:['#ffffff','#c6d0e0','#ffffff','#ffffff','#a8ecd9'],h:['#7fdcc6','#44a48f','#5fc0aa','#35846f'],b:['#f4f6fa','#aeb7c8','#d5dae4','#8f98aa','#ffffff','#d5dae4'],r:['#ff5fa2','#d04a86'],l:['#8fe6d2','#6fcdb8','#3f9c88'],u:['#f4f6fa','#aeb7c8','#ff7fb6']},
- {k:'smaragd',m:['#22a860','#0e6a38','#56d48e','#198a4d','#0a4e29','#3bbb74','#0e6a3a','#083f22','#177f47'],g:['#f0b63c','#b27a1c','#fff0a8','#ffcb54','#d99a2a'],h:['#6f4e33','#3e2a19','#553a25','#2e1f12'],b:['#4a3322','#22160d','#38261a','#180f08','#80603f','#5a4029'],r:['#f0b63c','#b27a1c'],l:['#5e442c','#473220','#22160d'],u:['#3e2a19','#22160d','#22160d']}];
+ {k:'smaragd',m:['#22a860','#0e6a38','#56d48e','#198a4d','#0a4e29','#3bbb74','#0e6a3a','#083f22','#177f47'],g:['#f0b63c','#b27a1c','#fff0a8','#ffcb54','#d99a2a'],h:['#6f4e33','#3e2a19','#553a25','#2e1f12'],b:['#4a3322','#22160d','#38261a','#180f08','#80603f','#5a4029'],r:['#f0b63c','#b27a1c'],l:['#5e442c','#473220','#22160d'],u:['#3e2a19','#22160d','#22160d']},
+ {k:'traube',m:['#8a4fd6','#5a2a9c','#b384f0','#733fbd','#431c7a','#9d6ae0','#55289a','#35166a','#6a39b0'],g:['#f0b63c','#b27a1c','#fff0a8','#ffcb54','#d99a2a'],h:['#2f2a4a','#191530','#221e38','#120f24'],b:['#3a3d4d','#101117','#23252f','#0b0b10','#5a6078','#343847'],r:['#f0b63c','#b27a1c'],l:['#3c2f66','#2b2150','#150f2c'],u:['#2a2c38','#0e0f14','#1b1c25']},
+ {k:'lagune',m:['#19b3b0','#0c7775','#5fe0d8','#14999a','#085a5c','#3ccbc6','#0b7474','#064646','#128c8c'],g:['#ff8a6a','#c9553a','#ffd0c0','#ffa58a','#e06a4c'],h:['#f2e2bd','#bfae86','#d6c69f','#a39370'],b:['#6b4a2e','#352214','#523822','#28190d','#8f6a45','#6b4a2e'],r:['#ff8a6a','#c9553a'],l:['#f2e2bd','#d6c69f','#a39370'],u:['#6b4a2e','#352214','#352214']},
+ {k:'karamell',m:['#f08a24','#b3560c','#ffb45e','#d6741a','#8a3e06','#f29a3c','#a84e0a','#743204','#c86a16'],g:['#fff0cf','#d4b98a','#ffffff','#fff6e2','#ecd3a4'],h:['#5a3520','#2f1a0e','#452716','#22120a'],b:['#3a2416','#190e08','#2c1a10','#120a05','#6e4a30','#523622'],r:['#fff0cf','#d4b98a'],l:['#5a3520','#452716','#22120a'],u:['#3a2416','#190e08','#190e08']},
+ {k:'eis',m:['#f4f8fc','#b5c4d6','#ffffff','#dde6f0','#97a9bf','#f0f5fa','#c3d0e0','#8a9cb4','#d2dcea'],g:['#6cc4f2','#2f86b8','#d6f1ff','#8fd4f7','#4aa6da'],h:['#2c4a80','#16294e','#213a66','#0f1d3a'],b:['#e8eef5','#9fafc4','#c9d3e0','#8494aa','#ffffff','#d5dde8'],r:['#6cc4f2','#2f86b8'],l:['#6cc4f2','#4aa6da','#2f86b8'],u:['#2c4a80','#16294e','#16294e']},
+ {k:'schoko',m:['#7a4a2c','#472612','#a26c48','#653a20','#351a0a','#8a5836','#4a2814','#2c1408','#5c351c'],g:['#ffe9c4','#cfae7c','#ffffff','#fff2da','#e6c898'],h:['#f0dcb8','#b9a27c','#d4c09a','#9c8762'],b:['#3a2416','#190e08','#2c1a10','#120a05','#6e4a30','#523622'],r:['#ff7fa0','#c94a6c'],l:['#ff8fb0','#e06a8c','#a8405e'],u:['#3a2416','#190e08','#ff8fb0']},
+ {k:'bonbon',m:['#ef3340','#a81824','#ffd23c','#2f7fe0','#184c96','#ffd23c','#2fbf5a','#167a34','#2a6fc8'],g:['#ffffff','#c6d0e0','#ffffff','#ffd23c','#ff7fb6'],h:['#ffd23c','#c9981a','#e6b82c','#a67c12'],b:['#8a4fd6','#4f2596','#6c3ab4','#3a1a74','#b384f0','#8a4fd6'],r:['#ffffff','#c6d0e0'],l:['#2fbf5a','#249a48','#167a34'],u:['#ffffff','#c6d0e0','#ef3340']}];
 let kosI=0;try{const i=KOS.findIndex(o=>o.k===localStorage.getItem('cskos'));if(i>0)kosI=i}catch(e){}
 function kosLbl(){return TXT.kosT+TXT.kos[KOS[kosI].k]}
 function cycleKos(d){kosI=(kosI+(d||1)+KOS.length)%KOS.length;try{localStorage.setItem('cskos',KOS[kosI].k)}catch(e){}}
