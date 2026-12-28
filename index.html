@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-28m',
+ ver:'v2026-12-29',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -787,7 +787,9 @@ const KTOP=-200,mkKSP=stSp(780,250,50,g=>{const SW=680,T=KTOP;
 /*TAGESZEITEN: ungerade Runden Tag, am Schloss waermer, am Hohenstaufen Sonnenuntergang; gerade Runden Nacht. Silvester/Halloween: immer dieselbe Nacht.
  tzW() = [Abend, Nacht] je 0..1; tzA() faerbt Himmel+Haeuser und laesst die Fenster leuchten (vor Deko, Passanten, Laternen, Kiosk), tzB() faerbt danach den ganzen Hintergrund leicht und setzt den Laternenschein. Captain, Snacks und Hindernisse liegen davor und bleiben hell. Am Tag passiert nichts.*/
 const TZS={sky:['#6f62a6','#f0a07c','#ffdca6'],a:[255,212,182],b:[255,228,208]},TZN={sky:['#2c3a7c','#5566ae','#9a94cc'],a:[126,138,208],b:[178,184,232]},tzLi=[];let tzR=false,LGS=null;
-const tzW=()=>{if(nachtE())return[0,1];const[a,b,e]=stg2(),f=(l,i)=>l%2?[0,1]:[i===4?1:i===3?.55:0,0],u=f(a>b?lap-1:lap,a),v=f(lap,b);return[u[0]+(v[0]-u[0])*e,u[1]+(v[1]-u[1])*e]};
+const tzW=()=>{if(nachtE())return[0,1];const[a,b,e]=stg2(),f=(l,i)=>l%2?[0,1]:[i===4?1:i===3?.55:0,0],u=f(a>b?lap-1:lap,a),v=f(lap,b);let S=u[0]+(v[0]-u[0])*e;
+ if(lap&&lap%2===0&&!skB&&stage()===0){const t=ff();if(t<420)S=.65*e;else if(t<1300){const q=(1300-t)/880;S=.65*q*q*(3-2*q)}}/*Morgenrot nach der Nacht: ca. 7 s hell werden, dann 15 s ausklingen*/
+ return[S,u[1]+(v[1]-u[1])*e]};
 const tzSky=()=>{const[a,b,e]=stg2(),[S,N]=tzW();return[0,1,2].map(k=>{let c=mix(SKY[a][k],SKY[b][k],e);if(S)c=mix(c,TZS.sky[k],S);if(N)c=mix(c,TZN.sky[k],N);return c})};
 /*Leuchtmaske: nur Pixel in echten Fensterfarben (vor ruhig() aufrufen), Schein gleich mit eingerechnet*/
 const TZF=[[255,212,94,255,204,92],[255,217,138,255,206,104],[255,226,122,255,212,104],[255,233,163,255,216,120],[255,240,168,255,228,148],[168,240,122,168,240,122],/*Kiosk: Automaten, Schilder*/[255,240,189,255,236,178],[255,242,198,255,240,190],[255,228,94,255,222,96],[255,227,156,255,214,116],[255,69,82,255,84,92]];
