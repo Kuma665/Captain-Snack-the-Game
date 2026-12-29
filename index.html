@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-29i',
+ ver:'v2026-12-29j',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -35,7 +35,7 @@ const TXT={
  sh:{wallet:'Deine Snacks:',miss:'Dir fehlen {n} Snacks',buy:'✔ Kaufen!',bought:'Gekauft: {t}!',left:'Noch {n}× möglich',go:'Weiter geht’s ▶',got:'Du hast bekommen:',tap:{pc:'Enter oder Klick = weiter',touch:'Tippen = weiter',pad:'{ok} Weiter'},
   life:{t:'Extraleben',d:['Du bekommst','ein Herz mehr'],no:'Herzen sind voll'},
   shield:{t:'Schutzschild',d:['Schützt dich vor','einem Treffer'],no:'Hast du schon'},shield2:'Schon 2× gekauft',
-  fire:{t:'Chili-Feuer',d:['5 Sekunden Feuer:','nichts tut dir weh'],no:'Feuer ist voll'},
+  fire:{t:'Chili-Feuer',d:['5 Sekunden lang','verbrennst du alles'],no:'Feuer ist voll'},
   mag:{t:'Bärchen-Magnet',d:['7 Sekunden lang','fliegen Snacks zu dir'],no:'Magnet ist voll'},
   squ:{t:'Squishy',d:['8 Sekunden lang auf','Kisten federn: Boing!'],no:'Squishy ist voll'},
   rain:{t:'Snack-Regen',d:['10 Snacks fliegen','dir entgegen'],no:''},
@@ -44,12 +44,12 @@ const TXT={
   deal:'−30 %',say:{hi:[['Arrr!','Greif zu!'],['Ahoi, Matrose!','Was darf’s sein?'],['Frische Ware,','frisch geplündert!']],low:['Nur noch ein Herz?','Nimm das hier!'],poor:['Leere Taschen?','Sammle mehr Snacks!'],ok:['Arrr!','Gute Wahl!'],no:['So viel hast du','noch nicht!'],box:['Ohoho,','was ist da drin?']}},
  hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',daGo:'Ab aufs Dach!',daEnd:'Dach geschafft!',daSave:'Boing! Gerettet!',daFall:'Hoppla! Weiter auf der Straße',
  dbKl:'Dieb! Hol dir deine Snacks zurück!',dbTip:'Sammle ein, was er verliert:  {g} / {n}',dbTip2:'Dieb:  {g} / {n}',dbOk:'DIEB ERWISCHT!',dbWeg:'Entwischt! Nur {g} von {n} Snacks',dbPl:'+# Snacks',
-  wgDa:'Dein Einkaufswagen kommt!',wgGo:'VOLLE FAHRT!',wgTip:'Ramm alles weg und spring über die Schlaglöcher!',wgOk:'RITT GESCHAFFT!',wgWeg:'Umgekippt! Weiter zu Fuß',
+  wgDa:'Dein Einkaufswagen kommt!',wgGo:'BERGAB! VOLLE FAHRT!',wgTip:'Ramm alles weg und spring über die Schlaglöcher!',wgOk:'RITT GESCHAFFT!',wgWeg:'Umgekippt! Weiter zu Fuß',
  near:'Knapp!',dogDodge:'Ausgewichen!',dogAgain:'Er gibt nicht auf!',dogSniff:'Ein Hund wittert dich!',
  /*Item-Erklaerung: Anleitung -> Items (s/s2 = Index in SNACK, sp = leuchtend/Power-up) und Hinweis beim ersten Fund*/
  itBtn:'Items',itTitle:'Snacks & Power-ups',itNew:'Neu:',itL:'Snacks',itR:'Leuchtend = Power-up',
  itm:[{k:'b',s:1,s2:2,n:'Drink & Bärchen',d:'Je 10 Punkte · Combo bis ×5'},{k:'c',s:0,n:'Chili-Chips',d:'Jede 5. Tüte: +50 Punkte'},{k:'p',s:3,n:'Plüsch',d:'Selten · 25 Punkte'},{k:'n',s:4,n:'Feuer-Nudeln',d:'Combo +3 auf einmal'},
-  {k:'F',s:0,sp:1,n:'Feuer',d:'Unverwundbar & schneller'},{k:'W',s:1,sp:1,n:'Spritzer-Welle',d:'Spült Hindernisse weg'},{k:'M',s:2,sp:1,n:'Magnet',d:'Snacks fliegen zu dir'},{k:'S',s:5,sp:1,n:'Squishy',d:'Von oben auf Kisten federn'}]
+  {k:'F',s:0,sp:1,n:'Feuer',d:'Verbrennt alles im Weg'},{k:'W',s:1,sp:1,n:'Spritzer-Welle',d:'Spült Hindernisse weg'},{k:'M',s:2,sp:1,n:'Magnet',d:'Snacks fliegen zu dir'},{k:'S',s:5,sp:1,n:'Squishy',d:'Von oben auf Kisten federn'}]
 };
 /*HOCHFORMAT: Spiel gesperrt (Dreh-Hinweis deckt alles ab, laufendes Spiel pausiert)*/
 const ROT=matchMedia('(orientation:portrait)');
@@ -189,6 +189,12 @@ function spawn(){
 }
 /*Squishy: von oben auf Kiste/Koffer/Zug = abfedern statt Schaden*/
 function squBo(o,ob){p.y=ob.y;p.vy=-11.5;p.j=1;sq=.42;const g=10*mult();score+=g;FT.push({x:p.x+20,y:p.y-80,t:50,s:TXT.squBo+" +"+g,c:"#ff8fcf"});au.sfx("boing");puff(6,2,"rgba(255,170,220,.85)",3);vib([20])}
+/*Chili-Feuer: Hindernis verbrennt kurz vor dem Captain (nur wenn es ihn treffen wuerde), Punkte je Stueck*/
+function brenn(o){if(o.t==='puddle'||o.x>p.x+46||o.x+o.w<p.x-14||o.t!=='sign'&&p.y<=G-o.h-(o.lf||0)-8)return false;
+ const tr=o.t==='train',g=(tr?50:20)*mult(),X=tr?p.x+70:o.x+o.w/2,Y=o.t==='sign'?G-74:G-o.h/2-(o.lf||0);score+=g;FT.push({x:X+14,y:Y-34,t:46,s:'+'+g,c:'#ff9a3c'});au.sfx('brenn');vib(18);shk=Math.max(shk,tr?9:5);
+ for(let k=0;k<(tr?12:6);k++)PT.push({k:'tr',v:o.v|0,i:k%6,x:X-14+k%3*14,y:Y-8+(k%6/3|0)*18,vx:1+Math.random()*5,vy:-3-Math.random()*5,g:.34,l:40,L:18,a:0,va:(Math.random()-.4)*.5,r:1});
+ for(let k=0;k<(tr?9:5);k++)PT.push({k:'fl',x:X-16+k*(tr?16:8),y:Y+14+Math.random()*10,vx:1-Math.random()*2.4,vy:-1.4-Math.random()*1.6,g:-.03,l:24+k%3*5,L:30,c:'#ff8a2e',r:.8+Math.random()*.5});
+ PT.push({k:'ring',x:X,y:Y,vx:0,vy:0,g:0,l:13,L:13,c:'#ffb347',r:8,gr:4.4,lw:6});o.x=-500;return true}
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 let rp=0;
 /*ENTERHAKEN: hk={x Hakenpunkt, on 0 frei|1 schwingt|2 benutzt}. Gefuehrter Schwung: Captain bleibt bei p.x, nur p.y folgt der Bahn, die Welt laeuft mit speed weiter (Tempo kann nie einbrechen).
@@ -285,9 +291,10 @@ function dbDraw(){const o=db;if(!o||!o.st||st==='start')return;const m=o.st===1?
 let wg=null,wgP=[],wgL=-1,wgZ=-1,wgN=0;try{wgN=+localStorage.getItem('cswg')||0}catch(e){}
 const WGT=/[?&]wagen=1/.test(location.search),WGX=12,WGA=-14,WGB=34,WGR=20,WGK=[[-52,-66],[60,-62],[50,-27],[-41,-27]];/*WGR halbe Lochbreite fuer den Treffer (gezeichnet 36), WGK Korb: hinten oben, vorn oben, vorn unten, hinten unten*/
 const wgIn=()=>!!wg&&wg.st===2,wgFl=()=>!!wg&&wg.st===1&&wg.fl,wgVorn=()=>!!wg&&(wg.st===2||wg.st===1&&(wg.fl||wg.x<=p.x+WGX)&&wg.x<p.x+190);
-/*Tempo im Wagen: bis 1,7-fach, in schnellen Runden weniger (ca. 13,5 px je Bild), damit man die Loecher noch rechtzeitig sieht; Feuer (1,25) ist darin enthalten*/
-let wgV=1;const wgTempo=()=>{const z=wgIn()?Math.max(1.25,Math.min(1.7,13.5/baseSp))/(fireT>0?1.25:1):1;wgV+=(z-wgV)*(z>1?.07:.12);if(Math.abs(wgV-z)<.004)wgV=z};
-function wgReset(){wgV=1;wg=null;wgP=[];wgL=wgZ=-1}
+/*Tempo im Wagen: bis 1,7-fach, in schnellen Runden weniger (ca. 13,5 px je Bild), damit man die Loecher noch rechtzeitig sieht; Feuer (1,15) ist darin enthalten*/
+let wgV=1,kip=0;const KIP=.06,kipA=()=>st==='play'&&!paused&&!shopOn&&kip>.001?kip:0;/*kip = Kamera-Neigung (bergab), nur Optik: gedreht wird erst beim Zusammensetzen der Ebenen (zd), Treffer und Bahn bleiben gerade*/
+const wgTempo=()=>{kip+=((wgIn()?KIP:0)-kip)*.045;if(!wgIn()&&kip<.002)kip=0;const z=wgIn()?Math.max(1.25,Math.min(1.7,13.5/baseSp))/(fireT>0?1.15:1):1;wgV+=(z-wgV)*(z>1?.07:.12);if(Math.abs(wgV-z)<.004)wgV=z};
+function wgReset(){wgV=1;kip=0;wg=null;wgP=[];wgL=wgZ=-1}
 function wgSt(s){wg.st=s;wg.t=0}
 /*zwei Abschnitte je Runde mit Abstand, ohne den des Diebs*/
 function wgPlan(){wgL=lap;const L=(lap?[0,1,2,3,4]:[1,2,3,4]).filter(s=>s!==dbS),A=[];for(const a of L)for(const b of L)if(b-a>1)A.push([a,b]);wgP=A[Math.random()*A.length|0]}
@@ -463,7 +470,7 @@ function update(){rp+=.21*Math.min(1.7,Math.max(.85,speed/6));
  if(sumS>=0){const _sc=ws*.3;if(!sumDone&&(sumS+3)*180-_sc<=200){sumDone=true;sbNum='GIPFEL ERREICHT';sbName='Hohenstaufen \u2013 Kaiserberg!';sbn=210;au.sfx('rekord');flash=0}
   if(sumDone&&(sumS+5)*180-_sc<=300)lapNow=true}
  if(lapNow){lapNat=sumS>=0&&!skF;lapOff=frame;lap++;if(lap===1&&!miKa)miAdd('eis');if(lap===2)miAdd('korsar');if(lap===3)miAdd('legende');skForce=0;lapNow=false;sumS=-1;sumDone=false;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,40)}/*neue Runde: noch nicht sichtbare Hindernisse vom Gipfel-Stil entfernen, damit sie nicht in der Innenstadt auftauchen*/
- {const _s=stage();if(_s!==lastSt){lastSt=_s;{let _n=Math.floor(ws*.3/180)+7;const _l=SB[SB.length-1];if(skF)_n=Math.floor(ws*.3/180)-1-GAPT;if(_s===0&&lapNat){lapNat=false;/* Rueckkehr: Szene 0 wurde schon beim Aufstieg vorgemerkt */}else{/* Bahnhofs-Halle (2 Kacheln breit) darf nie in die naechste Szene ragen */if((_l[1]===1||_l[1]===3)&&(_n-1-_l[0]-GAPT)%6===0)_n++;SB.push([_n,_s]);if(_s===4){SB.push([_n+KFOR,5]);SB.push([_n+KFOR+5,0]);sumS=_n+KFOR;sumDone=false}if(_s===0){sumS=-1;sumDone=false}if(skF){skB=420;kOK=[0].includes(_s);kK=Math.floor((330-(ws-ws0))/2600)}else skB=0;skF=false}}}}baseSp+=(Math.max(lap>0?7.2+Math.min(lap,6)*.55:0,SPD[gst()]+Math.min(lap,6)*.5+creep())-baseSp)*.01;cmbSp+=((mult()>=5&&lives>0?1.1:1)-cmbSp)*.03;speed=baseSp*(slowT>0?.6:1)*(fireT>0?1.25:1)*(slT>0?1.12:1)*wgV*cmbSp;ws+=speed;
+ {const _s=stage();if(_s!==lastSt){lastSt=_s;{let _n=Math.floor(ws*.3/180)+7;const _l=SB[SB.length-1];if(skF)_n=Math.floor(ws*.3/180)-1-GAPT;if(_s===0&&lapNat){lapNat=false;/* Rueckkehr: Szene 0 wurde schon beim Aufstieg vorgemerkt */}else{/* Bahnhofs-Halle (2 Kacheln breit) darf nie in die naechste Szene ragen */if((_l[1]===1||_l[1]===3)&&(_n-1-_l[0]-GAPT)%6===0)_n++;SB.push([_n,_s]);if(_s===4){SB.push([_n+KFOR,5]);SB.push([_n+KFOR+5,0]);sumS=_n+KFOR;sumDone=false}if(_s===0){sumS=-1;sumDone=false}if(skF){skB=420;kOK=[0].includes(_s);kK=Math.floor((330-(ws-ws0))/2600)}else skB=0;skF=false}}}}baseSp+=(Math.max(lap>0?7.2+Math.min(lap,6)*.55:0,SPD[gst()]+Math.min(lap,6)*.5+creep())-baseSp)*.01;cmbSp+=((mult()>=5&&lives>0?1.1:1)-cmbSp)*.03;speed=baseSp*(slowT>0?.6:1)*(fireT>0?1.15:1)*(slT>0?1.12:1)*wgV*cmbSp;ws+=speed;
  if(ff()===1||ff()===1500+GD||ff()===3000+GD||ff()===4500+GD||ff()===6000+GD){msg='Abschnitt: '+['1/5 Innenstadt am Captain-Snack-Kiosk','2/5 Bahnhof Göppingen','3/5 Filssteg an der Fils','4/5 Schloss Göppingen','5/5 Aufstieg zum Hohenstaufen'][gst()];flash=0;miAb(gst());{const _t=msg.slice(msg.indexOf(':')+2),_m=_t.indexOf(' ');sbNum=(lap?'RUNDE '+(lap+1)+' \u00b7 ':'')+'ABSCHNITT '+_t.slice(0,_m);sbName=_t.slice(_m+1);sbn=210}if(frame>1)au.sfx('stage');if(frame>30){pendShop=true;shopWarn=120}}
 score+=speed*.08;
  if(p.duck&&!pdk)dkAt=frame;pdk=!!p.duck;const was=p.y<G-1;if(!hkStep()){p.vy+=.6;if(p.y<G-4&&p.duck&&p.vy>-3&&!paused)p.vy=Math.min(p.vy+1.2,17)}p.y+=p.vy;if(!daStep()&&p.y>=G){const lv=p.vy;if(was){au.sfx('land');landFx(p.vy)}p.y=G;p.vy=0;p.j=0;
@@ -472,7 +479,7 @@ score+=speed*.08;
  if(chase!==null)spawnT=Math.max(spawnT,60);dbTick();wgTick();
  if(pendShop)spawnT=Math.max(spawnT,30);else if(--spawnT<=0){spawnT=Math.max(28,Math.round(([112,105,98,91,84][gst()]-Math.floor(speed*4))*.66*(1-Math.min(lap,3)*.05)*(gst()===1?1.3:1)));spawn()}
  const dn=p.duck&&p.y>=G;if(dn&&!dk){au.sfx('slide');slT=26}dk=dn;if(!dn)slT=0;else if(slT>0)slT--;const ph=dn?(slT>0?22:30):62,box={x:p.x-8,y:p.y-ph,w:16,h:ph};
- for(const o of obs){o.x-=obV(o);if(o.wg){wgRam(o);continue}if(o.pi&&!o.pg&&o.v===0&&o.x-p.x<230)o.pg=frame;
+ for(const o of obs){o.x-=obV(o);if(o.wg){wgRam(o);continue}if(fireT>0&&brenn(o))continue;if(o.pi&&!o.pg&&o.v===0&&o.x-p.x<230)o.pg=frame;
   if(o.t==='sign'&&!o.ck){if(p.duck&&p.y>=G&&box.x+box.w>o.x+6&&box.x<o.x+o.w-6){if(!o.dk&&!o.nm&&frame-dkAt<=6&&nmCd<=0&&inv<=0)nearMiss(o);o.dk=1}if(o.x+o.w<p.x-10){o.ck=1}}
   const ob={x:o.x+(o.t==='train'?4:6),y:o.t==='sign'?-2000:G-o.h-(o.lf||0),w:o.w-(o.t==='train'?8:12),h:o.t==='sign'?(G-50)+2000:o.h-(o.t==='puddle'?4:0)};
   if(o.t==='puddle'){ob.y=G-6;ob.h=6}
@@ -951,10 +958,10 @@ function bg(){
  const ss=K+(EV()?SEASON:'');if(sprS!==ss){sprS=ss;GTL=mkGTL(K);CLD=mkCLD(K);HSP=mkHSP(K).map(c=>ruhig(c,.32));KSP=mkKSP(K);{const m=tzMask(KSP);ruhig(KSP,.25).lm=m}LSP=ruhig(mkLSP(K),.25);DSP=mkDSP(K);if(WI()){HSP.forEach(c=>schnee(c,K,6));schnee(KSP,K,6);schnee(LSP,K,3);schnee(DSP,K,5,1)}}
  const sky=x.createLinearGradient(0,0,0,G);const[_sa,_sb,_se]=stg2(),[tS,tN]=tzW(),sk2=tzSky();tzLi.length=0;tzR=tS+tN>.01;glH=(GLS[_sa]+(GLS[_sb]-GLS[_sa])*_se)*(1-.35*tS-.6*tN);sky.addColorStop(0,sk2[0]);sky.addColorStop(.7,sk2[1]);sky.addColorStop(1,sk2[2]);
  x.fillStyle=sky;x.fillRect(0,0,W,H);
- gestirn(0,1-tN,-40*tS,62*tS+110*tN);gestirn(1,tN,0,60*(1-tN));
+ const kD=kipA()*720;/*bergab: Sonne und Wolken tiefer, sonst schneidet die gekippte Kante sie an*/gestirn(0,1-tN,-40*tS,62*tS+110*tN+kD);gestirn(1,tN,0,60*(1-tN)+kD);
  if(tN>.01)for(let k=0;k<34;k++){const tw=.4+.6*Math.abs(Math.sin(frame*.03+k*1.7));x.fillStyle='rgba(255,246,220,'+tw*.85*tN+')';x.fillRect((k*97)%900,(k*53)%150+6,k%5===0?2:1,k%5===0?2:1)}
  for(let i=0;i<4;i++){const cx=((i*260-frame*.3*(1+i*.2))%1100+1100)%1100-100,cy=50+i*28;
-  {const ga=x.globalAlpha;x.globalAlpha=ga*(1-.4*tN);x.drawImage(CLD[i%3],cx-34,cy-50,150,90);x.globalAlpha=ga}}
+  {const ga=x.globalAlpha;x.globalAlpha=ga*(1-.4*tN);x.drawImage(CLD[i%3],cx-34,cy-50+kD,150,90);x.globalAlpha=ga}}
  x.strokeStyle='rgba(40,40,60,.55)';x.lineWidth=1.6;x.lineCap='round';
  for(let b=0;b<3;b++){const bx=((b*420-frame*.9)%1200+1200)%1200-150,by=90+b*38+Math.sin(frame*.03+b)*8,fl=Math.sin(frame*.25+b*2)*4;x.beginPath();x.moveTo(bx-7,by-fl);x.quadraticCurveTo(bx-3,by-3,bx,by);x.quadraticCurveTo(bx+3,by-3,bx+7,by-fl);x.stroke()}
 
@@ -1304,7 +1311,7 @@ function plq(a,b,w,h,hl){rr(a-2,b-2,w+4,h+4,h/2+2,hl?'#ffd23c':SOL);rr(a,b,w,h,h
 function mBox(a,b,w,h,r,c){rr(a-4,b-4,w+8,h+8,r+4,SOL);rr(a-2,b-2,w+4,h+4,r+2,c);rr(a,b,w,h,r,HPL);x.fillStyle='rgba(30,12,26,.32)';x.beginPath();x.roundRect(a,b+h*.62,w,h*.38,[0,0,r,r]);x.fill()}
 const CBC=['','','#ffd23c','#ffa51f','#ff7a2e','#ff5548'],CBS=['','','#ec9320','#e0701a','#cf3f1c','#bd1836'];/*Combo-Farben hell/Schatten je Stufe*/
 /*Festes HUD (Herzen, Schild, Band, Tutorial) nicht mitzoomen (x4/x5, Knapp-Zeitlupe), sonst rutscht es unter die Leiste: Zoom herausrechnen; Schrift zoomt ohnehin nie, darum nimmt rec() den Ausgleich (HZF) wieder heraus*/
-let HZF=null;function hudZ(f){if(Zm<=1.0005)return f();x.save();x.translate(zox,zoy);x.scale(1/Zm,1/Zm);x.translate(-zox,-zoy);HZF=new DOMMatrix([Zm,0,0,Zm,zox*K*(1-Zm),zoy*K*(1-Zm)]);f();HZF=null;x.restore()}
+let HZF=null;let HQ=[];function hudZ(f){if(kipA()){HQ.push(f);return}/*bergab: festes HUD erst nach der gedrehten Ebene zeichnen*/if(Zm<=1.0005)return f();x.save();x.translate(zox,zoy);x.scale(1/Zm,1/Zm);x.translate(-zox,-zoy);HZF=new DOMMatrix([Zm,0,0,Zm,zox*K*(1-Zm),zoy*K*(1-Zm)]);f();HZF=null;x.restore()}
 function hudDraw(){
  x.fillStyle=SOL;x.fillRect(0,0,W,41);x.fillStyle=HB;x.fillRect(0,0,W,36);x.fillStyle='rgba(30,12,26,.3)';x.fillRect(0,29,W,7);x.fillStyle='#ffc93c';x.fillRect(0,37.5,W,2);x.fillStyle='rgba(58,34,51,.25)';x.fillRect(0,41,W,2);
  if(st!=='play')FLY.length=0;if(!paused&&hudPop>0)hudPop--;
@@ -1573,7 +1580,8 @@ draw=function(){
  lx.imageSmoothingEnabled=true;cpy(lx,cv);
  const vn=effAn(),pl2=PL||vn;if(pl2){x.clearRect(0,0,900,400);if(PL)capZ();if(vn){effVorn();capBars(1)}/*Effekte und Balken vor dem Captain; blinken bei einem Treffer nicht mit*/lx2.imageSmoothingEnabled=true;cpy(lx2,cv)}
  const am=shk*.5,sx=Math.round((Math.random()-.5)*am)*2,sy=Math.round((Math.random()-.5)*am)*2;shk*=.9;if(shk<.4)shk=0;
- const zd=img=>{if(Zm<=1.0005){x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);return}
+ const zd=img=>{const kp=kipA();if(kp){const z=Zm*(1+kp*.7);x.save();x.beginPath();x.rect(0,41,900,359);x.clip();if(img===loB){x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.drawImage(img,0,47*K,LOW,2,-20,40,940,70)}/*Ecken fuellen: unten Strasse, oben Himmel*/x.translate(210,G);x.rotate(kp);x.scale(z,z);x.translate(-210,-G);x.beginPath();x.rect(-60,46,1020,400);x.clip();x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore();x.save();x.beginPath();x.rect(0,0,900,41);x.clip();x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore();return}
+  if(Zm<=1.0005){x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);return}
   x.save();x.beginPath();x.rect(0,41,900,359);x.clip();x.translate(zox,zoy);x.scale(Zm,Zm);x.translate(-zox,-zoy);x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore();
   x.save();x.beginPath();x.rect(0,0,900,41);x.clip();x.drawImage(img,0,0,LOW,LOH,sx,sy,900,400);x.restore()};
  const lum=s=>{if(typeof s!=='string')return .5;if(s in lumM)return lumM[s];if(++lumN>400){lumM={};lumN=1}lumC.fillStyle='#000';lumC.fillStyle=s;const v=lumC.fillStyle;let r=0,g=0,b=0;
@@ -1593,7 +1601,7 @@ draw=function(){
    x.fillStyle=t.fs;x.fillText(t.t,t.a,t.b)}
   x.restore()}};
  x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;x.fillStyle='#1a1210';x.fillRect(0,0,900,400);zd(loB);x.restore();
- x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;zd(lo);x.restore();
+ x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;zd(lo);for(const f of HQ){x.save();f();x.restore()}HQ.length=0;x.restore();
  x.save();x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;if(pl2)zd(lo2);
  x.drawImage(FX,0,0);
  if(shk>1){x.fillStyle='rgba(200,16,46,'+Math.min(.3,shk/80)+')';x.fillRect(0,0,900,400)}
@@ -2201,6 +2209,7 @@ const au=(()=>{
    wgrein:[.95,.26,.12,.03,1,t=>{bums(t,130,.7);[[1,.3],[1.52,.22],[2.31,.18],[3.4,.12]].forEach(([r,a])=>tone({t,f:640*r,dur:.4/r+.08,type:'sine',vol:a,at:.001}));korn(t+.03,8,.25,2200,5200,.22);[[69,.2],[76,.32]].forEach(([n,o])=>{blech(t+o,n,.12,.12);blech(t+o,n-12,.12,.08)})},1.4],/*Captain plumpst in den Wagen*/
    wgramm:[.62,.28,.06,.1,3,(t,i)=>{wumm(t,.7);holz(t,330+i*50,.5);korn(t+.01,8,.16,700,2600,.5);tone({t,f:1240+i*170,dur:.22,type:'sine',vol:.16,at:.001});[.16,.25].forEach(o=>holz(t+o,520+zu()*300,.16))},1.9],/*Kiste zersplittert*/
    wgkipp:[1.3,.32,.14,.04,1,t=>{wumm(t,.9);[1,1.47,2.09,2.9].forEach((r,k)=>tone({t:t+k*.012,f:520*r,dur:.5/r+.12,type:'sine',vol:.24-k*.04,at:.001}));noise({t,dur:.2,f:1800,f2:500,q:.7,vol:.35});korn(t+.12,14,.6,1500,5000,.26);[.34,.52,.66].forEach((o,k)=>{holz(t+o,480-k*70,.3-k*.06);tone({t:t+o,f:1500-k*200,dur:.14,type:'sine',vol:.1,at:.001})})},1.8],/*Rad im Loch, Einkauf fliegt*/
+   brenn:[.7,.27,.08,.1,3,(t,i)=>{wumm(t,.6);noise({t,dur:.3,ft:'lowpass',f:500,f2:2600,vol:.5,at:.02});noise({t:t+.05,dur:.32,f:1500,f2:500,q:.8,vol:.3,at:.03});korn(t+.04,11,.42,1800,6000,.3);holz(t,300+i*50,.34)},1.8],/*Hindernis geht in Flammen auf*/
    wgziel:[1.6,.25,.2,0,1,t=>{[[72,0,.09],[76,.1,.09],[79,.2,.09],[76,.3,.09],[84,.42,.6]].forEach(([n,o,d])=>{blech(t+o,n,d,.12);blech(t+o,n-12,d,.09);xylo(t+o,midi(n+12),.35,.12)});bums(t+.42,130,.5);[0,.06].forEach(o=>glocke(t+.44+o,2093,.7,.1));funkel(t+.55,1046.5,.05)},1.3],/*Fanfare mit Kassen-Klingel*/
    mission:[1.7,.22,.25,0,1,t=>{[[69,0,.1],[76,.1,.1],[81,.2,.1],[84,.32,.7]].forEach(([n,o,d])=>{blech(t+o,n,d,.12);blech(t+o,n-12,d,.08);xylo(t+o,midi(n+12),.4,.14)});bums(t+.32,130,.45);glocke(t+.32,2093,1,.08);funkel(t+.42,1046.5,.06)}],/*Kostuem freigeschaltet*/
   rekord:[2.6,.25,.28,0,1,t=>{[[72,0,.1],[72,.13,.1],[72,.26,.1],[76,.39,.2],[74,.61,.1],[76,.73,.1],[79,.85,1]].forEach(([n,o,d])=>{blech(t+o,n,d,.12,.004);blech(t+o,n-(n===79?7:n===74?7:4)-(n===72?1:0),d,.08);blech(t+o,n-12,d,.08)});bums(t+.85,120,.4);glocke(t+.85,1568,1.2,.08);funkel(t+.95,1046.5,.06)}],
@@ -2548,7 +2557,7 @@ function spSpawn(){if(st!=='play'||items.some(i=>i.sp&&!i.got)||Math.random()>.1
  const ok=[];if(fireT<=0&&fireCd<=0)ok.push(0);if(waveCd<=0&&obs.length)ok.push(1);if(magT<=0)ok.push(2);if(squT<=0)ok.push(5);if(!ok.length)return;
  items.push({s:SNACK[ok[Math.floor(Math.random()*ok.length)]],x:W+200+Math.random()*100,y:G-60-Math.random()*90,sp:1})}
 function snackFx(n){
- if(n==='Chili-Chips'&&fireT<=0&&fireCd<=0){fireT=230;fireCd=600;jbGo(1);msg='FEUER! Unverwundbar & schneller';flash=60;au.sfx('feuer');shk=Math.max(shk,6)}
+ if(n==='Chili-Chips'&&fireT<=0&&fireCd<=0){fireT=230;fireCd=600;jbGo(1);msg='FEUER! Du verbrennst alles!';flash=60;au.sfx('feuer');shk=Math.max(shk,6)}
  else if(n==='Drink'&&waveCd<=0){waveCd=600;waveT=40;let k=0;for(const o of obs)if(o.x<W+20&&o.x>-100){burst(Math.min(o.x+o.w/2,W-10),G-20,'#7fc8ff');o.x=-500;k++}chase=null;slowT=0;msg=k?'Spritzer-Welle! '+k+' Hindernis'+(k>1?'se':'')+' weg':'Spritzer-Welle!';flash=60;au.sfx('welle');shk=Math.max(shk,5)}
  else if(n==='Bärchen'){magT=420;msg='Bärchen-Magnet! Snacks fliegen zu dir';flash=50}
  else if(n==='Squishy'){squT=480;msg=TXT.squOn;flash=50;au.sfx('boing');sq=.45}}
