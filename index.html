@@ -294,7 +294,7 @@ const WGT=/[?&]wagen=1/.test(location.search),WGX=12,WGA=-14,WGB=34,WGR=20,WGK=[
 const wgIn=()=>!!wg&&wg.st===2,wgFl=()=>!!wg&&wg.st===1&&wg.fl,wgVorn=()=>!!wg&&(wg.st===2||wg.st===1&&(wg.fl||wg.x<=p.x+WGX)&&wg.x<p.x+190);
 /*Tempo im Wagen: bis 1,7-fach, in schnellen Runden weniger (ca. 13,5 px je Bild), damit man die Loecher noch rechtzeitig sieht; Feuer (1,15) ist darin enthalten*/
 let wgV=1,kip=0;const KIP=.06,kipA=()=>st==='play'&&!paused&&!shopOn&&kip>.001?kip:0;/*kip = Kamera-Neigung (bergab), nur Optik: gedreht wird erst beim Zusammensetzen der Ebenen (zd), Treffer und Bahn bleiben gerade*/
-const wgTempo=()=>{kip+=((wgIn()?KIP:0)-kip)*.045;if(!wgIn()&&kip<.002)kip=0;const z=wgIn()?Math.max(1.25,Math.min(1.7,13.5/baseSp))/(fireT>0?1.15:1):1;wgV+=(z-wgV)*(z>1?.07:.12);if(Math.abs(wgV-z)<.004)wgV=z};
+const wgTempo=()=>{kip+=((wgIn()&&KM>1?KIP:0)-kip)*.045/*KM gesenkt = Geraet ruckelt: Kamera bleibt gerade (Neigung kostet in Software ca. 45 %)*/;if(!wgIn()&&kip<.002)kip=0;const z=wgIn()?Math.max(1.25,Math.min(1.7,13.5/baseSp))/(fireT>0?1.15:1):1;wgV+=(z-wgV)*(z>1?.07:.12);if(Math.abs(wgV-z)<.004)wgV=z};
 function wgReset(){wgV=1;kip=0;wg=null;wgP=[];wgL=wgZ=-1}
 function wgSt(s){wg.st=s;wg.t=0}
 /*zwei Abschnitte je Runde mit Abstand, ohne den des Diebs*/
