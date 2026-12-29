@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-29d',
+ ver:'v2026-12-29e',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -24,9 +24,9 @@ const TXT={
  recNew:'Neuer Rekord!',recSay:'Arrr! Rekord geknackt!',recEnd:['Arrr! Rekord','geknackt! Der','Pokal ist mein!'],fah:['REKORD','LETZTER LAUF','Letzten Lauf überholt!'],overSay:[['Uff … wo sind','meine Snacks?','Nochmal!'],['Arrr! Das war','knapp. Nochmal,','Matrose!'],['Ich sehe Sterne …','lauter leckere','Sterne!']],
  start:{say:['Arrr! Hilf mir,','die Snacks zu','sammeln!'],btn:'Tippen zum Start',kos:'Kostüme'},
  kosS:{t:'Kostüme',ok:'Fertig',tip:{pc:'← → wählen · Enter = fertig',touch:'Links / rechts tippen = wechseln',pad:'◀ ▶ wählen · {ok} Fertig'}},
- /*Missionen: Schluessel = Kostuem in KOS (legende = nur Titel), Ziele in MI*/
- mis:{t:'Missionen',ok:'Mission geschafft!',neu:'Neues Kostüm: {n}',frei:'{n} freigeschaltet!',kos:'Kostüm: {n}',titel:'Titel „Legende“',leg:'Legende',all:'Alle Missionen geschafft!',
-  zucker:'50 Snacks sammeln',bonbon:'Combo x5 schaffen',admiral:'Den Bahnhof erreichen',lagune:'3× am Enterhaken schwingen',schoko:'50 Chili-Chips sammeln',karamell:'10× im Kiosk einkaufen',smaragd:'3 Dächer ohne Sturz schaffen',traube:'Schloss ohne Treffer schaffen',eis:'Ohne Einkauf zum Hohenstaufen',korsar:'Die Nacht überstehen (Runde 3)',gold:'2.500 Snacks sammeln',legende:'Runde 4 erreichen'},
+ /*Missionen: Schluessel = Kostuem in KOS (Eintrag in ti = nur Titel: [Anzeige, kurz]), Ziele in MI*/
+ mis:{t:'Missionen',ok:'Mission geschafft!',neu:'Neues Kostüm: {n}',frei:'{n} freigeschaltet!',kos:'Kostüm: {n}',ti:{dieb:['Titel „Diebesfänger“','Diebesfänger'],legende:['Titel „Legende“','Legende']},all:'Alle Missionen geschafft!',
+  zucker:'50 Snacks sammeln',bonbon:'Combo x5 schaffen',admiral:'Den Bahnhof erreichen',lagune:'3× am Enterhaken schwingen',schoko:'50 Chili-Chips sammeln',karamell:'10× im Kiosk einkaufen',dieb:'3× den Dieb erwischen',smaragd:'3 Dächer ohne Sturz schaffen',traube:'Schloss ohne Treffer schaffen',eis:'Ohne Einkauf zum Hohenstaufen',korsar:'Die Nacht überstehen (Runde 3)',gold:'2.500 Snacks sammeln',legende:'Runde 4 erreichen'},
  squOn:'Squishy! Spring auf Kisten – Boing!',squBo:'Boing!',squOff:'Squishy vorbei!',shHud:'Schild',
  lbPts:'Punkte',lbSn:'Snacks',lbRec:'Rekord',
  shopSel:{pc:'← → wählen · Enter oder Klick zum Kaufen',touch:'Antippen = ansehen · nochmal tippen = kaufen',pad:'{ok} wählen · nochmal {ok} zum Kaufen'},
@@ -271,7 +271,7 @@ function dbTick(){
  else if(o.st===3){if(o.t===28){shk=Math.max(shk,5);for(let k=0;k<10;k++)PT.push({x:o.x+(Math.random()-.5)*30,y:G-3,vx:(Math.random()-.5)*4-speed*.4,vy:-1-Math.random()*2,l:26,c:staub('.85'),r:3+Math.random()*3})}if(o.x<-100)db=null}
  else{if(!o.q&&o.x>=W-190&&o.y>=G){o.q=o.t;msg=TXT.dbWeg;flash=80;au.sfx('entwischt')}if(o.x>W+110)db=null}}
 /*genug Spur eingesammelt: er stolpert, Beute + 3 Snacks + Punkte*/
-function dbOk(){const o=db,g=100*mult();coins+=o.n+3;score+=g;dbN++;try{localStorage.setItem('csdb',dbN)}catch(e){}for(let k=0;k<Math.min(5,o.n);k++)if(FLY.length<10)FLY.push({x:o.x-20+k*12,y:o.y-50-k%2*16,s:SNACK[k%3],t:-k*4});dbSt(3);o.y=G;o.vy=0;o.tw=0;
+function dbOk(){const o=db,g=100*mult();coins+=o.n+3;score+=g;dbN++;miAdd('dieb');try{localStorage.setItem('csdb',dbN)}catch(e){}for(let k=0;k<Math.min(5,o.n);k++)if(FLY.length<10)FLY.push({x:o.x-20+k*12,y:o.y-50-k%2*16,s:SNACK[k%3],t:-k*4});dbSt(3);o.y=G;o.vy=0;o.tw=0;
  FT.push({x:o.x,y:G-110,t:80,s:TXT.dbPl.replace('#',o.n+3)+' +'+g,c:'#ffd23c'});msg=TXT.dbOk;flash=90;capC=CPC;burst(o.x,G-50,'#ffd23c',1);au.sfx('erwischt');vib([30,40,60])}
 function dbDraw(){const o=db;if(!o||!o.st||st==='start')return;const m=o.st===1?(o.x>p.x-75?4:0):o.st===3?2:o.st===4&&o.q&&o.t-o.q<58?3:o.st===2&&o.tw>.9?1:0,q=o.st===1?Math.max(0,(o.x-p.x+75)/4.6):m===3?o.t-o.q:o.st===3?o.t:99,ne=dbNeed();
  x.save();const ga=x.globalAlpha;x.globalAlpha=ga*.6*glA(o.x);x.drawImage(GLW,o.x-62,o.y-96,118,112);x.globalAlpha=ga;
@@ -1566,7 +1566,7 @@ const KOS=[
 let kosI=0;try{const i=KOS.findIndex(o=>o.k===localStorage.getItem('cskos'));if(i>0)kosI=i}catch(e){}
 /*MISSIONEN schalten Kostueme frei (localStorage csmis = {Schluessel: Stand}). Alle zaehlen immer mit, angezeigt werden die naechsten 3 (Pause miBox, Endbild miEnd). miAdd() an den Zaehlstellen; Laeufe mit Abschnitt-Cheat (miC) und ?rek zaehlen nicht. ?kos=alle = alle Kostueme frei (Test).
  kosV = angesehenes Kostuem auf Kostuem-Seite/in den Einstellungen, kosI = getragenes; gesperrte lassen sich nur ansehen, dann bleibt kosAlt an*/
-const MI=[['zucker',50],['bonbon',1],['admiral',1],['lagune',3],['schoko',50],['karamell',10],['smaragd',3],['traube',1],['eis',1],['korsar',1],['gold',2500],['legende',1]],KALL=/[?&]kos=alle/.test(location.search);
+const MI=[['zucker',50],['bonbon',1],['admiral',1],['lagune',3],['schoko',50],['karamell',10],['dieb',3],['smaragd',3],['traube',1],['eis',1],['korsar',1],['gold',2500],['legende',1]],KALL=/[?&]kos=alle/.test(location.search);
 let miV={},miC=false,miD=false,miNeu=[],miKa=0,miHit=false,miSch=false,kosV=0,kosAlt=0;
 const miZ=k=>MI.find(m=>m[0]===k)[1],miOk=k=>(miV[k]|0)>=miZ(k),kosFrei=i=>i<=0||KALL||miOk(KOS[i].k),kosZ=()=>{kosV=kosAlt=kosI};
 function miSave(){if(!miD||RTEST)return;miD=false;try{localStorage.setItem('csmis',JSON.stringify(miV))}catch(e){}}
@@ -1578,7 +1578,7 @@ function miAdd(k){if(miC||RTEST||miOk(k))return;miV[k]=(miV[k]|0)+1;miD=true;if(
 function miAb(n){if(n===1)miAdd('admiral');if(n===3){miSch=true;miHit=false}if(n===4){if(miSch&&!miHit)miAdd('traube');miSch=false;if(!miKa)miAdd('eis')}}
 function miReset(){miSave();miC=false;miNeu=[];miKa=0;miHit=miSch=false;for(let i=itQ.length;i--;)if(itQ[i][1]===':')itQ.splice(i,1);if(itK[1]===':')itT=0}
 addEventListener('pagehide',()=>miSave());
-const miNm=k=>k==='legende'?TXT.mis.titel:TXT.kos[k],miSt=k=>miZ(k)<2?'':(miV[k]|0).toLocaleString('de-DE')+' / '+miZ(k).toLocaleString('de-DE'),miList=()=>miNeu.concat(MI.map(m=>m[0]).filter(k=>!miOk(k))).slice(0,3);
+const miTi=k=>TXT.mis.ti[k],miNm=k=>miTi(k)?miTi(k)[0]:TXT.kos[k],miSt=k=>miZ(k)<2?'':(miV[k]|0).toLocaleString('de-DE')+' / '+miZ(k).toLocaleString('de-DE'),miList=()=>miNeu.concat(MI.map(m=>m[0]).filter(k=>!miOk(k))).slice(0,3);
 /*Text, der notfalls kleiner wird, bis er in die Breite w passt*/
 function miFit(t,a,b,w,px){const F=q=>'bold '+q+'px Trebuchet MS,sans-serif';x.font=F(Math.max(13,px+1));const q=Math.min(1,w/x.measureText(t).width);x.font=F(px);x.save();x.translate(a,b);x.scale(q,q);x.fillText(t,0,0);x.restore()}/*txt() zeichnet HUD-Schrift 1 px groesser und nie unter 13 px: so messen, per scale verkleinern*/
 function miBar(k,a,b,w){if(miZ(k)<2)return;/*einmalige Ziele: nur Text*/const u=Math.min(1,(miV[k]|0)/miZ(k));rr(a-1.5,b-1.5,w+3,9,4.5,SOL);rr(a,b,w,6,3,'#7a5a70');if(u>0)rr(a,b,Math.max(6,w*u),6,3,u<1?'#ffb52e':'#5fd07a')}
@@ -1588,11 +1588,11 @@ function kosSl(a,b,s){x.save();x.translate(a,b);x.scale(s,s);x.lineCap='butt';fo
 /*Pause: Kasten links neben der Tafel*/
 function miBox(){const L=miList(),a=18,w=204,Y=L.reduce((q,k)=>q.concat(q[q.length-1]+(miZ(k)<2?42:56)),[0]),h=34+(L.length?Y[L.length]:56),b=215-h/2;mBox(a,b,w,h,12,'#ffc93c');x.textAlign='center';x.fillStyle='#ffd86a';miFit(TXT.mis.t+'  '+MI.filter(m=>miOk(m[0])).length+' / '+MI.length,a+w/2,b+21,w-20,16);
  if(!L.length){x.fillStyle='#f6ead6';miFit(TXT.mis.all,a+w/2,b+58,w-20,14)}
- L.forEach((k,i)=>{const y=b+44+Y[i],ok=miOk(k);x.textAlign='left';x.fillStyle='#fff';miFit(TXT.mis[k],a+10,y,w-20,13);miBar(k,a+11,y+7,w-90);x.textAlign='right';x.fillStyle='#ffd86a';miFit(ok?'✔':miSt(k),a+w-10,y+14,66,12);x.textAlign='left';x.fillStyle='#e6cfdc';miFit(k==='legende'?TXT.mis.titel:TXT.mis.kos.replace('{n}',miNm(k)),a+10,y+(miZ(k)<2?16:29),w-20,12)});x.textAlign='center'}
+ L.forEach((k,i)=>{const y=b+44+Y[i],ok=miOk(k);x.textAlign='left';x.fillStyle='#fff';miFit(TXT.mis[k],a+10,y,w-20,13);miBar(k,a+11,y+7,w-90);x.textAlign='right';x.fillStyle='#ffd86a';miFit(ok?'✔':miSt(k),a+w-10,y+14,66,12);x.textAlign='left';x.fillStyle='#e6cfdc';miFit(miTi(k)?miNm(k):TXT.mis.kos.replace('{n}',miNm(k)),a+10,y+(miZ(k)<2?16:29),w-20,12)});x.textAlign='center'}
 /*Endbild: Streifen unter der Tafel; im Lauf Geschafftes zuerst*/
-function miEnd(){const L=miList(),a=446,b=305,w=438,h=84;mBox(a,b,w,h,12,'#ffc93c');x.textAlign='left';x.fillStyle='#ffd86a';miFit(TXT.mis.t+(miOk('legende')?'  ★ '+TXT.mis.leg+' ★':''),a+12,b+16,w-120,13);x.textAlign='right';miFit(MI.filter(m=>miOk(m[0])).length+' / '+MI.length,a+w-12,b+16,90,13);
+function miEnd(){const L=miList(),a=446,b=305,w=438,h=84;mBox(a,b,w,h,12,'#ffc93c');x.textAlign='left';x.fillStyle='#ffd86a';miFit(TXT.mis.t+Object.keys(TXT.mis.ti).filter(miOk).map(k=>'  ★ '+miTi(k)[1]).join(''),a+12,b+16,w-120,13);x.textAlign='right';miFit(MI.filter(m=>miOk(m[0])).length+' / '+MI.length,a+w-12,b+16,90,13);
  if(!L.length){x.textAlign='center';x.fillStyle='#fff';miFit(TXT.mis.all,a+w/2,b+52,w-30,17)}
- L.forEach((k,i)=>{const y=b+36+i*20,ok=miOk(k);x.textAlign='left';x.fillStyle=ok?'#8af0a0':'#fff';miFit(ok?'✔ '+(k==='legende'?TXT.mis.ok+' '+TXT.mis.titel:TXT.mis.frei.replace('{n}',miNm(k))):TXT.mis[k]+'  →  '+miNm(k),a+12,y,w-(ok||miZ(k)<2?24:166),13);
+ L.forEach((k,i)=>{const y=b+36+i*20,ok=miOk(k);x.textAlign='left';x.fillStyle=ok?'#8af0a0':'#fff';miFit(ok?'✔ '+(miTi(k)?TXT.mis.ok+' '+miNm(k):TXT.mis.frei.replace('{n}',miNm(k))):TXT.mis[k]+'  →  '+(miTi(k)?miTi(k)[1]:miNm(k)),a+12,y,w-(ok||miZ(k)<2?24:166),13);
   if(!ok){miBar(k,a+w-144,y-8,58);x.textAlign='right';x.fillStyle='#ffd86a';miFit(miSt(k),a+w-12,y,68,12)}});x.textAlign='center'}
 /*Formen der Kostueme (Schalter in KOS): ep 1 = Zuckerwatte-Wolken KWO, 2 = Schulterplatte mit Stacheln KSC (Farben w), 7 = drei Goldplatten mit Rubin; gl = Goldener Captain (Glanzstreifen kgz, Funkeln KGL, Funken kfk, lila Buehne); fr = Saum 1 zerfranst, 2 Wellen, 3 Blattspitzen (khem); sch = Schaerpe/Gurt quer ueber die Brust [Farbe,Schatten,Randlinie,Nieten]; st = Streusel-Farben (Orte KST: linke Mantelseite, rechte, Schoss; kst); sn = Herz als Schnalle; ord = Orden KOR rechts statt Knopf; ae = Aermelstreifen; la = Hosenstreifen; ep 3 = Trauben, 4 = Bonbonpapier, 5 = Blaetter KBL (w: Blatt hell, dunkel, Goldblatt hell, dunkel), 6 = Muschel (w: hell, Schatten, Rippen, Perle); tr = Tropfrand am Saum [Farbe,Schatten,1 = Eiszapfen] (ktr); ri = Ringelstreifen (kri); kr = hoher Kragen; fu = Fellkragen [Farbe,Schatten] (kku, KFU); gl = Funkeln KGL; mu = flauschige Manschette [Farbe,Schatten] (KMU); sn 2 Edelstein, 3 Muschel, 4 Erdbeere, 5 Bonbon (ksn), Farbe sc*/
 const KWO=[[-7,1.5,6],[8,1.5,6],[-2.5,6.5,5.4],[4.5,7,5.2],[.5,-3,7.6]],KSC=[[-6,-5,-2.2,-8],[1,-6.5,.6,-9.6],[7.6,-4.5,3.2,-8]],KOR=[[21.6,'#e0223a','#ffffff'],[25.8,'#ffd23c','#e0223a']],
@@ -1832,7 +1832,7 @@ function itSeen(i){const s=SNACK.indexOf(i.s),e=TXT.itm.find(q=>(q.s===s||q.s2==
  itS+=e.k;try{localStorage.setItem('csitm',itS)}catch(er){}itQ.push(e.k)}
 function itTick(){if(itT>0)itT--;else if(itQ.length&&!sbn&&!tutOn()){itK=itQ.shift();itT=IT_D;if(itK[1]===':'){au.sfx('mission');vib(40)}}}
 /*bg=1: Kasten + Bild (nach dem Spielbild ungezoomt gezeichnet, sonst verrutscht der Kasten beim Combo-Zoom gegen den Text); bg=0: nur Text (per rec)*/
-function itToast(bg){if(itT<=0||st!=='play'||paused)return;const mk=itK[1]===':'?itK.slice(2):'',e=mk?{sp:1,n:TXT.mis.ok,d:mk==='legende'?TXT.mis.titel:TXT.mis.neu.replace('{n}',miNm(mk))}:TXT.itm.find(q=>q.k===itK);if(!e)return;
+function itToast(bg){if(itT<=0||st!=='play'||paused)return;const mk=itK[1]===':'?itK.slice(2):'',e=mk?{sp:1,n:TXT.mis.ok,d:miTi(mk)?miNm(mk):TXT.mis.neu.replace('{n}',miNm(mk))}:TXT.itm.find(q=>q.k===itK);if(!e)return;
  const u=IT_D-itT,s=.85+.15*ease(Math.min(1,u/12)),w=300,h=46,bx=W/2-w/2,by=90;x.save();x.globalAlpha=Math.min(1,u/8,itT/20);
  x.translate(W/2,by+h/2);x.scale(s,s);x.translate(-W/2,-(by+h/2));
  if(bg){mBox(bx,by,w,h,12,e.sp?'#ffc93c':'#f3dfc0');if(mk)uiD('cup',bx+30,by+h/2,1.15);else itIco(e,bx+30,by+h/2,e.sp?.5:.6);x.restore();return}
