@@ -2790,9 +2790,9 @@ function shopUI(){
  panel(160,44,580,344);
  /*gestreifte Markise*/{const n=22,w=608/n,a0=W/2-304;for(const pass of[0,1])for(let k=0;k<n;k++){const a=a0+k*w;x.beginPath();x.moveTo(a,42);x.lineTo(a+w,42);x.lineTo(a+w,57);x.arc(a+w/2,57,w/2,0,Math.PI);x.closePath();if(pass){x.fillStyle=k%2?'#fff6df':'#ec3a50';x.fill();x.fillStyle='rgba(58,34,51,.16)';x.fillRect(a,42,w,4)}else{x.strokeStyle=SOL;x.lineWidth=5;x.lineJoin='round';x.stroke()}}}
  /*Captain mit Sprechblase*/
- {const sp=p,ss=st;st='start';p={x:78,y:H-22,vy:0,j:0,duck:false};x.save();x.translate(78,H-22);x.scale(1.7,1.7);x.translate(-78,-(H-22));cap();x.restore();p=sp;st=ss;
-  const q=shRev?TXT.sh.say.box:shSay,sb=[()=>{x.beginPath();x.roundRect(6,98,144,50,12)},()=>{x.beginPath();x.moveTo(74,146);x.lineTo(84,168);x.lineTo(98,146);x.closePath()}];x.lineJoin='round';x.strokeStyle=SOL;x.lineWidth=5;x.fillStyle='#fff';for(const f of sb){f();x.stroke()}for(const f of sb){f();x.fill()}
-  x.fillStyle=SOL;x.font='bold 13px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText(q[0],78,119);x.fillText(q[1],78,136)}
+ {const sp=p,ss=st;st='start';p={x:78,y:H-22,vy:0,j:0,duck:false};x.save();x.translate(78,H-22);{const z=SEASON==="silvester"?1.5:1.7;x.scale(z,z)}/*Zylinder ist hoch: Platz fuer die Sprechblase*/x.translate(-78,-(H-22));cap();x.restore();p=sp;st=ss;
+  const hi=SEASON==="silvester"?14:0,q=shRev?TXT.sh.say.box:shSay,sb=[()=>{x.beginPath();x.roundRect(6,98,144,50,12)},()=>{x.beginPath();x.moveTo(74,146);x.lineTo(84,168);x.lineTo(98,146);x.closePath()}];x.save();x.translate(0,-hi);x.lineJoin='round';x.strokeStyle=SOL;x.lineWidth=5;x.fillStyle='#fff';for(const f of sb){f();x.stroke()}for(const f of sb){f();x.fill()}
+  x.fillStyle=SOL;x.font='bold 13px Trebuchet MS,sans-serif';x.textAlign='center';x.fillText(q[0],78,119);x.fillText(q[1],78,136);x.restore()}
  if(shRev){shRevUI();x.restore();return}/*beim Aufdecken nur das Geschenk zeigen*/
  {const T_=[['Captain ','#ff5568','#c4203a'],['Snack','#ffd23c','#ec9320'],['-Kiosk','#ff5568','#c4203a']];x.font='bold 23px '+FG_;const w=T_.map(q=>x.measureText(q[0]).width);let a=W/2-(w[0]+w[1]+w[2])/2;x.textAlign='left';T_.forEach((q,i)=>{cTx(q[0],a,92,FG_,23,q[1],q[2],4);a+=w[i]})}
  /*Geldbeutel: Deine Snacks gross*/
