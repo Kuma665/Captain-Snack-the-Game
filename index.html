@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#140d0b">
 <title>Captain Snack the Game</title>
-<link rel="manifest" href="manifest.webmanifest?v=2026-11-25">
-<link rel="icon" href="icon-192.png?v=2026-11-25">
-<link rel="apple-touch-icon" href="icon-192.png?v=2026-11-25">
+<link rel="manifest" href="manifest.webmanifest?v=2026-12-30">
+<link rel="icon" href="icon-192.png?v=2026-12-30">
+<link rel="apple-touch-icon" href="icon-192.png?v=2026-12-30">
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-30f',
+ ver:'v2026-12-30g',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -2018,11 +2018,12 @@ function cap(){
   const arm=(sx,bk)=>{const a1=bk?P[6]:P[4],a2=a1+(bk?P[7]:P[5]),sy=-83,ex=sx+Math.sin(a1)*CUA,ey=sy+Math.cos(a1)*CUA,ux=Math.sin(a2),uy=Math.cos(a2),nx=-uy,ny=ux,hx=ex+ux*CUA,hy=ey+uy*CUA,cx=ex+ux*9,cy=ey+uy*9,RC=KC.m[bk?8:0],RS=KC.m[bk?4:1];
    grp([[sx,sy,ex,ey,9.4,7.6],[ex,ey,cx,cy,7.6,7.2]],RC,RS,-1.4,-1.2);if(KC.rs){x.strokeStyle=KC.rs;x.lineCap='butt';x.lineWidth=4.8;x.beginPath();const ax=ex-sx,ay=ey-sy,al=Math.hypot(ax,ay)||1,rg=(a,b,p,q,w)=>{x.moveTo(a-q*w,b+p*w);x.quadraticCurveTo(a+p*3.4,b+q*3.4,a+q*w,b-p*w)};for(const[u,w]of[[.4,8.6],[.92,7.8]])rg(sx+ax*u,sy+ay*u,ax/al,ay/al,w);rg(ex+ux*6.6,ey+uy*6.6,ux,uy,7.2);x.stroke();x.lineCap='round'}if(KC.ae){x.strokeStyle=bk?GD:GO;x.lineWidth=1.7;x.beginPath();for(const q of[2.6,5.6]){x.moveTo(ex+ux*q+nx*5.6,ey+uy*q+ny*5.6);x.lineTo(ex+ux*q-nx*5.6,ey+uy*q-ny*5.6)}x.stroke()}
    x.strokeStyle=RS;x.lineWidth=1.4;x.lineCap='round';x.beginPath();x.moveTo(ex+nx*4.6,ey+ny*4.6);x.quadraticCurveTo(ex+ux*2.6,ey+uy*2.6,ex-nx*2.6,ey-ny*2.6);x.stroke();
-   /*Faust*/
-   x.save();x.translate(ex+ux*(CUA+5),ey+uy*(CUA+5));x.rotate(Math.atan2(uy,ux)-Math.PI/2);
-   cel(()=>{x.beginPath();x.moveTo(-6,-6);x.lineTo(6,-6);x.quadraticCurveTo(8.8,-2,7.6,3.6);x.quadraticCurveTo(6.6,6.6,3.4,6.4);x.lineTo(-4,6.4);x.quadraticCurveTo(-8.2,6,-8,1);x.quadraticCurveTo(-7.8,-3,-6,-6);x.closePath()},SK,SS,-1.5,-1.5,2.1);
-   x.strokeStyle='#9a5233';x.lineWidth=1.1;x.beginPath();for(const k of[-3.8,-.2,3.4]){x.moveTo(k,6);x.lineTo(k-.2,2.6)}x.stroke();
-   x.strokeStyle=OL;x.lineWidth=6.6;x.beginPath();x.moveTo(6,-2);x.lineTo(1.4,1);x.stroke();x.strokeStyle=SK;x.lineWidth=4;x.stroke();x.restore();
+    /*Faust von aussen gesehen: Handruecken, vier gebeugte Finger (Zeigefinger bei +x), Daumen verdeckt (Nutzer 30.12.2026: weg). Hintere Hand gespiegelt*/
+    x.save();x.translate(ex+ux*(CUA+5),ey+uy*(CUA+5));x.rotate(Math.atan2(uy,ux)-Math.PI/2);if(bk)x.scale(-1,1);x.lineCap=x.lineJoin='round';
+    cel(()=>{x.beginPath();x.moveTo(-5.2,-7);x.bezierCurveTo(-6.2,-3,-8.2,-1,-8.4,2.4);x.bezierCurveTo(-8.9,6.2,-7.4,8.2,-5.6,7.8);x.quadraticCurveTo(-4.8,7.6,-4.5,6.7);x.bezierCurveTo(-4.4,9.7,-1.2,10.1,-.7,7.4);x.bezierCurveTo(-.4,10.5,3,10.4,3.3,7.4);x.bezierCurveTo(3.6,10,7.6,9.6,8,6);x.bezierCurveTo(8.5,2.6,7.4,-2,5.4,-7);x.closePath()},SK,SS,bk?1.2:-1.2,-1.5,2.1);
+    x.strokeStyle='#9a5233';x.lineWidth=1.1;x.beginPath();x.moveTo(-4.5,6.4);x.lineTo(-4.6,3.9);x.moveTo(-.7,7);x.lineTo(-.8,4);x.moveTo(3.3,7);x.lineTo(3,4.1);x.stroke();
+    x.fillStyle=SH;x.beginPath();for(const[a,b]of[[-6.3,2.7],[-2.7,2.3],[1.1,2.3],[5.1,2.6]]){x.moveTo(a+1.3,b);x.ellipse(a,b,1.3,.8,0,0,7)}x.fill();
+    x.restore();
    /*Lederstulpe, oben ausgestellt, Goldrand*/
    x.save();x.translate(cx,cy);x.rotate(Math.atan2(uy,ux)-Math.PI/2);cel(()=>{x.beginPath();x.moveTo(-9.6,-1.4);x.quadraticCurveTo(0,-3.4,9.6,-1.4);x.lineTo(7.4,8);x.quadraticCurveTo(0,9.6,-7.4,8);x.closePath()},KC.l[bk?1:0],KC.l[2],-1.8,-1,2.2);
    x.beginPath();x.moveTo(-9.6,-1.2);x.quadraticCurveTo(0,-3.2,9.6,-1.2);gold(2.4);if(KC.mu)kku(KMU,1,0,0,KC.mu);x.restore()};
