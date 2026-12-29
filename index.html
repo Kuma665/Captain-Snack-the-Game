@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-30c',
+ ver:'v2026-12-30d',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -2053,12 +2053,12 @@ const HELP={
  touch:['Springen: rechte Bildschirmhälfte antippen','Kurz tippen = klein, halten = hoch springen','Doppelsprung: in der Luft nochmal tippen','Ducken: linke Bildschirmhälfte halten','In der Luft links halten = schneller landen'],
  pad:['Springen: {ok} (oder Steuerkreuz hoch)','Kurz drücken = klein, halten = hoch springen','Doppelsprung: in der Luft nochmal drücken','Ducken: Steuerkreuz runter','In der Luft runter = schneller landen','Start: los / Pause · Menü: hoch/runter + {ok}']
 };
-/*ITEMS: Bild = echte Snack-Zeichnung item() (Doppel-Eintrag s2 nebeneinander); Hinweis beim ersten Fund (localStorage csitm = gesehene Schluessel)*/
+/*ITEMS: Bild = echte Snack-Zeichnung item() (Doppel-Eintrag s2 nebeneinander); Hinweis beim ersten Power-up-Fund (localStorage csitm = gesehene Schluessel)*/
 let itS='';try{itS=localStorage.getItem('csitm')||''}catch(e){}if(!/^[a-zA-Z]*$/.test(itS))itS='';
 const itQ=[];let itK='',itT=0;const IT_D=240;
 function itIco(e,cx,cy,s){const two=e.s2!==undefined;for(let k=0;k<(two?2:1);k++){x.save();x.translate(cx+(two?(k?9:-9):0),cy);{const q=e.sp?s*.74:s;x.scale(q,q)}item({s:SNACK[k?e.s2:e.s],x:0,y:0,sp:e.sp,got:1,ph:.4});x.restore()}}
-function itSeen(i){const s=SNACK.indexOf(i.s),e=TXT.itm.find(q=>(q.s===s||q.s2===s)&&!q.sp===!i.sp);if(!e||itS.includes(e.k))return;if(!i.sp&&!(tj&&td))return;/*normale Snacks erst nach dem Tutorial*/
- itS+=e.k;try{localStorage.setItem('csitm',itS)}catch(er){}if(i.sp)itQ.unshift(e.k);else itQ.push(e.k)}/*Power-up sofort erklaeren, solange es wirkt*/
+function itSeen(i){if(!i.sp)return;/*nur Power-ups, normale Snacks stehen in der Anleitung (Nutzerwunsch)*/const s=SNACK.indexOf(i.s),e=TXT.itm.find(q=>(q.s===s||q.s2===s)&&q.sp);if(!e||itS.includes(e.k))return;
+ itS+=e.k;try{localStorage.setItem('csitm',itS)}catch(er){}itQ.unshift(e.k)}/*Power-up sofort erklaeren, solange es wirkt*/
 function itTick(){if(itT>0)itT--;else if(itQ.length&&!sbn&&!tutOn()&&!mFest()&&!db&&!wg&&!(hk&&hkOk<3)){itK=itQ.shift();itT=IT_D;if(itK[1]===':'){au.sfx('mission');vib(40)}}}
 /*bg=1: Kasten + Bild (nach dem Spielbild ungezoomt gezeichnet, sonst verrutscht der Kasten beim Combo-Zoom gegen den Text); bg=0: nur Text (per rec)*/
 function itToast(bg){if(itT<=0||st!=='play'||paused)return;const mk=itK[1]===':'?itK.slice(2):'',e=mk==='tag'?{sp:1,n:TXT.tag.ok,d:tgSer()+'  ·  +300'}:mk?{sp:1,n:TXT.mis.ok,d:miTi(mk)?miNm(mk):TXT.mis.neu.replace('{n}',miNm(mk))}:TXT.itm.find(q=>q.k===itK);if(!e)return;
