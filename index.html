@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-30',
+ ver:'v2026-12-30b',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -133,7 +133,7 @@ function hurt(){if(inv>0||fireT>0)return false;if(shield){shield=false;inv=70;au
 function heart(a,b,s,c){x.fillStyle=c;x.beginPath();x.moveTo(a,b+s*.9);x.bezierCurveTo(a-s*1.3,b-s*.1,a-s*.7,b-s,a,b-s*.35);x.bezierCurveTo(a+s*.7,b-s,a+s*1.3,b-s*.1,a,b+s*.9);x.fill()}
 let sm=0,nmCd=0,lm=1,bump=0;let slowT=0,chase=null;let spawnT=90;let combo=0;const mult=()=>Math.min(1+Math.floor(combo/3),5);
 const SNACK=[{n:'Chili-Chips',c:'#7a1fa2',pts:10},{n:'Drink',c:'#d11a2a',pts:10},{n:'Bärchen',c:'#2fbf4a',pts:10},{n:'Plüsch',c:'#ff8fc0',pts:25},{n:'Feuer-Nudeln',c:'#ff3b5c',pts:20},{n:'Squishy',c:'#ff8fcf',pts:15}];
-function reset(){miReset();buReset();hkReset();dbReset();wgReset();capReset();duckS=0;skForce=0;lifeReset();fireT=fireCd=hiJ=magT=squT=waveT=waveCd=0;shield=false;lifeBought=0;lifeRd=0;shBought=0;shHold=0;shopOn=false;pendShop=false;shopWarn=0;lap=0;lapOff=0;sumS=-1;sumDone=false;lapNow=false;SB=[[-1e9,0]];skF=false;skB=0;skW=0;lastSt=0;ws0=ws;tjAt=0;tdAt=0;tutNear=false;p={x:110,y:G,vy:0,j:0,duck:false};obs=[];items=[];speed=6;score=0;tgTag();coins=tgB();combo=0;spawnT=90;patN=0;patL=-1;patR=0;slowT=0;sm=0;nmCd=0;lm=1;bump=0;PT=[];chase=null;lives=3;inv=0;baseSp=4.2;buf=0;slT=0;dogOut=null;dogN=0;dogR=0;dogD=0;slAcc=0;cmbSp=1;frame=0;fire=0;dk=false;shk=0;frz=0;cd=0;st='play';au.start();au.sfx('start')}
+function reset(){miReset();buReset();hkReset();dbReset();wgReset();capReset();duckS=0;skForce=0;lifeReset();fireT=fireCd=hiJ=magT=squT=waveT=waveCd=0;shield=false;lifeBought=0;lifeRd=0;shBought=0;shHold=0;shopOn=false;pendShop=false;shopWarn=0;lap=0;lapOff=0;sumS=-1;sumDone=false;lapNow=false;SB=[[-1e9,0]];skF=false;skB=0;skW=0;lastSt=0;ws0=ws;tjAt=0;tdAt=0;tutNear=false;p={x:110,y:G,vy:0,j:0,duck:false};obs=[];items=[];speed=6;score=0;tgTag();seaTag();coins=tgB();combo=0;spawnT=90;patN=0;patL=-1;patR=0;slowT=0;sm=0;nmCd=0;lm=1;bump=0;PT=[];chase=null;lives=3;inv=0;baseSp=4.2;buf=0;slT=0;dogOut=null;dogN=0;dogR=0;dogD=0;slAcc=0;cmbSp=1;frame=0;fire=0;dk=false;shk=0;frz=0;cd=0;st='play';au.start();au.sfx('start')}
 /*Hund wartet, bis DGF Bilder lang kein Schild (Ducken) kommt: Anlauf 67 + Landung ca. 38; gerechnet mit vollem Tempo, weil die Pfuetzen-Bremse vorher enden kann. Waehrend der Jagd kommen keine neuen Hindernisse, das Warten endet also immer (600 = nur Notbremse)*/
 const DGF=105;let buf=0,slT=0,dogHold=0,dogOut=null,dogN=0,dogR=0,dogD=0;
 function jump(){if(kosO)return;au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn()||wgFl())return;hkHd=true;hkPid=null;if(hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr){airPuff();hkF=hkD=28;hkV=1;hkF0=hkR}else if(gr)puff(4,1.6,staub('.8'),3)}else buf=10}
@@ -1787,7 +1787,7 @@ const tgZ=()=>TGL[tg.d%TGL.length],tgOk=()=>tg.n>=tgZ()[1],tgB=()=>tgOk()?5*Math
 function tgSave(){if(RTEST)return;try{localStorage.setItem('cstag',JSON.stringify(tg))}catch(e){}}
 function tgTag(){const t=new Date(),d=Math.floor((t-t.getTimezoneOffset()*6e4)/864e5);if(d===tg.d)return;tg.d=d;tg.n=0;if(tg.l<d-1)tg.s=0}
 function tgAdd(k){if(miC||RTEST||k!==tgZ()[0]||tgOk())return;tg.n++;if(!tgOk())return;tg.s=tg.l===tg.d-1?tg.s+1:1;tg.l=tg.d;score+=300;itQ.push('t:tag');tgSave()}
-tgTag();addEventListener('pagehide',()=>tgSave());addEventListener('visibilitychange',()=>{if(st!=='play')tgTag();tgSave()});
+tgTag();addEventListener('pagehide',()=>tgSave());addEventListener('visibilitychange',()=>{if(st!=='play'){tgTag();seaTag()}tgSave()});
 /*Startbild: eine Zeile in der sonst leeren Leiste oben*/
 function tgStart(){const o=tgOk(),t=o?TXT.tag.ok:TXT.tag.t+':  '+TXT.tag[tgZ()[0]],u=o?tgSer()+'  ·  '+TXT.tag.b.replace('{n}',tgB()):tgSt()+(tg.s?'  ·  '+tgSer():'');x.save();x.textAlign='left';x.font='bold 15px Trebuchet MS,sans-serif';const a=x.measureText(t).width*1.07,b=x.measureText(u).width*1.07,q=W/2-(a+b+44)/2;rr(q-12,6,a+b+68,29,14,SOL);rr(q-10,8,a+b+64,25,12,HP);uiD(o?'cup':'star',q+8,20.5,.62);x.fillStyle='#fff6df';x.fillText(t,q+26,26);x.fillStyle=o?'#8af0a0':'#ffd86a';x.fillText(u,q+44+a,26);x.restore()}
 function miAdd(k){tgAdd(k);if(miC||RTEST||miOk(k))return;miV[k]=(miV[k]|0)+1;miD=true;if(miOk(k)){miNeu.push(k);itQ.push('m:'+k);miSave()}}
@@ -2887,6 +2887,8 @@ function applySeason(){
  const hx2=c=>[1,3,5].map(k=>parseInt(c.substr(k,2),16)),bl=(c,t,a)=>{const A=hx2(c),B=hx2(t);return'#'+A.map((v,k)=>Math.round(v+(B[k]-v)*a).toString(16).padStart(2,'0')).join('')};
  for(let i=0;i<SKY.length;i++)for(let k=0;k<3;k++)SKY[i][k]=SEA?bl(SKY0[i][k],SEA.tint,SEA.ta):SKY0[i][k]}
 function skinLbl(){return'Event: '+(skinPick==='auto'?'Auto'+(SEASON?' \u00b7 '+SKIN_LBL[SEASON]:''):SKIN_LBL[skinPick])}
+/*Datum gewechselt, waehrend das Spiel offen war (Mitternacht an Silvester): Event neu bestimmen*/
+function seaTag(){if(skinPick==='auto'&&!_q&&dateSeason()!==SEASON)applySeason()}
 function cycleSkin(d){d=d||1;_q='';{const N=SKIN_ORDER.length,ds=dateSeason();let i=SKIN_ORDER.indexOf(skinPick);for(let k=0;k<N;k++){i=(i+d+N)%N;if(SKIN_ORDER[i]!==ds||ds==='')break}skinPick=SKIN_ORDER[i]}/*Event, das "Auto" gerade ohnehin zeigt, wird beim Durchschalten uebersprungen*/try{localStorage.setItem('csskin',skinPick)}catch(e){}applySeason();skinToast=Date.now()}
 applySeason();
 addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&inGame())cycleSkin()});
@@ -3043,7 +3045,7 @@ function drawSeason(h){
   if(!nah)for(let j=0;j<3;j++){const kk=Math.floor((T+j*50)/P),a0=(T+j*50)%P,cx=120+hs(kk*3+j)*(W-240),cy=85+hs(kk*5+j+9)*45,col=FC[Math.floor(hs(kk+j*3)*6)];
    if(a0<24){const ry=cy+(24-a0)*9;x.strokeStyle='rgba(255,230,160,.8)';x.lineWidth=2;x.beginPath();x.moveTo(cx,ry);x.lineTo(cx,ry+14);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(cx,ry,2,0,7);x.fill();continue}
    const age=a0-24;if(age>80)continue;const r=age*1.7*(1-age/230),gy=age*age*.012;
-   x.globalAlpha=Math.max(0,.34-age/235);x.fillStyle=col;x.beginPath();x.arc(cx,cy,r*.9+12,0,7);x.fill();
+   if(x.globalCompositeOperation!=="lighter"){x.fillStyle=col;x.globalAlpha=Math.max(0,.075-age/1060);for(const q of[1.25,1,.75,.5,.28]){x.beginPath();x.arc(cx,cy,(r*.9+12)*q,0,7);x.fill()}}/*weicher Schein in Stufen, nur im ersten Durchgang: doppelt wirkte er wie eine harte Scheibe*/
    x.globalAlpha=Math.pow(Math.max(0,1-age/80),.6);for(const[f,co,m]of[[1,col,22],[.55,FC[(FC.indexOf(col)+2)%6],14]]){x.strokeStyle=co;x.lineWidth=f===1?3.4:2.8;x.beginPath();for(let n=0;n<m;n++){const a=n/m*6.283+(f<1?.2:0),c=Math.cos(a)*r*f,s=Math.sin(a)*r*f;x.moveTo(cx+c*.62,cy+s*.62+gy*.6);x.lineTo(cx+c,cy+s+gy)}x.stroke()}
    x.fillStyle='#fff';x.beginPath();for(let n=0;n<22;n+=2){const a=n/22*6.283;x.moveTo(cx+Math.cos(a)*r+2,cy+Math.sin(a)*r+gy);x.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r+gy,2,0,7)}x.fill();x.globalAlpha=1}
   conf(46,['#ffd23c','#e8e8f0','#fff3a8','#c0c8d8'],42,.6);}}
