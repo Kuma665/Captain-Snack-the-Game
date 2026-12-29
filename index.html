@@ -3048,7 +3048,7 @@ function drawSeason(h){
    if(x.globalCompositeOperation!=="lighter"){x.fillStyle=col;x.globalAlpha=Math.max(0,.075-age/1060);for(const q of[1.25,1,.75,.5,.28]){x.beginPath();x.arc(cx,cy,(r*.9+12)*q,0,7);x.fill()}}/*weicher Schein in Stufen, nur im ersten Durchgang: doppelt wirkte er wie eine harte Scheibe*/
    x.globalAlpha=Math.pow(Math.max(0,1-age/80),.6);for(const[f,co,m]of[[1,col,22],[.55,FC[(FC.indexOf(col)+2)%6],14]]){x.strokeStyle=co;x.lineWidth=f===1?3.4:2.8;x.beginPath();for(let n=0;n<m;n++){const a=n/m*6.283+(f<1?.2:0),c=Math.cos(a)*r*f,s=Math.sin(a)*r*f;x.moveTo(cx+c*.62,cy+s*.62+gy*.6);x.lineTo(cx+c,cy+s+gy)}x.stroke()}
    x.fillStyle='#fff';x.beginPath();for(let n=0;n<22;n+=2){const a=n/22*6.283;x.moveTo(cx+Math.cos(a)*r+2,cy+Math.sin(a)*r+gy);x.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r+gy,2,0,7)}x.fill();x.globalAlpha=1}
-  conf(46,['#ffd23c','#e8e8f0','#fff3a8','#c0c8d8'],42,.6);}}
+  if(x.globalCompositeOperation!=='lighter')conf(46,['#ffd23c','#e8e8f0','#fff3a8','#c0c8d8'],42,.6)}}/*Konfetti nicht im zweiten, hellen Durchgang*/
  else if(SEASON==='fussball'){/*Wimpelkette, Konfetti, Ball*/
   const cl=['#111','#d4202e','#ffcc00'];if(!h)pens(cl,16);else{conf(30,['#ffffff','#d4202e','#ffcc00'],62,.6);if(nah){x.restore();return}
   const bx=((T*1.1)%(W+120))-60,by=165-Math.abs(Math.sin(T*.045))*80;
