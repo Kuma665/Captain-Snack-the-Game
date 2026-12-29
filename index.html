@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-29f',
+ ver:'v2026-12-29g',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -26,7 +26,7 @@ const TXT={
  kosS:{t:'Kostüme',ok:'Fertig',tip:{pc:'← → wählen · Enter = fertig',touch:'Links / rechts tippen = wechseln',pad:'◀ ▶ wählen · {ok} Fertig'}},
  /*Missionen: Schluessel = Kostuem in KOS (Eintrag in ti = nur Titel: [Anzeige, kurz]), Ziele in MI*/
  mis:{t:'Missionen',ok:'Mission geschafft!',neu:'Neues Kostüm: {n}',frei:'{n} freigeschaltet!',kos:'Kostüm: {n}',ti:{legende:['Titel „Legende“','Legende']},all:'Alle Missionen geschafft!',
-  zucker:'50 Snacks sammeln',bonbon:'Combo x5 schaffen',admiral:'Den Bahnhof erreichen',lagune:'3× am Enterhaken schwingen',schoko:'50 Chili-Chips sammeln',karamell:'10× im Kiosk einkaufen',dieb:'3× den Dieb erwischen',smaragd:'3 Dächer ohne Sturz schaffen',traube:'Schloss ohne Treffer schaffen',eis:'Ohne Einkauf zum Hohenstaufen',korsar:'Die Nacht überstehen (Runde 3)',gold:'2.500 Snacks sammeln',legende:'Runde 4 erreichen'},
+  zucker:'150 Snacks sammeln',bonbon:'10× Combo x5 schaffen',admiral:'3× zum Hohenstaufen kommen',lagune:'15× am Enterhaken schwingen',schoko:'150 Chili-Chips sammeln',karamell:'20× im Kiosk einkaufen',dieb:'3× den Dieb erwischen',smaragd:'10 Dächer ohne Sturz schaffen',traube:'3× Schloss ohne Treffer schaffen',eis:'Runde 2 ohne Einkauf erreichen',korsar:'Die Nacht überstehen (Runde 3)',gold:'2.500 Snacks sammeln',legende:'Runde 4 erreichen'},
  squOn:'Squishy! Spring auf Kisten – Boing!',squBo:'Boing!',squOff:'Squishy vorbei!',shHud:'Schild',
  lbPts:'Punkte',lbSn:'Snacks',lbRec:'Rekord',
  shopSel:{pc:'← → wählen · Enter oder Klick zum Kaufen',touch:'Antippen = ansehen · nochmal tippen = kaufen',pad:'{ok} wählen · nochmal {ok} zum Kaufen'},
@@ -43,7 +43,7 @@ const TXT={
   boxR:{life:'Ein Extra-Herz!',shield:'Ein Schutzschild!',fire:'5 Sekunden Feuer!',mag:'7 Sekunden Magnet!',pts:'150 Punkte!'},
   deal:'−30 %',say:{hi:[['Arrr!','Greif zu!'],['Ahoi, Matrose!','Was darf’s sein?'],['Frische Ware,','frisch geplündert!']],low:['Nur noch ein Herz?','Nimm das hier!'],poor:['Leere Taschen?','Sammle mehr Snacks!'],ok:['Arrr!','Gute Wahl!'],no:['So viel hast du','noch nicht!'],box:['Ohoho,','was ist da drin?']}},
  hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',daGo:'Ab aufs Dach!',daEnd:'Dach geschafft!',daSave:'Boing! Gerettet!',daFall:'Hoppla! Weiter auf der Straße',
- dbKl:'Hey! Der klaut deine Snacks!',dbTip:'Hinterher! Sammle seine Snack-Spur ein!',dbOk:'DIEB ERWISCHT!',dbWeg:'Entwischt! Nächstes Mal ...',dbPl:'+# Snacks',
+ dbKl:'Dieb! Hol dir deine Snacks zurück!',dbTip:'Sammle ein, was er verliert:  {g} / {n}',dbTip2:'Dieb:  {g} / {n}',dbOk:'DIEB ERWISCHT!',dbWeg:'Entwischt! Nur {g} von {n} Snacks',dbPl:'+# Snacks',
  near:'Knapp!',dogDodge:'Ausgewichen!',dogAgain:'Er gibt nicht auf!',dogSniff:'Ein Hund wittert dich!',
  /*Item-Erklaerung: Anleitung -> Items (s/s2 = Index in SNACK, sp = leuchtend/Power-up) und Hinweis beim ersten Fund*/
  itBtn:'Items',itTitle:'Snacks & Power-ups',itNew:'Neu:',itL:'Snacks',itR:'Leuchtend = Power-up',
@@ -269,7 +269,7 @@ function dbTick(){
   if(o.g>=dbNeed())dbOk();
   else if(o.k>=DBK&&!obs.some(q=>q.db&&q.x>p.x-60)&&!items.some(i=>i.db&&!i.got&&i.x>p.x-30)){dbSt(4);o.q=0}}
  else if(o.st===3){if(o.t===28){shk=Math.max(shk,5);for(let k=0;k<10;k++)PT.push({x:o.x+(Math.random()-.5)*30,y:G-3,vx:(Math.random()-.5)*4-speed*.4,vy:-1-Math.random()*2,l:26,c:staub('.85'),r:3+Math.random()*3})}if(o.x<-100)db=null}
- else{if(!o.q&&o.x>=W-190&&o.y>=G){o.q=o.t;msg=TXT.dbWeg;flash=80;au.sfx('entwischt')}if(o.x>W+110)db=null}}
+ else{if(!o.q&&o.x>=W-190&&o.y>=G){o.q=o.t;msg=dbTx(TXT.dbWeg);flash=80;au.sfx('entwischt')}if(o.x>W+110)db=null}}
 /*genug Spur eingesammelt: er stolpert, Beute + 3 Snacks + Punkte*/
 function dbOk(){const o=db,g=100*mult();coins+=o.n+3;score+=g;dbN++;miAdd('dieb');try{localStorage.setItem('csdb',dbN)}catch(e){}for(let k=0;k<Math.min(5,o.n);k++)if(FLY.length<10)FLY.push({x:o.x-20+k*12,y:o.y-50-k%2*16,s:SNACK[k%3],t:-k*4});dbSt(3);o.y=G;o.vy=0;o.tw=0;
  FT.push({x:o.x,y:G-110,t:80,s:TXT.dbPl.replace('#',o.n+3)+' +'+g,c:'#ffd23c'});msg=TXT.dbOk;flash=90;capC=CPC;burst(o.x,G-50,'#ffd23c',1);au.sfx('erwischt');vib([30,40,60])}
@@ -279,8 +279,9 @@ function dbDraw(){const o=db;if(!o||!o.st||st==='start')return;const m=o.st===1?
  /*Beute fliegt in den Sack*/if(o.st===2)for(let k=0;k<o.n;k++){const u=(o.t-k*3)/18;if(u>0&&u<1){const a=p.x+(o.x-16-p.x)*u,b=p.y-50+(o.y-44-p.y+50)*u-Math.sin(u*Math.PI)*46;x.save();x.translate(a,b);x.rotate(u*5);x.drawImage(snImg(k%3),-14,-17,28,33);x.restore()}}
  /*Balken: wie nah man dran ist*/if(o.st===2&&o.t>24){const b=o.y-94;rr(o.x-25,b,54,11,5.5,SOL);rr(o.x-22.5,b+2.5,49,6,3,'#6d5574');if(o.g)rr(o.x-22.5,b+2.5,Math.max(6,49*Math.min(1,o.g/ne)),6,3,'#ffc93c')}
  x.restore()}
-/*Erklaerung, bis man ihn 2x erwischt hat*/
-function dbHint(){if(!db||db.st!==2||dbN>=2||db.t<80||paused||shopOn)return;x.save();x.textAlign='center';x.globalAlpha=Math.min(1,(db.t-80)/15);cTx(TXT.dbTip,W/2,G+50,FT_,19,'#ffe9a8','#e0b860',4);x.restore()}
+/*Aufgabe + Zaehler auf der Strasse, waehrend der ganzen Jagd; ab 2x erwischt nur noch kurz*/
+const dbTx=t=>t.replace('{g}',db.g).replace('{n}',dbNeed());
+function dbHint(){if(!db||db.st!==2||db.t<25||paused||shopOn)return;x.save();x.textAlign='center';x.globalAlpha=Math.min(1,(db.t-25)/15);cTx(dbTx(dbN<2?TXT.dbTip:TXT.dbTip2),W/2,G+50,FT_,19,'#ffe9a8','#e0b860',4);x.restore()}
 /*DACH-STRECKE: hinter dem Haken steht eine Haeuserzeile. da={st 0 steht nur da|1 Captain ist oben|2 faellt|3 vorbei, v Stil=Abschnitt, R Daecher [x,Breite], o/i Schornsteine+Snacks der nicht aktiven Ebene, old/oi alte Strassen-Dinge}.
   Boden bleibt G: oben sinkt die Stadt um daC (0..DAH) weg, Dach-Ebene liegt bei daC-DAH. obs/items enthalten immer nur die Ebene, auf der der Captain laeuft. Oben steht die Abschnitts-Uhr (lapOff). Zeiten in Frames bei v*/
 let da=null,daC=0,daS=-1;const DAH=150,DAT=36,DAF=225;/*DAF: freie Strasse hinter dem Haken, bis der Schwung entschieden ist (nichts Sichtbares soll mit wegsinken)*/
@@ -367,7 +368,7 @@ function update(){rp+=.21*Math.min(1.7,Math.max(.85,speed/6));
  frame++;
  if(sumS>=0){const _sc=ws*.3;if(!sumDone&&(sumS+3)*180-_sc<=200){sumDone=true;sbNum='GIPFEL ERREICHT';sbName='Hohenstaufen \u2013 Kaiserberg!';sbn=210;au.sfx('rekord');flash=0}
   if(sumDone&&(sumS+5)*180-_sc<=300)lapNow=true}
- if(lapNow){lapNat=sumS>=0&&!skF;lapOff=frame;lap++;if(lap===2)miAdd('korsar');if(lap===3)miAdd('legende');skForce=0;lapNow=false;sumS=-1;sumDone=false;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,40)}/*neue Runde: noch nicht sichtbare Hindernisse vom Gipfel-Stil entfernen, damit sie nicht in der Innenstadt auftauchen*/
+ if(lapNow){lapNat=sumS>=0&&!skF;lapOff=frame;lap++;if(lap===1&&!miKa)miAdd('eis');if(lap===2)miAdd('korsar');if(lap===3)miAdd('legende');skForce=0;lapNow=false;sumS=-1;sumDone=false;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,40)}/*neue Runde: noch nicht sichtbare Hindernisse vom Gipfel-Stil entfernen, damit sie nicht in der Innenstadt auftauchen*/
  {const _s=stage();if(_s!==lastSt){lastSt=_s;{let _n=Math.floor(ws*.3/180)+7;const _l=SB[SB.length-1];if(skF)_n=Math.floor(ws*.3/180)-1-GAPT;if(_s===0&&lapNat){lapNat=false;/* Rueckkehr: Szene 0 wurde schon beim Aufstieg vorgemerkt */}else{/* Bahnhofs-Halle (2 Kacheln breit) darf nie in die naechste Szene ragen */if((_l[1]===1||_l[1]===3)&&(_n-1-_l[0]-GAPT)%6===0)_n++;SB.push([_n,_s]);if(_s===4){SB.push([_n+KFOR,5]);SB.push([_n+KFOR+5,0]);sumS=_n+KFOR;sumDone=false}if(_s===0){sumS=-1;sumDone=false}if(skF){skB=420;kOK=[0].includes(_s);kK=Math.floor((330-(ws-ws0))/2600)}else skB=0;skF=false}}}}baseSp+=(Math.max(lap>0?7.2+Math.min(lap,6)*.55:0,SPD[gst()]+Math.min(lap,6)*.5+creep())-baseSp)*.01;cmbSp+=((mult()>=5&&lives>0?1.1:1)-cmbSp)*.03;speed=baseSp*(slowT>0?.6:1)*(fireT>0?1.25:1)*(slT>0?1.12:1)*cmbSp;ws+=speed;
  if(ff()===1||ff()===1500+GD||ff()===3000+GD||ff()===4500+GD||ff()===6000+GD){msg='Abschnitt: '+['1/5 Innenstadt am Captain-Snack-Kiosk','2/5 Bahnhof Göppingen','3/5 Filssteg an der Fils','4/5 Schloss Göppingen','5/5 Aufstieg zum Hohenstaufen'][gst()];flash=0;miAb(gst());{const _t=msg.slice(msg.indexOf(':')+2),_m=_t.indexOf(' ');sbNum=(lap?'RUNDE '+(lap+1)+' \u00b7 ':'')+'ABSCHNITT '+_t.slice(0,_m);sbName=_t.slice(_m+1);sbn=210}if(frame>1)au.sfx('stage');if(frame>30){pendShop=true;shopWarn=120}}
 score+=speed*.08;
@@ -1016,6 +1017,7 @@ function item(i){
  x.save();x.translate(i.x,i.y+b);x.scale(s,s);
  if(i.sp){const u=1+Math.sin(frame*.15)*.06;x.save();x.rotate(frame*.02);x.scale(u,u);x.drawImage(spImg(k),-46,-46,92,92);x.restore()}
  if(i.got)x.drawImage(GLW,-28,-30,56,58);else{const ga=x.globalAlpha;x.globalAlpha=ga*glA(i.x);x.drawImage(GLW,-28,-30,56,58);x.globalAlpha=ga}
+ if(i.db&&!i.got){const u=33+Math.sin(frame*.15)*2;x.beginPath();x.arc(0,0,u,0,7);x.strokeStyle=SOL;x.lineWidth=5.5;x.stroke();x.strokeStyle='#ffd23c';x.lineWidth=3;x.stroke()}/*Goldring: gehoert zur Spur des Diebs*/
  x.save();if(k===5){const w=Math.sin(frame*.18+pq);x.translate(0,14);x.scale(1+w*.09,1-w*.09);x.translate(0,-14)}else x.rotate(Math.sin(frame*.07+pq)*.1);
  x.drawImage(snImg(k),-28,-34,56,66);x.restore();
  if(k===1)for(let q=0;q<3;q++){const t=(frame*.04+q*.33)%1;x.globalAlpha=1-t;x.fillStyle='#e6f7ff';x.strokeStyle='#4a9ad0';x.lineWidth=.9;x.beginPath();x.arc(-5+q*3+Math.sin(frame*.15+q)*1.2,-17-t*10,1.9-t*.7,0,7);x.fill();x.stroke();x.globalAlpha=1}
@@ -1567,16 +1569,16 @@ const KOS=[
 let kosI=0;try{const i=KOS.findIndex(o=>o.k===localStorage.getItem('cskos'));if(i>0)kosI=i}catch(e){}
 /*MISSIONEN schalten Kostueme frei (localStorage csmis = {Schluessel: Stand}). Alle zaehlen immer mit, angezeigt werden die naechsten 3 (Pause miBox, Endbild miEnd). miAdd() an den Zaehlstellen; Laeufe mit Abschnitt-Cheat (miC) und ?rek zaehlen nicht. ?kos=alle = alle Kostueme frei (Test).
  kosV = angesehenes Kostuem auf Kostuem-Seite/in den Einstellungen, kosI = getragenes; gesperrte lassen sich nur ansehen, dann bleibt kosAlt an*/
-const MI=[['zucker',50],['bonbon',1],['admiral',1],['lagune',3],['schoko',50],['karamell',10],['dieb',3],['smaragd',3],['traube',1],['eis',1],['korsar',1],['gold',2500],['legende',1]],KALL=/[?&]kos=alle/.test(location.search);
+const MI=[['zucker',150],['bonbon',10],['admiral',3],['lagune',15],['schoko',150],['karamell',20],['dieb',3],['smaragd',10],['traube',3],['eis',1],['korsar',1],['gold',2500],['legende',1]],MI1={zucker:50,bonbon:1,admiral:1,lagune:3,schoko:50,karamell:10,smaragd:3,traube:1}/*Ziele bis 29f: wer sie geschafft hatte, behaelt das Kostuem*/,KALL=/[?&]kos=alle/.test(location.search);
 let miV={},miC=false,miD=false,miNeu=[],miKa=0,miHit=false,miSch=false,kosV=0,kosAlt=0;
 const miZ=k=>MI.find(m=>m[0]===k)[1],miOk=k=>(miV[k]|0)>=miZ(k),kosFrei=i=>i<=0||KALL||miOk(KOS[i].k),kosZ=()=>{kosV=kosAlt=kosI};
-function miSave(){if(!miD||RTEST)return;miD=false;try{localStorage.setItem('csmis',JSON.stringify(miV))}catch(e){}}
-{let o=null,neu=false;try{const t=localStorage.getItem('csmis');neu=t===null;o=JSON.parse(t)}catch(e){}if(o&&typeof o==='object')for(const[k,z]of MI)miV[k]=Math.max(0,Math.min(z,o[k]|0));
+function miSave(){if(!miD||RTEST)return;miD=false;try{localStorage.setItem('csmis',JSON.stringify({...miV,v:2}))}catch(e){}}
+{let o=null,neu=false;try{const t=localStorage.getItem('csmis');neu=t===null;o=JSON.parse(t)}catch(e){}if(o&&typeof o==='object')for(const[k,z]of MI)miV[k]=!o.v&&(o[k]|0)>=(MI1[k]||z)?z:Math.max(0,Math.min(z,o[k]|0));
  if(neu){if(kosI>0)miV[KOS[kosI].k]=miZ(KOS[kosI].k);miD=true;miSave()}/*wer vor den Missionen schon eins trug, behaelt es*/
  if(!kosFrei(kosI))kosI=0;kosZ()}
 function miAdd(k){if(miC||RTEST||miOk(k))return;miV[k]=(miV[k]|0)+1;miD=true;if(miOk(k)){miNeu.push(k);itQ.push('m:'+k);miSave()}}
 /*neuer Abschnitt n (0..4) beginnt*/
-function miAb(n){if(n===1)miAdd('admiral');if(n===3){miSch=true;miHit=false}if(n===4){if(miSch&&!miHit)miAdd('traube');miSch=false;if(!miKa)miAdd('eis')}}
+function miAb(n){if(n===3){miSch=true;miHit=false}if(n===4){if(miSch&&!miHit)miAdd('traube');miSch=false;miAdd('admiral')}}
 function miReset(){miSave();miC=false;miNeu=[];miKa=0;miHit=miSch=false;for(let i=itQ.length;i--;)if(itQ[i][1]===':')itQ.splice(i,1);if(itK[1]===':')itT=0}
 addEventListener('pagehide',()=>miSave());
 const miTi=k=>TXT.mis.ti[k],miNm=k=>miTi(k)?miTi(k)[0]:TXT.kos[k],miSt=k=>miZ(k)<2?'':(miV[k]|0).toLocaleString('de-DE')+' / '+miZ(k).toLocaleString('de-DE'),miList=()=>miNeu.concat(MI.map(m=>m[0]).filter(k=>!miOk(k))).slice(0,3);
@@ -2504,14 +2506,14 @@ function effHud(){capBars();dogHud();if(st!=='play'||paused||!shield)return;/*Fe
  const R=W-(btnOff>0?btnOff+6:12);x.save();x.textAlign='right';x.font='bold 14px Trebuchet MS,sans-serif';x.fillStyle='#d6f0ff';x.fillText(TXT.shHud,R-26,66);hudZ(()=>uiD('shd',R-10,61,.56));x.restore()}
 let lifeBought=0,shBought=0,SH=[],shBox=false,shDeal='',shSay=[],shHop=null,shHold=0;/*shBox: Ueberraschung schon gekauft (je Besuch); shDeal: Angebot im Sonderpreis; shHop: gekaufte Karte huepft {i,t}; shHold: gekaufte Effekte laufen erst ab dem ersten Hindernis (tickFx)*/
 const shPr=o=>Math.ceil(o.c()*(o.k===shDeal?.7:1)),shCan=o=>o.ok()&&coins>=shPr(o),shBoxR=()=>[lives<5&&lifeBought<3?['life',12]:0,!shield&&shBought<2?['shield',16]:0,['fire',27],['mag',27],['pts',18]].filter(q=>q);/*Inhalt der Ueberraschung mit Gewicht, gleiche Grenzen wie die Karten*/
-/*KIOSK: Angebote mit Schluessel k (Texte in TXT.sh[k]); no() = Grund, warum gerade nicht kaufbar*/
+/*Preise auf ca. 35-40 Snacks je Stopp gerechnet (eko.sh; schwache Spieler ca. 20). KIOSK: Angebote mit Schluessel k (Texte in TXT.sh[k]); no() = Grund, warum gerade nicht kaufbar*/
 const OFFERS=[
- {k:'life',c:()=>26+12*lifeBought,ok:()=>lives<5&&lifeBought<3,no:()=>lifeBought>=3?TXT.sh.left.replace('{n}',0):TXT.sh.life.no,buy(){lives++;lifeBought++}},
- {k:'shield',c:()=>32,ok:()=>!shield&&shBought<2,no:()=>shield?TXT.sh.shield.no:TXT.sh.shield2,buy(){shield=true;shBought++}},
- {k:'fire',c:()=>11,ok:()=>fireT<1800,no:()=>TXT.sh.fire.no,buy(){fireT=Math.min(fireT+300,1800)}},
- {k:'mag',c:()=>12,ok:()=>magT<1800,no:()=>TXT.sh.mag.no,buy(){magT=Math.min(magT+420,1800)}},
+ {k:'life',c:()=>36+18*lifeBought,ok:()=>lives<5&&lifeBought<3,no:()=>lifeBought>=3?TXT.sh.left.replace('{n}',0):TXT.sh.life.no,buy(){lives++;lifeBought++}},
+ {k:'shield',c:()=>45,ok:()=>!shield&&shBought<2,no:()=>shield?TXT.sh.shield.no:TXT.sh.shield2,buy(){shield=true;shBought++}},
+ {k:'fire',c:()=>16,ok:()=>fireT<1800,no:()=>TXT.sh.fire.no,buy(){fireT=Math.min(fireT+300,1800)}},
+ {k:'mag',c:()=>16,ok:()=>magT<1800,no:()=>TXT.sh.mag.no,buy(){magT=Math.min(magT+420,1800)}},
  {k:'rain',c:()=>15,ok:()=>true,no:()=>'',buy(){for(let k=0;k<10;k++)items.push({s:SNACK[Math.floor(Math.random()*3)],x:W+80+k*55,y:G-50-(k%3)*30,rn:1})}},
- {k:'box',c:()=>18,ok:()=>!shBox,no:()=>TXT.sh.box.no,buy(){shBox=true;const R=shBoxR();let z=Math.random()*R.reduce((u,q)=>u+q[1],0),r='pts';for(const q of R){z-=q[1];if(z<0){r=q[0];break}}
+ {k:'box',c:()=>22,ok:()=>!shBox,no:()=>TXT.sh.box.no,buy(){shBox=true;const R=shBoxR();let z=Math.random()*R.reduce((u,q)=>u+q[1],0),r='pts';for(const q of R){z-=q[1];if(z<0){r=q[0];break}}
   if(r==='life'){lives++;lifeBought++}else if(r==='shield'){shield=true;shBought++}else if(r==='fire')fireT=Math.min(fireT+300,1800);else if(r==='mag')magT=Math.min(magT+420,1800);else score+=150;
   shRev={k:r,t:0};return TXT.sh.boxR[r]}},
  {k:'squ',c:()=>13,ok:()=>squT<1800,no:()=>TXT.sh.squ.no,buy(){squT=Math.min(squT+480,1800)}}];
