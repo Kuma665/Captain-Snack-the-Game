@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-29h',
+ ver:'v2026-12-29i',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -285,12 +285,14 @@ function dbDraw(){const o=db;if(!o||!o.st||st==='start')return;const m=o.st===1?
 let wg=null,wgP=[],wgL=-1,wgZ=-1,wgN=0;try{wgN=+localStorage.getItem('cswg')||0}catch(e){}
 const WGT=/[?&]wagen=1/.test(location.search),WGX=12,WGA=-14,WGB=34,WGR=20,WGK=[[-52,-66],[60,-62],[50,-27],[-41,-27]];/*WGR halbe Lochbreite fuer den Treffer (gezeichnet 36), WGK Korb: hinten oben, vorn oben, vorn unten, hinten unten*/
 const wgIn=()=>!!wg&&wg.st===2,wgFl=()=>!!wg&&wg.st===1&&wg.fl,wgVorn=()=>!!wg&&(wg.st===2||wg.st===1&&(wg.fl||wg.x<=p.x+WGX)&&wg.x<p.x+190);
-function wgReset(){wg=null;wgP=[];wgL=wgZ=-1}
+/*Tempo im Wagen: bis 1,7-fach, in schnellen Runden weniger (ca. 13,5 px je Bild), damit man die Loecher noch rechtzeitig sieht; Feuer (1,25) ist darin enthalten*/
+let wgV=1;const wgTempo=()=>{const z=wgIn()?Math.max(1.25,Math.min(1.7,13.5/baseSp))/(fireT>0?1.25:1):1;wgV+=(z-wgV)*(z>1?.07:.12);if(Math.abs(wgV-z)<.004)wgV=z};
+function wgReset(){wgV=1;wg=null;wgP=[];wgL=wgZ=-1}
 function wgSt(s){wg.st=s;wg.t=0}
 /*zwei Abschnitte je Runde mit Abstand, ohne den des Diebs*/
 function wgPlan(){wgL=lap;const L=(lap?[0,1,2,3,4]:[1,2,3,4]).filter(s=>s!==dbS),A=[];for(const a of L)for(const b of L)if(b-a>1)A.push([a,b]);wgP=A[Math.random()*A.length|0]}
-function wgFahrplan(){const n=lap?5:4,iv=lap?82:96,q=[];for(let k=0;k<n;k++){const h=50+k*iv+Math.round((Math.random()-.5)*10);q.push([h-(iv>>1),'k'],[h,'l',k])}return q}
-function wgTick(){
+function wgFahrplan(){const n=lap?6:5,iv=lap?76:86,q=[];for(let k=0;k<n;k++){const h=50+k*iv+Math.round((Math.random()-.5)*10);q.push([h-(iv>>1),'k'],[h,'l',k])}return q}
+function wgTick(){wgTempo();
  if(!wg){if(st!=='play'||!tj||!td||RTEST)return;if(wgL!==lap)wgPlan();
   const s=gst(),f=ff(),u=f<GD?f:(f-GD)%1500;
   if(pendShop||u<20||u>420||wgZ===lap*5+s||!(WGT||(lap||s)&&wgP.includes(s))||hk||hkPend||db||da||chase!==null||dogOut)return;
@@ -306,8 +308,8 @@ function wgTick(){
   o.dy+=((p.duck&&bo?33:0)-o.dy)*.35;o.ro+=((bo?o.rt>0?.05:0:Math.max(-.2,Math.min(.16,p.vy*.017)))-o.ro)*.25;
   while(o.q.length&&o.q[0][0]<=o.t){const[,a,k]=o.q.shift(),X=W+60;
    if(a==='k'){const c=g=>obs.push({t:'crate',x:X+g,w:44,h:44,v:gst(),wg:1});c(0);if(Math.random()<.5){c(0);obs[obs.length-1].lf=44}else if(Math.random()<.5)c(48)}
-   else{o.l.push({x:X});const S=(d,y)=>items.push({s:SNACK[k%2?3:Math.random()*3|0],x:X+d*speed,y,hk:1,wg:1,ph:Math.random()*6});if(k%2)S(0,G-150);else for(const d of[-9,0,9])S(d,d?G-120:G-150)}}
-  if(bo){if(o.t%22===1)au.sfx('wgroll');if(frame%5===0)PT.push({x:p.x-34+Math.random()*10,y:G-3,vx:-speed*.5,vy:-.6-Math.random(),l:20,c:staub('.7'),r:2+Math.random()*2})}
+   else{o.l.push({x:X});const S=(d,y)=>items.push({s:SNACK[k%3?3:Math.random()*3|0],x:X+d*speed,y,hk:1,wg:1,ph:Math.random()*6});if(k%3)S(0,G-150);else for(const d of[-9,0,9])S(d,d?G-120:G-150)}}
+  if(bo){if(o.t%17===1)au.sfx('wgroll');if(frame%3===0)PT.push({x:p.x-34+Math.random()*10,y:G-3,vx:-speed*.5,vy:-.6-Math.random(),l:20,c:staub('.7'),r:2+Math.random()*2.4});if(frame%4===0)PT.push({x:p.x+(frame%8?-26:55),y:G-2,vx:-speed*.6-Math.random()*2,vy:-1-Math.random()*2.2,l:14,c:frame%3?'#ffd23c':'#fff3a8',r:1.7})}
   if(p.y>G-6&&fireT<=0)for(const h of o.l)if(p.x+WGB>h.x-WGR&&p.x+WGA<h.x+WGR){wgKipp(h);return}
   if(!o.q.length&&bo&&!o.l.some(h=>h.x>p.x-70)&&!obs.some(q=>q.wg&&q.x>p.x-70)&&++o.e>8)wgZiel();
   return}
@@ -366,6 +368,7 @@ function capZ(){if(!wgVorn()){cap();return}const o=wg,ein=o.st===1,u=ein?Math.ma
  wgMal(ein?o.x:p.x+WGX,ein?G:p.y,o.ro,la=>{const r=hkR,d=p.duck;if(ein)x.translate(-o.x-4*u+WGX*u,-G+Math.min(0,G-27*u-p.y));else{x.translate(-4-p.x,-27+o.dy+la-p.y);hkR=0;p.duck=false}cap();hkR=r;p.duck=d},!ein)}
 /*Strassen-Ebene: Loecher, Wagen ohne Captain, fliegender Einkauf*/
 function wgDraw(){const o=wg;if(!o||!o.st||st==='start')return;
+ if(wgV>1.05){x.fillStyle='rgba(255,255,255,'+(.42*Math.min(1,(wgV-1)*3)).toFixed(3)+')';for(let k=0;k<13;k++){const l=70+k%4*38;x.fillRect(W+40-(frame*(24+k%3*5)+k*149)%(W+260),58+(k*61)%(G-70),l,k%3?2:3)}}
  for(const h of o.l){if(h.x>W+60)continue;x.save();x.translate(h.x,G+17);wgBi('l',110,86,55,wgLo);x.restore()}
  if(!wgVorn()){shd(o.x,G+2,62,.5);wgMal(o.x,o.st===4?G+5*Math.min(1,o.t/8):G,o.ro)}
  for(const q of o.s)if(q.y<G+30){x.save();x.translate(q.x,q.y);x.rotate(q.a);x.drawImage(snImg(q.k),-17,-20,34,40);x.restore()}}
@@ -460,7 +463,7 @@ function update(){rp+=.21*Math.min(1.7,Math.max(.85,speed/6));
  if(sumS>=0){const _sc=ws*.3;if(!sumDone&&(sumS+3)*180-_sc<=200){sumDone=true;sbNum='GIPFEL ERREICHT';sbName='Hohenstaufen \u2013 Kaiserberg!';sbn=210;au.sfx('rekord');flash=0}
   if(sumDone&&(sumS+5)*180-_sc<=300)lapNow=true}
  if(lapNow){lapNat=sumS>=0&&!skF;lapOff=frame;lap++;if(lap===1&&!miKa)miAdd('eis');if(lap===2)miAdd('korsar');if(lap===3)miAdd('legende');skForce=0;lapNow=false;sumS=-1;sumDone=false;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,40)}/*neue Runde: noch nicht sichtbare Hindernisse vom Gipfel-Stil entfernen, damit sie nicht in der Innenstadt auftauchen*/
- {const _s=stage();if(_s!==lastSt){lastSt=_s;{let _n=Math.floor(ws*.3/180)+7;const _l=SB[SB.length-1];if(skF)_n=Math.floor(ws*.3/180)-1-GAPT;if(_s===0&&lapNat){lapNat=false;/* Rueckkehr: Szene 0 wurde schon beim Aufstieg vorgemerkt */}else{/* Bahnhofs-Halle (2 Kacheln breit) darf nie in die naechste Szene ragen */if((_l[1]===1||_l[1]===3)&&(_n-1-_l[0]-GAPT)%6===0)_n++;SB.push([_n,_s]);if(_s===4){SB.push([_n+KFOR,5]);SB.push([_n+KFOR+5,0]);sumS=_n+KFOR;sumDone=false}if(_s===0){sumS=-1;sumDone=false}if(skF){skB=420;kOK=[0].includes(_s);kK=Math.floor((330-(ws-ws0))/2600)}else skB=0;skF=false}}}}baseSp+=(Math.max(lap>0?7.2+Math.min(lap,6)*.55:0,SPD[gst()]+Math.min(lap,6)*.5+creep())-baseSp)*.01;cmbSp+=((mult()>=5&&lives>0?1.1:1)-cmbSp)*.03;speed=baseSp*(slowT>0?.6:1)*(fireT>0?1.25:1)*(slT>0?1.12:1)*(wgIn()&&fireT<=0?1.12:1)*cmbSp;ws+=speed;
+ {const _s=stage();if(_s!==lastSt){lastSt=_s;{let _n=Math.floor(ws*.3/180)+7;const _l=SB[SB.length-1];if(skF)_n=Math.floor(ws*.3/180)-1-GAPT;if(_s===0&&lapNat){lapNat=false;/* Rueckkehr: Szene 0 wurde schon beim Aufstieg vorgemerkt */}else{/* Bahnhofs-Halle (2 Kacheln breit) darf nie in die naechste Szene ragen */if((_l[1]===1||_l[1]===3)&&(_n-1-_l[0]-GAPT)%6===0)_n++;SB.push([_n,_s]);if(_s===4){SB.push([_n+KFOR,5]);SB.push([_n+KFOR+5,0]);sumS=_n+KFOR;sumDone=false}if(_s===0){sumS=-1;sumDone=false}if(skF){skB=420;kOK=[0].includes(_s);kK=Math.floor((330-(ws-ws0))/2600)}else skB=0;skF=false}}}}baseSp+=(Math.max(lap>0?7.2+Math.min(lap,6)*.55:0,SPD[gst()]+Math.min(lap,6)*.5+creep())-baseSp)*.01;cmbSp+=((mult()>=5&&lives>0?1.1:1)-cmbSp)*.03;speed=baseSp*(slowT>0?.6:1)*(fireT>0?1.25:1)*(slT>0?1.12:1)*wgV*cmbSp;ws+=speed;
  if(ff()===1||ff()===1500+GD||ff()===3000+GD||ff()===4500+GD||ff()===6000+GD){msg='Abschnitt: '+['1/5 Innenstadt am Captain-Snack-Kiosk','2/5 Bahnhof Göppingen','3/5 Filssteg an der Fils','4/5 Schloss Göppingen','5/5 Aufstieg zum Hohenstaufen'][gst()];flash=0;miAb(gst());{const _t=msg.slice(msg.indexOf(':')+2),_m=_t.indexOf(' ');sbNum=(lap?'RUNDE '+(lap+1)+' \u00b7 ':'')+'ABSCHNITT '+_t.slice(0,_m);sbName=_t.slice(_m+1);sbn=210}if(frame>1)au.sfx('stage');if(frame>30){pendShop=true;shopWarn=120}}
 score+=speed*.08;
  if(p.duck&&!pdk)dkAt=frame;pdk=!!p.duck;const was=p.y<G-1;if(!hkStep()){p.vy+=.6;if(p.y<G-4&&p.duck&&p.vy>-3&&!paused)p.vy=Math.min(p.vy+1.2,17)}p.y+=p.vy;if(!daStep()&&p.y>=G){const lv=p.vy;if(was){au.sfx('land');landFx(p.vy)}p.y=G;p.vy=0;p.j=0;
