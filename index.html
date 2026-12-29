@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-30d',
+ ver:'v2026-12-30e',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -1277,8 +1277,6 @@ function dgTick(){const t=chase!==null?(chase>=DGJ&&!dogR?69+(chase-DGJ)*4.4:cha
 function chaseDog(b){hund2(dgX,b,ws/77*6.2832,chase===null?0:dogR?(chase>58?2:0):chase>=DGJ?2:chase>=DGL?1:0)}
 /*SNACK-DIEB: Waschbaer als kleiner Piraten-Rivale (Logik: dbTick)*/
 const DF='#a3a9ba',DS='#747a90',DD='#3d3449',DC='#fff1dc',DR='#ff9d9d',DT='#17a596',DU='#0c6f68',DG='#ffc93c';
-/*Brezel*/
-function brez(){const f=(w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();x.moveTo(-5,6);x.bezierCurveTo(0,1,1,-9,6,-9);x.bezierCurveTo(11,-9,10,9,0,9);x.bezierCurveTo(-10,9,-11,-9,-6,-9);x.bezierCurveTo(-1,-9,0,1,5,6);x.stroke()};f(6.6,SOL);f(4.1,'#b8662a');x.save();x.translate(-.5,-.7);f(1.7,'#e09a4e');x.restore();x.fillStyle='#fff';for(const[a,b]of[[-8,-3],[-4,7.4],[2,8.6],[7.4,3],[6,-8]])x.fillRect(a-.7,b-.7,1.5,1.5)}
 /*a,b = Fussmitte am Boden, ph = Laufphase, m = 0 rennt, 1 blickt grinsend zurueck, 2 erwischt (sitzt benommen), 3 streckt die Zunge raus, 4 greift zu; n = Fuellung des Sacks 0..1, q = Bilder seit Beginn der Pose, tw = Kopfdrehung nach hinten 0..1. Ein Laufzyklus = 74 Einheiten Weg (DST), sonst rutschen die Fuesse*/
 const DST=74;
 function dieb(a,b,ph,m,n,q=99,tw=m===1||m===3?1:0){const si=m===2,rn=m<2||m===4,b2=Math.cos(2*(ph-1.32)),bob=rn?2.6*(1-b2):m===3?Math.abs(Math.sin(q*.17))*5:0,sw=rn?Math.sin(ph):Math.sin(frame*.09),lag=rn?Math.cos(2*(ph-1.32)-1.1):Math.sin(q*.34)*.6;
@@ -1306,7 +1304,7 @@ function dieb(a,b,ph,m,n,q=99,tw=m===1||m===3?1:0){const si=m===2,rn=m<2||m===4,
  um(()=>{pg('#c98f4e',[[-13,-12],[-26,4,-18,15],[-2,23,15,15],[23,3,11,-12],[-1,-8,-13,-12]])});
  pg('#e2ad69',[[-12,-10],[-21,3,-15,11],[-3,16,9,10],[15,1,8,-10],[-1,-6,-12,-10]]);
  um(()=>pg('#f0c688',[[-15,-15],[-1,-10,13,-15],[14,-9,11,-8],[-1,-3,-13,-8],[-16,-10,-15,-15]]));
- /*Flicken und Naht*/um(()=>pg('#4a3560',[[-10,-2],[6,-3],[7,12],[-9,13]]));x.strokeStyle='#cdbbe6';x.lineWidth=.9;x.setLineDash([2,1.7]);x.strokeRect(-7.6,-.8,12.8,11.8);x.setLineDash([]);ln2('#fff',1.9,-6,8.6,3.2,2.6);ln2('#fff',1.9,-6,2.6,3.2,8.6);el(-1.4,4.2,4.1,3.7,'#fff');x.fillStyle='#fff';x.fillRect(-3.5,6,4.2,3.2);el(-3,4.4,1.1,1.3,'#4a3560');el(.3,4.4,1.1,1.3,'#4a3560');x.save();x.translate(si?-15:-17,-9);x.rotate(.35+(rn?Math.sin(2*(ph-1.32)-1.9)*.38:sw*.12));x.scale(.92,.92);brez();x.restore();x.restore();
+ /*Flicken und Naht*/um(()=>pg('#4a3560',[[-10,-2],[6,-3],[7,12],[-9,13]]));x.strokeStyle='#cdbbe6';x.lineWidth=.9;x.setLineDash([2,1.7]);x.strokeRect(-7.6,-.8,12.8,11.8);x.setLineDash([]);ln2('#fff',1.9,-6,8.6,3.2,2.6);ln2('#fff',1.9,-6,2.6,3.2,8.6);el(-1.4,4.2,4.1,3.7,'#fff');x.fillStyle='#fff';x.fillRect(-3.5,6,4.2,3.2);el(-3,4.4,1.1,1.3,'#4a3560');el(.3,4.4,1.1,1.3,'#4a3560');x.save();x.translate(si?-15:-17,-9);x.rotate(.35+(rn?Math.sin(2*(ph-1.32)-1.9)*.38:sw*.12));if(n>0)x.drawImage(snImg(0),-9,-7,18,21.2);x.restore();x.restore();
  /*Koerper im Ringelshirt*/
  const bd=()=>{x.beginPath();x.moveTo(-3,-41);x.quadraticCurveTo(-15,-30,-12,-15);x.quadraticCurveTo(-9,-8,1,-8);x.quadraticCurveTo(13,-8,14,-17);x.quadraticCurveTo(15,-30,10,-41);x.closePath()};
  bd();x.fillStyle='#f4f6fb';x.fill();x.save();x.clip();x.strokeStyle='#3a4568';x.lineWidth=4;for(let k=0;k<4;k++){x.beginPath();x.moveTo(-16,-35+k*8);x.quadraticCurveTo(2,-30+k*8,17,-36+k*8);x.stroke()}
