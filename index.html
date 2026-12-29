@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-29n',
+ ver:'v2026-12-30',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -49,6 +49,7 @@ const TXT={
  tag:{t:'Tagesaufgabe',h:'Heute',ok:'Tagesaufgabe geschafft!',s1:'Serie: 1 Tag',s:'Serie: {n} Tage',b:'+{n} Snacks zum Start',zucker:'120 Snacks sammeln',bonbon:'4× Combo x5 schaffen',schoko:'25 Chili-Chips sammeln',lagune:'5× am Enterhaken schwingen',buch:'4 Buchstaben sammeln',wagen:'2 Wagen-Ritte schaffen',dieb:'Den Dieb erwischen',karamell:'3× im Kiosk einkaufen'},
  goOrt:['Innenstadt','Bahnhof','Filssteg','Schloss','Hohenstaufen'],goR:'Runde {n}',goN:'noch {n} Punkte bis zum Rekord',goP:'{n} Punkte mehr als dein alter Rekord',gipP:'Gipfel! +{n}',
  buW:'SNACK',buHi:'Sammle die Buchstaben S-N-A-C-K!',buOk:'S-N-A-C-K komplett! Snack-Regen',buHz:' und ein Herz!',buPt:' und +300!',
+ zmDa:'Gezähmt! Er holt dir verpasste Snacks',zmKo:'−{n} Snacks',zmGe:'Wuff! Für dich: +{n} Snacks',zmWeg:'Wuff! Tschüss, Captain!',
  near:'Knapp!',dogDodge:'Ausgewichen!',dogAgain:'Er gibt nicht auf!',dogSniff:'Ein Hund wittert dich!',
  /*Item-Erklaerung: Anleitung -> Items (s/s2 = Index in SNACK, sp = leuchtend/Power-up) und Hinweis beim ersten Fund*/
  itBtn:'Items',itTitle:'Snacks & Power-ups',itNew:'Neu:',itL:'Snacks',itR:'Leuchtend = Power-up',
@@ -481,7 +482,7 @@ function hkHint(){if(!hk||hk.on===2||hkOk>=3||st!=='play'||paused||hk.x>W-120||h
 /*Eigentempo je update(): Hindernis, Snack (auch fuer das Zwischenbild drawMid())*/
 /*BUCHSTABEN S-N-A-C-K: je Abschnitt einer (Abschnitt = Stelle im Wort), schwebt in Sprunghoehe. Verpasst: 2. Versuch im selben Abschnitt, sonst in der naechsten Runde. Komplett = Snack-Regen + Herz (bei 3 Herzen 300 Punkte), danach beginnt das Wort neu. buG = gesammelt, buN = Versuche je Abschnitt+Runde, buT = so lange ist die Leiste sichtbar*/
 let bu=null,buG=[0,0,0,0,0],buN=0,buK=-1,buT=0,buZ=[0,0,0,0,0],buS=0;const BUC=['#ff5a4a','#ff9a2e','#ffd23c','#5fd08a','#4fb4f0'];
-function buReset(){gipT=0;bu=null;buG=[0,0,0,0,0];buZ=[0,0,0,0,0];buN=0;buK=-1;buT=0}
+function buReset(){zm=null;zmL=-1;gipT=0;bu=null;buG=[0,0,0,0,0];buZ=[0,0,0,0,0];buN=0;buK=-1;buT=0}
 function buTick(){if(buT>0&&!bu)buT--;for(let k=0;k<5;k++)if(buZ[k]>0)buZ[k]--;
  if(bu){bu.x-=speed;bu.t++;if(frame%7===0)PT.push({x:bu.x+Math.random()*40-20,y:bu.y+Math.random()*40-20,vx:-.3,vy:-.6,l:22,c:'#fff6c8',r:1.8+Math.random()*1.4});
   /*wer dafuer springt, soll ihn auch bekommen: letztes Stueck heranziehen*/const dx=p.x-bu.x,dy=p.y-30-bu.y,d=Math.hypot(dx,dy);if(d<120&&(p.y<G-20||magT>0)){bu.x+=dx*.14;bu.y+=dy*.14}
@@ -499,6 +500,18 @@ function buCo(k,a,b,px){el(a,b,px+2.5,px+2.5,SOL);el(a,b,px,px,'#ffc93c');el(a,b
 function buDraw(){if(!bu)return;const b=bu.y+Math.sin(frame*.1)*4,q=1+Math.sin(frame*.13)*.05;shd(bu.x,G+2,17,.2);x.globalAlpha=glA(bu.x);x.drawImage(GLW,bu.x-40,b-40,80,80);x.globalAlpha=1;x.save();x.translate(bu.x,b);x.scale(q,q);x.rotate(Math.sin(frame*.07)*.12);buCo(bu.k,0,0,20);x.restore()}
 /*kleine Leiste unter den Herzen, nur solange etwas passiert*/
 function buHud(){if(st!=='play'||paused||shopOn||!bu&&buT<=0)return;const e=bu?Math.min(1,bu.t/14):Math.min(1,buT/14),a0=20-(1-e)*130;for(let k=0;k<5;k++){const a=a0+k*25,z=buZ[k]>0?1+Math.sin(Math.min(1,buZ[k]/30)*Math.PI)*.35:1;el(a,90,11.5*z,11.5*z,SOL);el(a,90,9.8*z,9.8*z,buG[k]?'#fff6dc':'#4a3342');x.font='bold '+Math.round(14*z)+'px Trebuchet MS,sans-serif';x.textAlign='center';x.fillStyle=buG[k]?'#c4242e':'#a58a98';x.fillText(TXT.buW[k],a,95)}}
+/*ZAHMER HUND: wer allen Angriffen ausweicht, zaehmt ihn (1x je Runde). Er frisst ZMK Snacks, holt verpasste und schenkt zum Abschied den Rest bis ZMH. Gemessen: Pfuetze kostet ca. 4 Snacks je Runde, darum ZMH-ZMK hoechstens 2 (eine Pfuetze darf sich nie lohnen, Nutzerregel; Test zahm.sh m=wert). Geholtes gibt keine Punkte, zaehlt nicht fuer Missionen, haelt aber die Combo. Bei Haken, Dach, Wagen und Dieb bleibt er zurueck, seine Zeit steht dann.
+ zm = {x Schnauze, t Laufzeit, n geholt, j Sprung-Bild, h Sprunghoehe, e 1 = verabschiedet sich}*/
+let zm=null,zmL=-1;const ZMK=5,ZMH=7,ZMT=600;
+const zmKann=()=>zmL!==lap&&coins>=ZMK&&!hk&&!da&&!wg&&!db&&!pendShop;
+function zmGo(){zmL=lap;coins-=ZMK;zm={x:dgX,t:0,n:0,j:0,h:0,e:0};msg=TXT.zmDa;flash=90;FT.push({x:p.x+30,y:G-120,t:70,s:TXT.zmKo.replace('{n}',ZMK),c:'#ff9a8a'});au.sfx('zahm');vib(25)}
+function zmTick(){if(!zm)return;const o=zm,weg=hk||da||wg||db;if(o.j>0)o.j--;
+ if(o.e){o.x-=2.2+o.e++*.05;if(o.x<-20)zm=null;return}
+ o.x+=((weg?-60:p.x-32)-o.x)*(weg?.05:.07);if(weg||o.x<p.x-60)return;
+ for(const i of items){if(i.got||i.hk||i.rn||i.zg||i.x>p.x+6)continue;if(!i.zh){i.zh=1;if(!o.j){o.j=20;o.h=Math.max(8,Math.min(100,G-i.y-34))}}
+  if(i.x<p.x-28){i.got=1;coins++;o.n++;if(FLY.length<10)FLY.push({x:i.x,y:i.y,s:i.s,t:0});FT.push({x:i.x+6,y:i.y-14,t:40,s:'+1',c:'#8af0a0'});au.sfx('holz2');if(o.n>=ZMH)break}}
+ if(++o.t>ZMT||o.n>=ZMH){const g=ZMH-o.n;o.e=1;coins+=g;if(g)FLY.push({x:o.x,y:G-30,s:SNACK[0],t:0});FT.push({x:p.x+20,y:G-125,t:80,s:g?TXT.zmGe.replace('{n}',g):TXT.zmWeg,c:g?'#8af0a0':'#ffffff'});au.sfx('zahm')}}
+function zmDraw(){if(!zm||zm.x<-15)return;const o=zm;hund2(o.x,G,ws/77*6.2832,3,o.j?Math.sin(o.j/20*Math.PI)*o.h:0)}
 const obV=o=>speed+(o.t==='train'?3.2:o.t==='crate'&&o.v===1&&!o.db&&!o.wg?1.4:0)*speed/baseSp,itV=i=>speed+(i.tr?3.2*speed/baseSp:0);
 function update(){rp+=.21*Math.min(1.7,Math.max(.85,speed/6));
  frame++;
@@ -518,7 +531,7 @@ score+=speed*.08;
   if(o.t==='sign'&&!o.ck){if(p.duck&&p.y>=G&&box.x+box.w>o.x+6&&box.x<o.x+o.w-6){if(!o.dk&&!o.nm&&frame-dkAt<=6&&nmCd<=0&&inv<=0)nearMiss(o);o.dk=1}if(o.x+o.w<p.x-10){o.ck=1}}
   const ob={x:o.x+(o.t==='train'?4:6),y:o.t==='sign'?-2000:G-o.h-(o.lf||0),w:o.w-(o.t==='train'?8:12),h:o.t==='sign'?(G-50)+2000:o.h-(o.t==='puddle'?4:0)};
   if(o.t==='puddle'){ob.y=G-6;ob.h=6}
-  if(hit(box,ob)){if(squT>0&&(o.t==='crate'||o.t==='train')&&p.vy>0&&p.y-p.vy<=ob.y+10){squBo(o,ob);continue}if(o.t==='puddle'){if(!o.hit&&fireT<=0){o.hit=1;slowT=Math.min(slowT+150,220);au.sfx('splash');for(let k=0;k<26;k++)PT.push({x:p.x+Math.random()*30-15,y:G-4,vx:Math.random()*5-2.5,vy:-3-Math.random()*5,l:36,c:k%3?'rgba(130,195,255,.95)':'rgba(230,245,255,.95)',r:2+Math.random()*3});if(chase===null&&!pendShop&&!db){chase=-70;dogHold=0;dogN=gst()>=2?3:2;dogR=0;dogD=0;au.sfx('bark')}if(chase!==null){msg='Nass! Deine Snacks duften – ein Hund wittert dich!';flash=60}}}else if(inv<=0){o.x=-500;if(hurt())return}}
+  if(hit(box,ob)){if(squT>0&&(o.t==='crate'||o.t==='train')&&p.vy>0&&p.y-p.vy<=ob.y+10){squBo(o,ob);continue}if(o.t==='puddle'){if(!o.hit&&fireT<=0){o.hit=1;slowT=Math.min(slowT+150,220);au.sfx('splash');for(let k=0;k<26;k++)PT.push({x:p.x+Math.random()*30-15,y:G-4,vx:Math.random()*5-2.5,vy:-3-Math.random()*5,l:36,c:k%3?'rgba(130,195,255,.95)':'rgba(230,245,255,.95)',r:2+Math.random()*3});if(chase===null&&!pendShop&&!db&&!zm){chase=-70;dogHold=0;dogN=gst()>=2?3:2;dogR=0;dogD=0;au.sfx('bark')}if(chase!==null){msg='Nass! Deine Snacks duften – ein Hund wittert dich!';flash=60}}}else if(inv<=0){o.x=-500;if(hurt())return}}
   else if((o.t==='crate'||o.t==='train')&&!o.nm&&inv<=0){
    if(box.x+box.w>ob.x&&box.x<ob.x+ob.w){const g=ob.y-(box.y+box.h);
     if(g>=0&&g<=16){if(o.g===undefined||g<o.g)o.g=g;else if(g>o.g+1.5&&o.g<=13)nearMiss(o)}}
@@ -526,8 +539,8 @@ score+=speed*.08;
  obs=obs.filter(o=>o.x>-(o.t==='train'?240:100));
  if(slowT>0){slowT--;if(frame%2===0)PT.push({x:p.x+Math.random()*26-13,y:p.y-(p.duck&&p.y>=G?10:12)-Math.random()*44,vx:0,vy:.3+Math.random()*.6,l:30,c:'rgba(100,185,255,1)',r:2.2+Math.random()*2})}if(inv>0)inv--;
  if(dogOut){dogOut.t++;dogOut.x-=speed+2.5+dogOut.t*.12;if(dogOut.x<-90||dogOut.t>120)dogOut=null}
- if(chase!==null){if(dogR){chase-=3.2;if(chase<=-30){dogR=0;dogHold=0}}else{const dv=Math.max(speed,baseSp*cmbSp),ahead=obs.some(o=>o.t==='sign'&&o.x+o.w>p.x-40&&o.x<p.x+dv*DGF+20);if(ahead&&chase<20&&++dogHold<=600)chase=Math.min(chase+1.05,19.9);else chase+=1.05}if(chase!==null&&!dogR){if(chase>=20&&chase-1.05<20)au.sfx('bark');if(chase>=p.x-20){slowT=0;if(p.y<G-14){dogD++;FT.push({x:p.x,y:p.y-90,t:50,s:TXT.dogDodge,c:'#ffffff'});au.sfx('whoosh');if(--dogN>0)dogR=1;else{chase=null;dogOut={x:p.x-20,t:0}}}else{chase=null;if(hurt())return}}}}/*Hund greift dogN-mal an (2, ab Abschnitt 2 dreimal), faellt nach jedem Ausweichen zurueck (dogR) und kommt mit neuer Vorwarnung wieder*/
- gipTick();buTick();for(const i of items){i.x-=itV(i);
+ if(chase!==null){if(dogR){chase-=3.2;if(chase<=-30){dogR=0;dogHold=0}}else{const dv=Math.max(speed,baseSp*cmbSp),ahead=obs.some(o=>o.t==='sign'&&o.x+o.w>p.x-40&&o.x<p.x+dv*DGF+20);if(ahead&&chase<20&&++dogHold<=600)chase=Math.min(chase+1.05,19.9);else chase+=1.05}if(chase!==null&&!dogR){if(chase>=20&&chase-1.05<20)au.sfx('bark');if(chase>=p.x-20){slowT=0;if(p.y<G-14){dogD++;FT.push({x:p.x,y:p.y-90,t:50,s:TXT.dogDodge,c:'#ffffff'});au.sfx('whoosh');if(--dogN>0)dogR=1;else{chase=null;if(zmKann())zmGo();else dogOut={x:p.x-20,t:0}}}else{chase=null;if(hurt())return}}}}/*Hund greift dogN-mal an (2, ab Abschnitt 2 dreimal), faellt nach jedem Ausweichen zurueck (dogR) und kommt mit neuer Vorwarnung wieder*/
+ gipTick();buTick();zmTick();dgTick();for(const i of items){i.x-=itV(i);
   /*Enterhaken zieht alle sichtbaren Snacks an (zg): festes Tempo statt Anteil, so kommen sie nacheinander an*/if(hkOn()&&!i.got&&i.x<W-10)i.zg=1;
   if(i.zg&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y,d=Math.hypot(dx,dy)||1,v=Math.min(1,(speed+10)/d);i.x+=dx*v;i.y+=dy*v;if(frame%3===0)PT.push({x:i.x,y:i.y,vx:-dx/d*1.5,vy:-dy/d*1.5,l:14,c:'#ffd86a',r:2.5})}
   else if((magT>0||i.rn)&&!i.got){const dx=p.x-i.x,dy=p.y-30-i.y;if(Math.hypot(dx,dy)<230){i.x+=dx*.16;i.y+=dy*.16}}
@@ -655,7 +668,7 @@ function ortsschild(ox){
  x.fillStyle=SOL;x.fillRect(ox-3.6,G-86,7.2,86);x.fillStyle='#8a8f9c';x.fillRect(ox-1.6,G-86,3.2,85);rr(ox-48,G-122,96,38,3,'#ffd400','#111');x.textAlign='center';x.fillStyle=x.strokeStyle='#111';x.font='bold 17px Trebuchet MS,sans-serif';x.fillText('Göppingen',ox,G-96)}
 const T5=[1500,3000,4500,6000];
 /* Cheat: L3 (Controller) bzw. Taste N springt zum naechsten Abschnitt */
-function skipStage(){if(st!=='play'||paused)return;bu=null;miC=true;db=null;if(wg){wg=null;obs=obs.filter(o=>!o.wg)}const nx=T5.find(t=>t>ff());daOff();if(nx){frame=lapOff+nx-1;skForce=T5.indexOf(nx)+1;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,50)}else lapNow=true;skF=true;skW=22}/*Cheat: Hindernisse sofort im Stil des neuen Abschnitts*/
+function skipStage(){if(st!=='play'||paused)return;bu=null;zm=null;miC=true;db=null;if(wg){wg=null;obs=obs.filter(o=>!o.wg)}const nx=T5.find(t=>t>ff());daOff();if(nx){frame=lapOff+nx-1;skForce=T5.indexOf(nx)+1;obs=obs.filter(o=>o.x<W);items=items.filter(i=>i.x<W);spawnT=Math.max(spawnT,50)}else lapNow=true;skF=true;skW=22}/*Cheat: Hindernisse sofort im Stil des neuen Abschnitts*/
 function stg2(){const i=stage();if(i>0){const t=(ff()-T5[i-1]+skB)/420;if(t<1)return[i-1,i,t*t*(3-2*t)]}else if(lap>0){const t=(ff()+skB)/420;if(t<1)return[4,0,t*t*(3-2*t)]}return[i,i,0]}
 const hx=c=>c[0]==='#'?[1,3,5].map(k=>parseInt(c.substr(k,2),16)):c.match(/\d+/g).map(Number);
 const mix=(c1,c2,e)=>{const A=hx(c1),B=hx(c2);return'rgb('+A.map((v,k)=>Math.round(v+(B[k]-v)*e)).join(',')+')'};
@@ -1206,14 +1219,14 @@ function obPath(o,c){const a=o.x,w=o.w,h=o.h,b=G-h,v=o.v|0,B=G-50,P=q=>{q.forEac
  else if(v===3)x.roundRect(a,b,w,h,8);
  else if(v===4)P([[a,G],[a+3,b+22],[a+12,b+4],[a+26,b],[a+39,b+10],[a+w,b+30],[a+w-2,G]]);
  else x.rect(a,b,w,h)}
-/*VERFOLGER-HUND: Schaeferhund mit echtem Galopp (Ruecken streckt und woelbt sich). a = Schnauzenspitze, b = Boden, ph = Phase, m: 0 rennt, 1 lauert (Ansage vor dem Biss), 2 springt zu, 3 zahm (noch unbenutzt)*/
+/*VERFOLGER-HUND: Schaeferhund mit echtem Galopp (Ruecken streckt und woelbt sich). a = Schnauzenspitze, b = Boden, ph = Phase, m: 0 rennt, 1 lauert (Ansage vor dem Biss), 2 springt zu, 3 zahm (zmDraw), q = Sprunghoehe*/
 function hund2(a,b,ph,m,q=0){const F='#e9a24b',FS='#c97f34',D='#4a3346',D2='#6a4a5c',C='#ffe9c6',FD='#a96c38',FE='#7d4c2c',fr=m===3,s=m===1?-.75:m===2?1.15:Math.sin(ph),run=m===0||fr,
- air=run?Math.abs(Math.sin(ph))*5:m===2?20:0,hx=-20-4*s,sx=19+4*s,ar=m===1?-3:-5.5*Math.max(0,-s)+1.5*Math.max(0,s),hy=m===1?-33:-31,sy=m===1?-22:-32;
- x.save();x.translate(a,b);x.scale(.84,.84);x.translate(-62,0);shd(0,1,40-air*.5,.5);x.lineCap='round';
+ ai0=run?Math.abs(Math.sin(ph))*5:m===2?20:0,air=ai0+q/.84,hx=-20-4*s,sx=19+4*s,ar=m===1?-3:-5.5*Math.max(0,-s)+1.5*Math.max(0,s),hy=m===1?-33:-31,sy=m===1?-22:-32;
+ x.save();x.translate(a,b);x.scale(fr?.72:.84,fr?.72:.84);x.translate(-62,0);shd(0,1,Math.max(14,40-air*.3),.5);x.lineCap='round';
  if(m!==1){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2.4;for(let k=0;k<3;k++){const l=12+((frame*3+k*9)%18);x.beginPath();x.moveTo(-50-k*4,-14-k*13);x.lineTo(-50-k*4-l,-14-k*13);x.stroke()}}
  x.translate(0,-air);if(m===2)x.rotate(-.2);else if(run)x.rotate(Math.cos(ph)*.07);
  /*Bein: Huefte, Pfotenziel, Knierichtung; vorn = 1*/
- const leg=(ux,uy,o,v,c,cs)=>{let fx,fy,t=0;if(m===1){fx=ux+(v?13:3)+o*4;fy=0}else if(m===2){fx=ux+(v?25:-24)-o*6;fy=uy+(v?14:23)+o*4;t=v?-.5:1.2}else{const w=ph-o*.55+(v?0:Math.PI);fx=ux+2+Math.sin(w)*23;fy=air-Math.max(0,Math.cos(w))*15;t=Math.max(0,Math.cos(w))*.9}
+ const leg=(ux,uy,o,v,c,cs)=>{let fx,fy,t=0;if(m===1){fx=ux+(v?13:3)+o*4;fy=0}else if(m===2){fx=ux+(v?25:-24)-o*6;fy=uy+(v?14:23)+o*4;t=v?-.5:1.2}else{const w=ph-o*.55+(v?0:Math.PI);fx=ux+2+Math.sin(w)*23;fy=ai0-Math.max(0,Math.cos(w))*15;t=Math.max(0,Math.cos(w))*.9}
   const ax=fx-3,ay=fy-4,dx=ax-ux,dy=ay-uy,A=v?16:18,d=Math.max(4,Math.min(2*A-.4,Math.hypot(dx,dy))),L=Math.hypot(dx,dy)||1,k=Math.sqrt(Math.max(0,A*A-d*d/4))*(v?1:-1),ex=ux+dx/L*d,ey=uy+dy/L*d,kx=ux+(ex-ux)/2-dy/L*-k*1,ky=uy+(ey-uy)/2+dx/L*-k*1;
   um(()=>{if(!v)el(ux+1,uy+4,10.5,12.5,c);ln2(c,v?10:9.5,ux,uy+3,kx,ky);ln2(c,7,kx,ky,ex,ey);x.save();x.translate(ex,ey);x.rotate(t);el(3.6,1.4,6.6,4,v?C:cs);x.restore()});
   if(!UM){x.save();x.translate(ex,ey);x.rotate(t);x.strokeStyle=SOL;x.lineWidth=1.1;x.beginPath();x.moveTo(6,.2);x.lineTo(7,3.4);x.moveTo(3.4,.6);x.lineTo(4,3.8);x.stroke();x.restore()}};
@@ -1256,7 +1269,9 @@ function hund2(a,b,ph,m,q=0){const F='#e9a24b',FS='#c97f34',D='#4a3346',D2='#6a4
  x.restore()}
 /*a+90 = Schnauze. Ansage: ab DGL geduckt, ab DGJ Sprung, Biss bei p.x-20*/
 const DGL=60,DGJ=77;
-function chaseDog(a,b){const m=chase===null?0:dogR?(chase>58?2:0):chase>=DGJ?2:chase>=DGL?1:0;hund2(a+90,b,ws/77*6.2832,m)}
+let dgX=-90;/*gezeichnete Schnauze: lauert HINTER dem Captain (sonst verdeckt er den Kopf) und schnellt beim Sprung unter ihn*/
+function dgTick(){const t=chase!==null?(chase>=DGJ&&!dogR?69+(chase-DGJ)*4.4:chase-8):dogOut?dogOut.x+20:-90;dgX=chase===null&&!dogOut?-90:dgX+Math.max(-12,Math.min(6,t-dgX))}
+function chaseDog(b){hund2(dgX,b,ws/77*6.2832,chase===null?0:dogR?(chase>58?2:0):chase>=DGJ?2:chase>=DGL?1:0)}
 /*SNACK-DIEB: Waschbaer als kleiner Piraten-Rivale (Logik: dbTick)*/
 const DF='#a3a9ba',DS='#747a90',DD='#3d3449',DC='#fff1dc',DR='#ff9d9d',DT='#17a596',DU='#0c6f68',DG='#ffc93c';
 /*Brezel*/
@@ -1445,10 +1460,10 @@ function draw(){
     const bb=(frame%50)/50;for(const[bx,bo]of[[c-6,0],[c+22,.5],[c-30,.8]]){const q=(bb+bo)%1;x.strokeStyle='rgba(60,38,16,'+(.9-q*.6)+')';x.fillStyle='rgba(180,140,90,.35)';x.lineWidth=1.3;x.beginPath();x.arc(bx,G+2-q*2,1.5+q*3,0,7);x.fill();x.stroke()}}
    x.restore()}
   else if(o.t==='sign')sgDraw(o);
-  else if(o.t==='dog')chaseDog(o.x,G);if(q)x.restore()}/*Zug hat hier keinen Zweig (eigener Durchgang trainDraw), darf nicht als Hund gezeichnet werden*/
+  if(q)x.restore()}/*Zug hat hier keinen Zweig (eigener Durchgang trainDraw), darf nicht als Hund gezeichnet werden*/
  for(const o of obs)if(o.t==='train'){x.save();x.translate(0,o.dy||0);trainDraw(o);x.restore()}
  if(daC>0){x.save();x.translate(0,daC)}
- {const dx=chase!==null?chase-30:dogOut?dogOut.x-30:null;if(dx!==null){const o={t:'dog',x:dx,y:0};obGlow(o);chaseDog(o.x,G)}}dbDraw();if(daC>0)x.restore();/*Verfolger-Hund erst nach den Zuegen, sonst wirkt er wie im Zug*/
+ if(chase!==null||dogOut)chaseDog(G);zmDraw();dbDraw();if(daC>0)x.restore();/*Verfolger-Hund erst nach den Zuegen, sonst wirkt er wie im Zug*/
  for(const i of items){if(i.dy){x.save();x.translate(0,i.dy);item(i);x.restore()}else item(i)}buDraw();daList(0);
  PL=st==='play'&&(inv<=0||Math.floor(inv/5)%2===0);if(PL&&(paused||shopOn)){if(!shopOn)capZ();PL=false}/*in Menues liegt der Captain unter der Tafel*/TL=1;if(st==='play')hudZ(seaD);/*Girlande zoomt nicht mit*/
  hudDraw();
@@ -2307,6 +2322,8 @@ const au=(()=>{
    wgkipp:[1.3,.32,.14,.04,1,t=>{wumm(t,.9);[1,1.47,2.09,2.9].forEach((r,k)=>tone({t:t+k*.012,f:520*r,dur:.5/r+.12,type:'sine',vol:.24-k*.04,at:.001}));noise({t,dur:.2,f:1800,f2:500,q:.7,vol:.35});korn(t+.12,14,.6,1500,5000,.26);[.34,.52,.66].forEach((o,k)=>{holz(t+o,480-k*70,.3-k*.06);tone({t:t+o,f:1500-k*200,dur:.14,type:'sine',vol:.1,at:.001})})},1.8],/*Rad im Loch, Einkauf fliegt*/
    brenn:[.7,.27,.08,.1,3,(t,i)=>{wumm(t,.6);noise({t,dur:.3,ft:'lowpass',f:500,f2:2600,vol:.5,at:.02});noise({t:t+.05,dur:.32,f:1500,f2:500,q:.8,vol:.3,at:.03});korn(t+.04,11,.42,1800,6000,.3);holz(t,300+i*50,.34)},1.8],/*Hindernis geht in Flammen auf*/
    wgziel:[1.6,.25,.2,0,1,t=>{[[72,0,.09],[76,.1,.09],[79,.2,.09],[76,.3,.09],[84,.42,.6]].forEach(([n,o,d])=>{blech(t+o,n,d,.12);blech(t+o,n-12,d,.09);xylo(t+o,midi(n+12),.35,.12)});bums(t+.42,130,.5);[0,.06].forEach(o=>glocke(t+.44+o,2093,.7,.1));funkel(t+.55,1046.5,.05)},1.3],/*Fanfare mit Kassen-Klingel*/
+   zahm:[.75,.24,.14,.02,2,(t,i)=>{bums(t,150,.35);[[67,0],[71,.09],[74,.18],[79,.27]].forEach(([n,o])=>xylo(t+o,midi(n),.3,.17));korn(t+.3,5,.16,2500,5500,.14)}],/*Hund wird Freund bzw. verabschiedet sich: warmes Holz, keine Stimme*/
+   holz2:[.22,.16,.08,.04,3,(t,i)=>{holz(t,620+i*60,.4);xylo(t+.03,midi(81+i*2),.12,.1)}],/*Hund schnappt sich einen Snack*/
    mission:[1.7,.22,.25,0,1,t=>{[[69,0,.1],[76,.1,.1],[81,.2,.1],[84,.32,.7]].forEach(([n,o,d])=>{blech(t+o,n,d,.12);blech(t+o,n-12,d,.08);xylo(t+o,midi(n+12),.4,.14)});bums(t+.32,130,.45);glocke(t+.32,2093,1,.08);funkel(t+.42,1046.5,.06)}],/*Kostuem freigeschaltet*/
   rekord:[2.6,.25,.28,0,1,t=>{[[72,0,.1],[72,.13,.1],[72,.26,.1],[76,.39,.2],[74,.61,.1],[76,.73,.1],[79,.85,1]].forEach(([n,o,d])=>{blech(t+o,n,d,.12,.004);blech(t+o,n-(n===79?7:n===74?7:4)-(n===72?1:0),d,.08);blech(t+o,n-12,d,.08)});bums(t+.85,120,.4);glocke(t+.85,1568,1.2,.08);funkel(t+.95,1046.5,.06)}],
   cbreak:[.6,.14,.1,0,1,t=>{korn(t,5,.05,1200,3500,.35);[84,79,75,70].forEach((n,k)=>xylo(t+.03+k*.075,midi(n),.18,.3));bums(t+.33,130,.4)}],
@@ -2695,7 +2712,7 @@ function effVorn(){if(squT<=0){sqY=null;sqI=sqD=0}const k=effK(),cy=effMitte();
   /*Lichtpunkt laeuft um den Rand*/const w=frame*.045;x.fillStyle='#fff';for(const[d,z]of[[0,3.6],[.16,2.4],[.29,1.5]]){x.beginPath();x.arc(Math.cos(w-d)*66,Math.sin(w-d)*72,z,0,7);x.fill()}x.restore()}}
 function dogHud(){if(chase===null||paused||st!=='play')return;const jump=chase>=20&&!dogR,pul=Math.sin(frame*.5),wt=dogD?TXT.dogAgain:TXT.dogSniff;x.save();x.textAlign='center';x.lineJoin='round';
  if(!jump){cTx(wt,W/2,215,FG_,30,'#fff','#d9c6d2',6)}
- else{const sc=1+pul*.06;x.translate(W/2,235);x.scale(sc,sc);cTx('SPRING!',0,0,FG_,64,pul>0?'#ffe45a':'#ff5548',pul>0?'#ec9320':'#bd1836',9);x.font='bold 20px Trebuchet MS,sans-serif';x.fillStyle='#fff';x.fillText('sonst beisst der Hund!',0,36)}
+ else{const sc=1+pul*.06;x.translate(W/2,235);x.scale(sc,sc);cTx('SPRING!',0,0,FG_,64,pul>0?'#ffe45a':'#ff5548',pul>0?'#ec9320':'#bd1836',9);x.font='bold 20px Trebuchet MS,sans-serif';x.fillStyle='#fff';x.fillText('sonst beißt der Hund!',0,36)}
  x.restore()}
 /*Restzeit-Balken ueber dem Kopf (ueber Figur, Flammen und Glow gezeichnet, damit man sie immer sieht)*/
 const EFB={fire:['#ff8a2e','#d9480f'],mag:['#4fdc7e','#1f8f4a'],squ:['#ff9fd6','#d95a9f']};let cbT=999;/*Oberkante der Balken (999 = keine): schwebende Texte starten darueber*/
