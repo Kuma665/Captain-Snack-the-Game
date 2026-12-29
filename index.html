@@ -3061,7 +3061,7 @@ function drawSeason(h){
    x.beginPath();x.ellipse(px,py,11,14,0,0,7);x.fill();x.save();x.clip();x.fillStyle='rgba(0,0,0,.15)';x.beginPath();x.ellipse(px+5,py+3,9,14,0,0,7);x.fill();x.restore();x.beginPath();x.ellipse(px,py,11,14,0,0,7);x.stroke();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(px-4,py-5,2.6,4.4,-.4,0,7);x.fill()}
   conf(34,FASN,42,.7)}}
  /*Badge auf Start/Game-Over*/
- if(!h&&!kosO&&st!=='play'&&!paused){x.font='bold 14px Trebuchet MS,sans-serif';x.textAlign='center';const tx=({xmas:'\u{1F384} ',fasnet:'\u{1F3AD} ',halloween:'\u{1F383} ',valentin:'\u{1F498} ',silvester:'\u{1F386} ',fussball:'⚽ ',geburtstag:'\u{1F382} ',ostern:'\u{1F430} '}[SEASON])+SEA.name,w=x.measureText(tx).width+28,[c,b]=st==='start'?[SCX,47]:[W/2,53];mBox(c-w/2,b,w,26,13,'#ffc93c');x.fillStyle='#ffe9b0';x.fillText(tx,c,b+17)}
+ if(!h&&!kosO&&st!=='play'&&!paused){x.font='bold 14px Trebuchet MS,sans-serif';x.textAlign='center';const tx=({xmas:'\u{1F384} ',fasnet:'\u{1F3AD} ',halloween:'\u{1F383} ',valentin:'\u{1F498} ',fussball:'⚽ ',geburtstag:'\u{1F382} ',ostern:'\u{1F430} '}[SEASON]||'')+SEA.name,sv=SEASON==='silvester'?10:0,w=x.measureText(tx).width+28+sv*2,[c,b]=st==='start'?[SCX,47]:[W/2,53];mBox(c-w/2,b,w,26,13,'#ffc93c');x.fillStyle='#ffe9b0';x.fillText(tx,c+sv,b+17);if(sv)stStern(x,c-w/2+20,b+13.5,7.5,'#ffd23c',1.6)}
  x.restore()}
 function seaD(){if(SEASON&&!shopOn)drawSeason()}
 function seasonLayer(){{const nw=performance.now();if(!paused&&seaL)seaT+=Math.min(100,nw-seaL);seaL=nw}
