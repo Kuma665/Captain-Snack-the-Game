@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31c',
+ ver:'v2026-12-31d',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -304,8 +304,8 @@ function dbDraw(){const o=db;if(!o||!o.st||st==='start')return;const m=o.st===1?
  /*Beute fliegt in den Sack*/if(o.st===2)for(let k=0;k<o.n;k++){const u=(o.t-k*3)/18;if(u>0&&u<1){const a=p.x+(o.x-16-p.x)*u,b=p.y-50+(o.y-44-p.y+50)*u-Math.sin(u*Math.PI)*46;x.save();x.translate(a,b);x.rotate(u*5);x.drawImage(snImg(k%3),-14,-17,28,33);x.restore()}}
  /*Balken: wie nah man dran ist*/if(o.st===2&&o.t>24){const b=o.y-94;rr(o.x-25,b,54,11,5.5,SOL);rr(o.x-22.5,b+2.5,49,6,3,'#6d5574');if(o.g)rr(o.x-22.5,b+2.5,Math.max(6,49*Math.min(1,o.g/ne)),6,3,'#ffc93c')}
  x.restore()}
-/*leere, zerdrueckte Dose: grau, ohne Marke*/
-function dose(a,b,r){const uf=UF;UF=OUD;x.save();x.translate(a,b);x.rotate(r);um(()=>pg('#b9bfca',[[-6.5,-9],[-3.4,-3],[-7,1],[-6,9],[6,9],[3.6,3],[7,-1],[6,-9]]));pg('#8d94a3',[[1.5,-9],[.4,-3],[3.6,1],[1.6,9],[6,9],[3.6,3],[7,-1],[6,-9]]);pg('#eef1f6',[[-4.6,-7.6],[-2,-3],[-4.6,.4],[-3.4,.4],[-.8,-3],[-3,-7.6]]);um(()=>el(0,-9,6,2.3,'#dfe3ea'));el(.8,-9,2.2,1,UF);x.restore();UF=uf}
+/*leere, zerdrueckte Dose: knallblau, damit man sie vor jedem Himmel sieht; nie rot, sonst sieht sie aus wie der Drink zum Einsammeln*/
+function dose(a,b,r){const uf=UF;UF=OUD;x.save();x.translate(a,b);x.rotate(r);um(()=>pg('#18b4e0',[[-7,-9],[-4.8,-2.5],[-7.4,1.5],[-6.6,9.5],[6.6,9.5],[4.9,3.2],[7.4,-1],[7,-9]]));pg('#0d6fae',[[2.4,-9],[1.2,-2.5],[4,1.5],[2.4,9.5],[6.6,9.5],[4.9,3.2],[7.4,-1],[7,-9]]);pg('#ffffff',[[-7,1.4],[-2.6,-2],[1,1.6],[5.4,-1.6],[5.8,2],[1,5.4],[-2.6,1.8],[-7,5]]);pg('#b8f3ff',[[-5.4,-7],[-3.4,-2.6],[-2,-2.8],[-3.6,-7]]);pg('#dfe6f2',[[-6.6,7.8],[6.6,7.8],[5.6,10.4],[-5.6,10.4]]);um(()=>el(0,-9,6.8,2.6,'#f1f5fb'));el(.8,-9,2.5,1.1,UF);x.restore();UF=uf}
 /*Captain-Snack-Tuete, Fussmitte am Boden; z = 0 zu, 1 geplatzt*/
 /*Teil mit den Figuren-Hilfen (um, pg, el) einmal je K vorzeichnen, ox/oy = Nullpunkt im Bild; x wird dafuer kurz umgehaengt*/
 const rtBi=(k,w,h,ox,oy,f)=>x.drawImage(kImg('rt'+k,1.15*K,S=>{const c=document.createElement('canvas'),a=x;c.width=Math.ceil(w*S);c.height=Math.ceil(h*S);x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);x.translate(ox,oy);try{f()}finally{x=a}return c}),-ox,-oy,w,h);
@@ -1766,7 +1766,7 @@ function draw(){
     const bb=(frame%50)/50;for(const[bx,bo]of[[c-6,0],[c+22,.5],[c-30,.8]]){const q=(bb+bo)%1;x.strokeStyle='rgba(60,38,16,'+(.9-q*.6)+')';x.fillStyle='rgba(180,140,90,.35)';x.lineWidth=1.3;x.beginPath();x.arc(bx,G+2-q*2,1.5+q*3,0,7);x.fill();x.stroke()}}
    x.restore()}
   else if(o.t==='sign')sgDraw(o);
-  else if(o.t==='dose'){const c=o.x+17,b=G-15;x.globalAlpha=glA(c);x.drawImage(GLW,c-38,b-38,76,76);x.globalAlpha=1;shd(c,G+2+o.lf,20,.5);x.save();x.translate(c,b);x.scale(1.45,1.45);dose(0,0,o.ro);x.restore()}
+  else if(o.t==='dose'){const c=o.x+17,b=G-20;x.globalAlpha=glA(c);x.drawImage(GLW,c-46,b-46,92,92);x.globalAlpha=1;shd(c,G+2+o.lf,24,.5);if(o.lf>4){x.strokeStyle='rgba(255,255,255,.75)';x.lineCap='round';x.lineWidth=2.6;x.beginPath();for(const[u,v,l]of[[27,-13,20],[31,0,30],[27,13,20]]){x.moveTo(c+u,b+v);x.lineTo(c+u+l,b+v-l*.12)}x.stroke()}x.save();x.translate(c,b);x.scale(1.95,1.95);dose(0,0,o.ro);x.restore()}
   if(q)x.restore()}/*Zug hat hier keinen Zweig (eigener Durchgang trainDraw), darf nicht als Hund gezeichnet werden*/
  for(const o of obs)if(o.t==='train'){x.save();x.translate(0,o.dy||0);trainDraw(o);x.restore()}
  if(daC>0){x.save();x.translate(0,daC)}
@@ -1847,9 +1847,9 @@ function hitFlash(){if(hitW>0){x.fillStyle='rgba(255,255,255,'+(hitW/12*.45)+')'
 const KONF=['#ff5568','#ffd23c','#4ab0f0','#4fdc7e','#ff9fd6'];
 /*STARTBILD: Captain steht vor seinem Kiosk, Squishy huepft vorn neben ihm, Kunden gehen rein und raus, Passanten gehen vorbei. frame und lapOff laufen in loop() gemeinsam (Abschnitts-Uhr steht), die Welt steht bei WSS (Kiosk-Schild frei neben dem Captain).
   Reihenfolge: Passanten, Captain, Squishy, dann Girlande, Tafel, Sprechblase. Logo und Schriftzug zeichnet der letzte draw()-Schritt um SCX*/
-const WSS=2473,SCX=645,SBT=[SCX-204,175];/*SBT = Startknopf, auch fuer die Tippflaeche*/
+const WSS=2473,SCX=645,SBT=[SCX-204,169];/*SBT = Startknopf, auch fuer die Tippflaeche*/
 /*KOSTUEM-SEITE vom Startbild aus (kosO = offen, st bleibt 'start'): Buehne mit gewaehltem Kostuem gross, Nachbarn kleiner; kosD/kosT0 = Gleiten beim Wechsel. Knoepfe: KSB (Startbild), KFB (Fertig), KPF (Pfeile); getippt werden darf die ganze Seitenhaelfte. stI = Auswahl auf dem Startbild (0 Start, 1 Kostueme) fuer Tasten/Controller. Auswahl speichert cycleKos()*/
-let kosO=false,stI=0,kosD=0,kosT0=0;const KSB=[SCX+34,175,170,42],KFB=[664,317,150,38],KPF=[[94,174],[762,174]];
+let kosO=false,stI=0,kosD=0,kosT0=0;const KSB=[SCX+34,169,170,42],KFB=[664,317,150,38],KPF=[[94,174],[762,174]];
 function kosOpen(){au.init();kosZ();kosO=true;kosD=0;hPush();au.sfx('tick')}
 function kosZu(){kosO=false;stI=0;au.sfx('tick')}
 function kosNav(d){cycleKos(d);kosD=d;kosT0=performance.now();au.sfx('tick')}
@@ -1898,7 +1898,7 @@ function startBild(){
  if(kosO){seaD();kosSeite();return}
  const sp=p,os=rp,cx=80,B=H-26;p={x:cx,y:B,vy:0,j:0,duck:false};rp=.22*Math.sin(frame*.045);capM=capSteh;x.save();x.translate(cx,B);x.scale(1.8,1.8);x.translate(-cx,-B);cap();x.restore();capM=null;rp=os;p=sp;
  {const u=(frame*.026)%1,hop=Math.sin(u*Math.PI),bd=Math.max(0,1-hop*4)*.1,s=1.5;shd(198,G+44,31*(1-hop*.3),.42);x.save();x.translate(198,G+55-hop*26);x.rotate(Math.sin(frame*.026*Math.PI)*.1);x.scale(s*(1+bd-hop*.03),s*(1-bd+hop*.04));x.drawImage(snImg(5),-28,-52,56,66);x.restore()}/*Squishy: echte Form, nur leichtes Federn*/
- seaD();tgStart();panel(SCX-237,79,474,150);
+ seaD();tgStart();panel(SCX-237,72,474,165);
  {const[a,b]=SBT,c=a+110,pb=stI?1:1+Math.sin(frame*.08)*.03;x.save();x.translate(c,b+21);x.scale(pb,pb);x.translate(-c,-b-21);btn3(a,b,220,42,12,'red',!stI);x.textAlign='center';x.fillStyle='#fff';x.font='bold 19px Trebuchet MS,sans-serif';x.fillText(TXT.start.btn,c,b+27);x.restore();ksbU()}
  {const sb=[()=>{x.beginPath();x.roundRect(194,80,146,68,12)},()=>{x.beginPath();x.moveTo(198,112);x.lineTo(158,130);x.lineTo(202,132);x.closePath()}];blase(sb);
   x.fillStyle=SOL;x.font='bold 14px Trebuchet MS,sans-serif';x.textAlign='center';TXT.start.say.forEach((l,i)=>x.fillText(l,267,102+i*18))}}
@@ -2029,8 +2029,8 @@ draw=function(){
  x.restore();
  if(itT>0){x.save();x.setTransform(K,0,0,K,sx*K,sy*K);x.globalAlpha=1;itToast(1);x.restore()}
  txt(1);
- if(st==='start'&&!kosO&&LOGO.complete&&LOGO.naturalWidth){x.save();x.setTransform(K,0,0,K,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const bob=Math.sin(performance.now()/600)*2,lw=400,lh=lw*LOGO.naturalHeight/LOGO.naturalWidth;x.drawImage(LOGO,SCX-lw/2,93+bob,lw,lh);
-  {x.font="24px Rye,'Rockwell Extra Bold',Georgia,serif";try{x.letterSpacing='2px'}catch(e){}x.textAlign='left';const t1='THE ',t2='GAME',a1=x.measureText(t1).width,a2=x.measureText(t2).width,gx=SCX-(a1+a2)/2,gy=163+bob;x.lineJoin='round';x.lineWidth=4.2;x.strokeStyle='#360000';x.strokeText(t1,gx,gy);x.strokeText(t2,gx+a1,gy);const gr=x.createLinearGradient(0,gy-22,0,gy+2);gr.addColorStop(0,'#e51414');gr.addColorStop(1,'#8e0404');x.fillStyle=gr;x.fillText(t1,gx,gy);const g2=x.createLinearGradient(0,gy-22,0,gy+2);g2.addColorStop(0,'#ffcc5e');g2.addColorStop(1,'#e0962a');x.fillStyle=g2;x.fillText(t2,gx+a1,gy);try{x.letterSpacing='0px'}catch(e){}}
+ if(st==='start'&&!kosO&&LOGO.complete&&LOGO.naturalWidth){x.save();x.setTransform(K,0,0,K,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const bob=Math.sin(performance.now()/600)*2,lw=400,lh=lw*LOGO.naturalHeight/LOGO.naturalWidth;x.drawImage(LOGO,SCX-lw/2,88+bob,lw,lh);
+  {x.font="24px Rye,'Rockwell Extra Bold',Georgia,serif";try{x.letterSpacing='2px'}catch(e){}x.textAlign='left';const t1='THE ',t2='GAME',a1=x.measureText(t1).width,a2=x.measureText(t2).width,gx=SCX-(a1+a2)/2,gy=158+bob;x.lineJoin='round';x.lineWidth=4.2;x.strokeStyle='#360000';x.strokeText(t1,gx,gy);x.strokeText(t2,gx+a1,gy);const gr=x.createLinearGradient(0,gy-22,0,gy+2);gr.addColorStop(0,'#e51414');gr.addColorStop(1,'#8e0404');x.fillStyle=gr;x.fillText(t1,gx,gy);const g2=x.createLinearGradient(0,gy-22,0,gy+2);g2.addColorStop(0,'#ffcc5e');g2.addColorStop(1,'#e0962a');x.fillStyle=g2;x.fillText(t2,gx+a1,gy);try{x.letterSpacing='0px'}catch(e){}}
   x.restore()}
 };
 
@@ -3434,7 +3434,7 @@ function drawSeason(h){
    x.drawImage(kImg('bal'+i%6,1.2*K,stSp(32,40,16,g=>{g.translate(0,-20);const c=BC[i%6];stP(g,[[0,13],[-3.4,18],[3.4,18]],tn(c,-.3),1.4,OUD);itCel(g,()=>{g.beginPath();g.moveTo(0,14.4);g.bezierCurveTo(-8,10,-11.4,3,-11.2,-3);g.bezierCurveTo(-11,-10,-6,-14,0,-14);g.bezierCurveTo(6,-14,11,-10,11.2,-3);g.bezierCurveTo(11.4,3,8,10,0,14.4);g.closePath()},c,tn(c,-.32),1.7,-3,-2);itE(g,-4.6,-6.4,2.2,4,'rgba(255,255,255,.8)',0,.35);stC(g,-5.6,.4,1,'rgba(255,255,255,.7)');g.strokeStyle=tn(c,.35);g.lineWidth=1.1;g.beginPath();g.arc(1,-1,9,.5,1.3);g.stroke()})),px-16,py-16,32,40)}
   conf(34,FASN,42,.7)}}
  /*Badge auf Start/Game-Over*/
- if(!h&&!kosO&&st!=='play'&&!paused){x.font='bold 14px Trebuchet MS,sans-serif';x.textAlign='center';const tx=({xmas:'\u{1F384} ',fasnet:'\u{1F3AD} ',halloween:'\u{1F383} ',valentin:'\u{1F498} ',fussball:'⚽ ',geburtstag:'\u{1F382} ',ostern:'\u{1F430} '}[SEASON]||'')+SEA.name,sv=SEASON==='silvester'?10:0,w=x.measureText(tx).width+28+sv*2,[c,b]=st==='start'?[SCX,47]:[W/2,53];mBox(c-w/2,b,w,26,13,'#ffc93c');x.fillStyle='#ffe9b0';x.fillText(tx,c+sv,b+17);if(sv)stStern(x,c-w/2+20,b+13.5,7.5,'#ffd23c',1.6)}
+ if(!h&&!kosO&&st!=='play'&&!paused){x.font='bold 14px Trebuchet MS,sans-serif';x.textAlign='center';const tx=({xmas:'\u{1F384} ',fasnet:'\u{1F3AD} ',halloween:'\u{1F383} ',valentin:'\u{1F498} ',fussball:'⚽ ',geburtstag:'\u{1F382} ',ostern:'\u{1F430} '}[SEASON]||'')+SEA.name,sv=SEASON==='silvester'?10:0,w=x.measureText(tx).width+28+sv*2,[c,b]=st==='start'?[SCX,40]:[W/2,53];mBox(c-w/2,b,w,26,13,'#ffc93c');x.fillStyle='#ffe9b0';x.fillText(tx,c+sv,b+17);if(sv)stStern(x,c-w/2+20,b+13.5,7.5,'#ffd23c',1.6)}
  x.restore()}
 function seaD(){if(SEASON&&!shopOn)drawSeason()}
 function seasonLayer(){{const nw=performance.now();if(!paused&&seaL)seaT+=Math.min(100,nw-seaL);seaL=nw}
