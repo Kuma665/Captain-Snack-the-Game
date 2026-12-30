@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31b',
+ ver:'v2026-12-31c',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -2239,12 +2239,20 @@ if(!bk){x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=2;x.beginPath();x.moveT
     if(KC.ep===6){const W=KC.w,hx=-o*2,hy=-6.5,R=16.5,A0=-.12+sn*.05,D=.54;cel(()=>{x.beginPath();x.moveTo(hx,hy);x.lineTo(hx+o*R*Math.cos(A0),hy+R*Math.sin(A0));for(let i=0;i<5;i++){const m=A0+(i+.5)*D,e=A0+(i+1)*D;x.quadraticCurveTo(hx+o*R*1.3*Math.cos(m),hy+R*1.3*Math.sin(m),hx+o*R*Math.cos(e),hy+R*Math.sin(e))}x.closePath()},W[0],W[1],-.8,-2.4,1.7);
      x.strokeStyle=W[2];x.lineWidth=1.5;x.beginPath();for(let i=1;i<5;i++){const e=A0+i*D,c=o*Math.cos(e),s=Math.sin(e);x.moveTo(hx+c*4,hy+s*4);x.lineTo(hx+c*R*.9,hy+s*R*.9)}x.stroke();
      x.beginPath();x.arc(hx,hy,5,0,7);x.fillStyle=OL;x.fill();x.beginPath();x.arc(hx,hy,3.4,0,7);x.fillStyle=W[1];x.fill();x.beginPath();x.arc(hx-.6,hy-.7,2.5,0,7);x.fillStyle=W[3];x.fill();return}
-    if(KC.ep===8){const W=KC.w;x.save();x.translate(o*1.5,1);x.scale(o*.95,.95);x.lineCap='round';
-     for(const[a,q]of[[-8.4,-.5],[5.6,.34]]){x.save();x.translate(a,-7);x.rotate(q);cel(()=>{x.beginPath();x.moveTo(-4.4,3);x.quadraticCurveTo(-4.8,-6,0,-8.4);x.quadraticCurveTo(4.8,-6,4.4,3);x.closePath()},W[0],W[1],-.6,-.6,2);x.fillStyle=W[2];x.beginPath();x.moveTo(-2,2);x.quadraticCurveTo(-2,-3,0,-5);x.quadraticCurveTo(2,-3,2,2);x.fill();x.restore()}
-     cel(()=>{x.beginPath();x.moveTo(-12,-5);x.quadraticCurveTo(-7,-11,-1,-10.6);x.quadraticCurveTo(7,-10.6,10,-4);x.quadraticCurveTo(17.4,-1.6,16.4,1.7);x.quadraticCurveTo(14,7,6,8);x.lineTo(2.6,11.4);x.lineTo(-2,8.8);x.lineTo(-7,11.6);x.lineTo(-9,7);x.lineTo(-15.4,6);x.lineTo(-12.6,1.6);x.closePath()},W[0],W[1],-.8,-1.6,1.7);
-     x.fillStyle=W[3];x.beginPath();x.ellipse(9.6,2.8,6,3.8,.05,0,7);x.moveTo(-8,-3.4);x.quadraticCurveTo(-4,-8,1.4,-5.4);x.lineTo(0,-3);x.closePath();x.moveTo(-13.4,5);x.lineTo(-9.4,2.6);x.lineTo(-2,6.8);x.lineTo(-6.6,9.6);x.closePath();x.fill();
-     x.fillStyle=W[2];x.beginPath();x.moveTo(-10.6,.6);x.quadraticCurveTo(-6,-5,1,-3.6);x.quadraticCurveTo(6,-6,10.4,-3);x.quadraticCurveTo(9.6,1.6,5,.8);x.quadraticCurveTo(0,6.4,-5,5);x.quadraticCurveTo(-9.6,4,-10.6,.6);x.fill();
-     x.fillStyle='#fff';x.beginPath();x.ellipse(-2.8,.2,2.7,2.7,0,0,7);x.moveTo(8.5,-1.6);x.ellipse(6.6,-1.6,1.9,2.1,0,0,7);x.fill();x.fillStyle='#f0a020';x.beginPath();x.arc(-2.1,.4,1.8,0,7);x.moveTo(8.3,-1.4);x.arc(7,-1.4,1.3,0,7);x.fill();x.fillStyle=OL;x.beginPath();x.arc(-1.8,.4,1,0,7);x.moveTo(8,-1.4);x.arc(7.2,-1.4,.8,0,7);x.moveTo(18,.2);x.ellipse(15.6,.2,2.4,2,0,0,7);x.fill();x.restore();return}
+    if(KC.ep===8){const W=KC.w,E=(c,a,b,r,q,w)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,q,w||0,0,7);x.fill()},zu=(frame+(o>0?0:83))%210<7;x.save();x.translate(o*1.5,.4+sn*.35);x.scale(o*.95,.95);x.lineCap='round';
+      for(const[a,q]of[[-8.2,-.42],[6,.36]]){x.save();x.translate(a,-7.4);x.rotate(q);cel(()=>{x.beginPath();x.moveTo(-4.8,3);x.bezierCurveTo(-5.6,-4,-3,-7.6,0,-7.6);x.bezierCurveTo(3,-7.6,5.6,-4,4.8,3);x.closePath()},W[0],W[1],-.6,-.6,1.9);E('#ff9d9d',0,-1.2,2.3,3.4);x.restore()}
+      cel(()=>{x.beginPath();x.moveTo(-13,-1.4);x.bezierCurveTo(-13,-8.4,-7,-11.6,0,-11.4);x.bezierCurveTo(7,-11.4,12,-8,12.8,-2.4);x.bezierCurveTo(16.8,-1.8,17.6,1,16.8,3.6);x.bezierCurveTo(15.6,8,9.6,10,3.6,10);x.bezierCurveTo(-3,10.6,-8.6,10,-11.4,7.4);x.quadraticCurveTo(-15.6,7.4,-16,3.8);x.quadraticCurveTo(-13.4,2.4,-13,-1.4);x.closePath()},W[0],W[1],-.6,-1.5,1.7);
+      /*heller Fellstreif ueber der Maske, Backe, Schnauze; dann Maske um beide Augen*/
+      E(W[3],-3.4,-3.4,6.2,4.6,-.16);E(W[3],7.6,-3.8,4.5,4.2,.2);E(W[3],-9.4,5.4,4.4,3,.25);E(W[3],9,4.6,7,4.5,-.06);
+      E(W[2],-4,.2,7.2,4.5,-.2);E(W[2],7.4,-1,4.9,3.9,.22);E(W[0],2.6,-6.2,1.5,3.6);
+      if(zu){x.strokeStyle='#fff';x.lineWidth=1.3;x.beginPath();x.moveTo(-6,.2);x.quadraticCurveTo(-3,2.6,0,.2);x.moveTo(5,-1);x.quadraticCurveTo(7.4,1.2,9.8,-1);x.stroke()}
+      else{E('#fff',-3,-.5,3.9,4);E('#fff',7.4,-1.5,3.1,3.6);E('#f0a020',-2.4,-.3,3,3.2);E('#f0a020',7.8,-1.3,2.4,2.9);E(OL,-2.2,-.2,2.2,2.5);E(OL,8,-1.2,1.8,2.2);E('#fff',-3.1,-1.4,1.05,1.05);E('#fff',7.2,-2.3,.9,.9);E('#fff',-1.3,.9,.5,.5);E('#fff',8.6,.1,.45,.45)}
+      E('rgba(255,125,125,.55)',1.2,5.2,2.2,1.4);
+      x.beginPath();x.moveTo(4.6,4.6);x.quadraticCurveTo(10,6.2,14.6,3.8);x.quadraticCurveTo(12.6,9,8.6,8.6);x.quadraticCurveTo(5.4,8,4.6,4.6);x.closePath();x.fillStyle='#7a1f2e';x.fill();x.strokeStyle=OL;x.lineWidth=1;x.stroke();E('#ff8a94',9,7.6,1.9,.8,-.1);x.fillStyle='#fff';x.beginPath();x.moveTo(6.4,5.3);x.lineTo(8.6,5.5);x.lineTo(7.4,7.1);x.closePath();x.fill();
+      E(OL,14.2,.6,2.5,1.9);E('rgba(255,255,255,.75)',13.5,0,.7,.45);
+      /*Pfoten halten sich an der Schulter fest*/
+      for(const a of[-6.6,5.4]){cel(()=>{x.beginPath();x.moveTo(a-3.7,10);x.quadraticCurveTo(a-3.2,7.4,a,7.6);x.quadraticCurveTo(a+3.2,7.4,a+3.7,10);x.quadraticCurveTo(a+4,13.4,a+2.4,13.4);x.quadraticCurveTo(a+1.2,14.6,a,13.6);x.quadraticCurveTo(a-1.2,14.6,a-2.4,13.4);x.quadraticCurveTo(a-4,13.4,a-3.7,10);x.closePath()},'#5d5070',W[2],-.5,-1.2,1.4);x.strokeStyle=OL;x.lineWidth=.8;x.beginPath();x.moveTo(a-1.2,13);x.lineTo(a-1.1,11.2);x.moveTo(a+1.2,13);x.lineTo(a+1.1,11.2);x.stroke()}
+      x.restore();return}
     if(KC.ep===7){const W=KC.w;for(let k=2;k>=0;k--){const d=k*4.7;cel(()=>{x.beginPath();x.moveTo(-o*(11.5-k*1.4),-1.5+d);x.quadraticCurveTo(o*1,-12+d,o*(12+k*1.3),-3+d+k*.6);x.lineTo(o*(16.5+k*.9),1.6+d+k+sn*.3);x.quadraticCurveTo(o*4,2+d,-o*(10.5-k*1.4),4+d);x.closePath()},W[0],W[1],-.8,-2.3,1.7)}
      x.strokeStyle=W[2];x.lineWidth=1.5;x.beginPath();x.moveTo(-o*7.5,-3.8);x.quadraticCurveTo(o*1,-8.6,o*10,-2.8);x.stroke();
      x.beginPath();x.arc(o*1,-1.6,4.1,0,7);x.fillStyle=OL;x.fill();x.beginPath();x.arc(o*1,-1.6,2.8,0,7);x.fillStyle=W[3];x.fill();x.beginPath();x.arc(o*1-.9,-2.6,1,0,7);x.fillStyle='#fff';x.fill();return}
