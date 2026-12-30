@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-30x',
+ ver:'v2026-12-30y',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -2212,20 +2212,14 @@ if(!bk){x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=2;x.beginPath();x.moveT
    x.lineCap='round';
     /*Faust von aussen gesehen: Handruecken, vier gebeugte Finger (Zeigefinger bei +x), Daumen nach Zeichnung des Nutzers (30.12.2026): sitzt unter dem Zeigefinger, waechst aus der Hand. Beide Haende gleich herum: bei der hinteren zeigt der Daumen zum Kopf (Nutzer), nicht wieder spiegeln*/
     x.save();x.translate(ex+ux*(CUA+5),ey+uy*(CUA+5));x.rotate(Math.atan2(uy,ux)-Math.PI/2);x.lineCap=x.lineJoin='round';const E=(a,b,r,q,w,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,q,w,0,7);x.fill()},L=(c,w,f)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()};
-    if(bk){/*schmaler Daumen liegt hinter der Hand, die Finger verdecken ihn (Zeichnung des Nutzers)*/
+    {/*beide Haende identisch: schmaler Daumen liegt hinter der Hand, die Finger verdecken ihn (Zeichnung des Nutzers)*/
       const T=()=>{x.moveTo(5.4,-7);x.bezierCurveTo(6.7,-5.2,7.9,-3.7,8.7,-1.8);x.bezierCurveTo(9.6,.1,10.2,1.8,9.8,3.4);x.bezierCurveTo(9.4,5,7.9,5.2,6.6,3.9)},
       F=()=>{x.moveTo(-5.2,-7);x.bezierCurveTo(-6.2,-3,-8.2,-1,-8.4,2.4);x.bezierCurveTo(-8.9,6.2,-7.5,8.2,-5.8,7.8);x.quadraticCurveTo(-5,7.6,-4.7,6.7);x.bezierCurveTo(-4.6,9.7,-1.6,10.1,-1.1,7.4);x.bezierCurveTo(-.8,10.5,2.4,10.4,2.7,7.4);x.bezierCurveTo(3,10.1,7,10,7.3,6.7);x.bezierCurveTo(7.4,4.6,6.9,2.6,6,.6)},
       P=f=>{x.beginPath();f();x.closePath()};
       P(T);x.fillStyle=SK;x.fill();x.save();x.clip();x.fillStyle=SS;x.beginPath();x.moveTo(6,-1.4);x.quadraticCurveTo(8.6,.8,8.9,6);x.lineTo(4,6);x.closePath();x.fill();x.restore();L(OL,1.6,T);
       P(F);x.fillStyle=SS;x.fill();x.save();x.clip();x.translate(-1.2,-1.5);P(F);x.fillStyle=SK;x.fill();x.restore();
       x.fillStyle=SK;x.beginPath();x.moveTo(-4,-7.6);x.lineTo(4.8,-7.4);x.lineTo(6.9,-2.2);x.lineTo(6.2,.5);x.lineTo(-2,1);x.closePath();x.fill();L(OL,1.7,F);
-      L('#9a5233',1.1,()=>{x.moveTo(-4.7,6.4);x.lineTo(-4.8,3.9);x.moveTo(-1.1,7);x.lineTo(-1.2,4);x.moveTo(2.7,7);x.lineTo(2.4,4.1)});for(const[a,b]of[[-6.4,2.7],[-3,2.3],[.6,2.3],[4.2,2.5]])E(a,b,1.25,.8,0,SH)}else{
-    /*Nach der Zeichnung des Nutzers: Hand und Daumen sind EIN Umriss, der Daumen sitzt mit runder Kuppe unter dem Zeigefinger; die Trennlinie geht nur ein Stueck in die Hand und endet rund*/
-     const s=-1,V=()=>{x.beginPath();x.moveTo(-5.2,-7);x.bezierCurveTo(-6.2,-3,-8.2,-1,-8.4,2.4);x.bezierCurveTo(-8.9,6.2,-7.5,8.2,-5.8,7.8);x.quadraticCurveTo(-5,7.6,-4.7,6.7);x.bezierCurveTo(-4.6,9.7,-1.6,10.1,-1.1,7.4);x.bezierCurveTo(-.8,10.5,2.4,10.4,2.7,7.4);x.bezierCurveTo(3,10,6.6,9.8,7,6.7);x.bezierCurveTo(8.9,7,10.2,5.6,10.3,3.6);x.bezierCurveTo(10.4,1.5,9.6,-.7,8.5,-2.7);x.bezierCurveTo(7.6,-4.3,6.6,-5.6,5.6,-7);x.closePath()},
-      N=()=>{x.moveTo(6.9,6.6);x.bezierCurveTo(6.7,4.6,5.9,2.6,5.4,.7)};
-     V();x.fillStyle=SS;x.fill();x.save();x.clip();x.translate(s*1.2,-1.5);V();x.fillStyle=SK;x.fill();x.translate(-s*1.2,1.5);
-     x.fillStyle=SS;x.beginPath();x.moveTo(5.9,1.6);x.quadraticCurveTo(7.7,3.6,8.1,7);x.lineTo(6.6,7);x.closePath();x.fill();x.restore();V();x.strokeStyle=OL;x.lineWidth=1.7;x.stroke();L(OL,1.5,N);
-     L('#9a5233',1.1,()=>{x.moveTo(-4.7,6.4);x.lineTo(-4.8,3.9);x.moveTo(-1.1,7);x.lineTo(-1.2,4);x.moveTo(2.7,7);x.lineTo(2.4,4.1)});for(const[a,b]of[[-6.4,2.7],[-3,2.3],[.6,2.3],[3.8,2.5]])E(a,b,1.25,.8,0,SH)}
+      L('#9a5233',1.1,()=>{x.moveTo(-4.7,6.4);x.lineTo(-4.8,3.9);x.moveTo(-1.1,7);x.lineTo(-1.2,4);x.moveTo(2.7,7);x.lineTo(2.4,4.1)});for(const[a,b]of[[-6.4,2.7],[-3,2.3],[.6,2.3],[4.2,2.5]])E(a,b,1.25,.8,0,SH)}
     x.restore();
    /*Lederstulpe, oben ausgestellt, Goldrand*/
    x.save();x.translate(cx,cy);x.rotate(Math.atan2(uy,ux)-Math.PI/2);cel(()=>{x.beginPath();x.moveTo(-10.8,-2.4);x.quadraticCurveTo(0,-4.6,10.8,-2.4);x.lineTo(8,8);x.quadraticCurveTo(0,9.8,-8,8);x.closePath()},KC.l[bk?1:0],KC.l[2],-1.8,-1,1.7);
