@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31l',
+ ver:'v2026-12-31m',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -147,7 +147,7 @@ function jump(){if(kosO)return;au.init();if(paused||shopOn||(cd>0&&st==='play'))
 function cutJump(e){if(!e||hkPid===null||hkPid===e.pointerId)hkHd=false;if(hkOn()){if(!e||hk.pid===null||hk.pid===e.pointerId)hk.rq=1;return}if(hk&&hk.on===2&&p.y<G)return;if(st==='play'&&p.vy<-7)p.vy=-7}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&inGame())skipStage();if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!(e.repeat&&(hk||st!=='play')))jump()}if(e.code==='Enter'&&st==='over'){e.preventDefault();if(!e.repeat)jump()}if(e.code==='ArrowDown'){dkK=true;if(!paused&&!shopOn&&cd<=0)p.duck=true}});
 addEventListener('keyup',e=>{if(e.code==='ArrowDown'){dkK=false;if(!paused&&cd<=0)p.duck=false}if(e.code==='Space'||e.code==='ArrowUp')cutJump()});
-let dkPid=-1,dkK=false;const dkHalt=()=>dkK||!!gp.dn||dkPid!==-1;/*wird Ducken gerade wirklich gehalten? Loslassen in Pause oder Countdown aendert p.duck nicht sofort*/document.addEventListener('pointerdown',e=>{e.preventDefault();if(shopOn){shopClick(e);return}if(paused){menuClick(e);return}if(st==='over'||st==='start'){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(kosO){kosClick(mx,my);return}if(st==='start'&&mx>=KSB[0]-6&&mx<=KSB[0]+KSB[2]+10&&my>=KSB[1]-8&&my<=KSB[1]+50){kosOpen();return}const[ba,bb]=st==='start'?SBT:[340,229];if(mx<ba-10||mx>ba+230||my<bb-8||my>bb+50)return}if(e.pointerType==='touch'&&st==='play'&&cd<=0&&e.clientX<innerWidth/2){p.duck=true;dkPid=e.pointerId;return}if(hkOn())return;jump();hkPid=e.pointerId;if(hkOn())hk.pid=e.pointerId});
+let dkPid=-1,dkK=false;const dkHalt=()=>dkK||!!gp.dn||dkPid!==-1;/*wird Ducken gerade wirklich gehalten? Loslassen in Pause oder Countdown aendert p.duck nicht sofort*/document.addEventListener('pointerdown',e=>{e.preventDefault();if(shopOn){if(!shNeu())shopClick(e);return}if(paused){menuClick(e);return}if(st==='over'||st==='start'){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(kosO){kosClick(mx,my);return}if(st==='start'&&mx>=KSB[0]-6&&mx<=KSB[0]+KSB[2]+10&&my>=KSB[1]-8&&my<=KSB[1]+50){kosOpen();return}const[ba,bb]=st==='start'?SBT:[340,229];if(mx<ba-10||mx>ba+230||my<bb-8||my>bb+50)return}if(e.pointerType==='touch'&&st==='play'&&cd<=0&&e.clientX<innerWidth/2){p.duck=true;dkPid=e.pointerId;return}if(hkOn())return;jump();hkPid=e.pointerId;if(hkOn())hk.pid=e.pointerId});
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{if(e.pointerId===dkPid){dkPid=-1;if(!paused&&cd<=0)p.duck=false}});
 addEventListener("contextmenu",e=>e.preventDefault());/*Langdruck-Menue sperren (Ducken = langes Halten)*/
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{cutJump(e)});
@@ -2049,7 +2049,7 @@ function pad(){
  if(up&&!gp.up)jump();
  if(!up&&gp.up)cutJump();
  if(go&&!gp.go){if(st!=='play')jump();else setPause(!paused)}
- if(shopOn){if(act&&!gp.act)shopAct();if(mu&&!gp.mu)shNav("u");if(md&&!gp.md)shNav("d");if(ml&&!gp.ml)shNav("l");if(mr&&!gp.mr)shNav("r")}
+ if(shopOn&&!shNeu()){if(act&&!gp.act)shopAct();if(mu&&!gp.mu)shNav("u");if(md&&!gp.md)shNav("d");if(ml&&!gp.ml)shNav("l");if(mr&&!gp.mr)shNav("r")}
  if(paused){if(act&&!gp.act)pauseAct();else if(bk&&!gp.bk){if(!subBack())setPause(false)}if(mu&&!gp.mu)psel=(psel+pn()-1)%pn();if(md&&!gp.md)psel=(psel+1)%pn();if(view===2&&psel<5){if(ml&&!gp.ml)pauseAct(-1);if(mr&&!gp.mr)pauseAct(1)}}
  if(dn!==gp.dn&&!paused&&!shopOn&&cd<=0)p.duck=dn;
  /*L3/R3: im Spiel Cheat (Stufe ueberspringen) / Kostuem, in Menues Stumm / Vollbild*/
@@ -3225,7 +3225,8 @@ function offIco(k,cx,cy,s){
  else if(k==='rain'){itIco({s:1},cx-16*s,cy+5*s,.6*s);itIco({s:2},cx+16*s,cy+5*s,.6*s);itIco({s:0},cx,cy-6*s,.65*s)}
  else if(k==='box')giftIco(cx,cy,s);
  else if(k==='pts')icoStar(cx,cy,20*s)}
-function openShop(){shopOn=true;ssel=0;shCard=0;shPrev=-1;shMsg='';shRev=null;shHop=null;shBox=false;shDeal='';p.duck=false;const pool=OFFERS.filter(o=>o.ok()),rest=OFFERS.filter(o=>!pool.includes(o));while(pool.length<3&&rest.length)pool.push(rest.shift());
+let shT0=0;const shNeu=()=>performance.now()-shT0<700;/*Kiosk eben erst aufgegangen: Weiterhuepfen soll nichts antippen*/
+function openShop(){shopOn=true;shT0=performance.now();ssel=0;shCard=0;shPrev=-1;shMsg='';shRev=null;shHop=null;shBox=false;shDeal='';p.duck=false;const pool=OFFERS.filter(o=>o.ok()),rest=OFFERS.filter(o=>!pool.includes(o));while(pool.length<3&&rest.length)pool.push(rest.shift());
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  /*mit dem letzten Herz ist das Extraleben immer dabei*/
  const low=lives===1&&OFFERS[0].ok();if(low){pool.splice(pool.indexOf(OFFERS[0]),1);pool.unshift(OFFERS[0])}
@@ -3249,7 +3250,7 @@ function shNav(d){if(shRev)return;const n=SH.length;if(d==='l'||d==='r'){if(ssel
 const shCardR=i=>{const n=SH.length,w=172,g=14;return[W/2-(n*w+(n-1)*g)/2+i*(w+g),130,w,170]},shGoR=()=>[W/2-130,313,260,34];
 function shopClick(e){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(shRev){shopAct();return}
  for(let i=0;i<=SH.length;i++){const[a,b,w,h]=i<SH.length?shCardR(i):shGoR();if(mx>=a&&mx<=a+w&&my>=b&&my<=b+h){ssel=i;if(i<SH.length)shCard=i;shopAct();return}}}
-addEventListener('keydown',e=>{if(!shopOn||e.repeat)return;
+addEventListener('keydown',e=>{if(!shopOn||e.repeat||shNeu())return;
  if(e.code==='ArrowLeft')shNav('l');else if(e.code==='ArrowRight')shNav('r');else if(e.code==='ArrowUp')shNav('u');else if(e.code==='ArrowDown')shNav('d');
  else if(e.code==='Enter'||e.code==='Space')shopAct();else if(/^Digit[1-3]$/.test(e.code)&&SH[+e.code[5]-1]&&!shRev){ssel=shCard=+e.code[5]-1;shopAct()}});
 let shLast=-2;
