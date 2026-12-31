@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31h',
+ ver:'v2026-12-31i',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -44,7 +44,7 @@ const TXT={
   deal:'−30 %',say:{hi:[['Arrr!','Greif zu!'],['Ahoi, Matrose!','Was darf’s sein?'],['Frische Ware,','frisch geplündert!']],low:['Nur noch ein Herz?','Nimm das hier!'],poor:['Leere Taschen?','Sammle mehr Snacks!'],ok:['Arrr!','Gute Wahl!'],no:['So viel hast du','noch nicht!'],box:['Ohoho,','was ist da drin?']}},
  hkSoon:'Gleich springen ...',hkNow:'SPRINGEN + HALTEN!',hkHold:'Festhalten!',hkLet:'LOSLASSEN!',hkTip:{pc:'Leertaste gedrückt halten',touch:'Rechts tippen und Finger drauf lassen',pad:'{ok} gedrückt halten'},hkOk:'Perfekter Schwung!',daGo:'Ab aufs Dach!',daEnd:'Dach geschafft!',daTip:'Scheuch die Tauben auf:  {g} / {n}',daAll:'Alle Tauben! Die Truhe wird golden!',daGo2:'Goldene Truhe voraus!',daTr:'Truhe geknackt!',daTg:'GOLDENE TRUHE!',daSave:'Boing! Gerettet!',daFall:'Hoppla! Weiter auf der Straße',
  dbKl:'Dieb! Hol dir deine Snacks zurück!',dbTip:'Sammle ein, was er verliert:  {g} / {n}',dbTip2:'Dieb:  {g} / {n}',dbOk:'DIEB ERWISCHT!',dbWeg:'Entwischt! Nur {g} von {n} Snacks',dbPl:'+# Snacks',
-  tbDa:'Die Riesentaube! Hol deine Snacks!',tbTip:'Spring ihr auf den Kopf:  {g} / {n}',tbOk:'TAUBE BESIEGT!',tbWeg:'Entwischt! {g} von {n} Treffern',
+  tbDa:'Riesentaube! Hol deine Snacks!',tbTip:'Spring ihr auf den Kopf:  {g} / {n}',tbOk:'TAUBE BESIEGT!',tbWeg:'Entwischt! {g} von {n} Treffern',
   wgDa:'Dein Einkaufswagen kommt!',wgGo:'BERGAB! VOLLE FAHRT!',wgTip:'Ramm die Kisten und spring über die Löcher!',wgSe:'Ramm-Serie:  {n}   ·   nächste Kiste +{p}',wgAus:'Serie weg!',wgTr:'Salto!',wgOk:'RITT GESCHAFFT!',wgWeg:'Umgekippt! Weiter zu Fuß',
  /*Erklaer-Tafeln beim allerersten Mal (ERK): t Titel, z Zeilen neben dem Bild, d Bedienung je Geraet*/
  erk:{go:'Alles klar!',
@@ -1861,7 +1861,7 @@ function draw(){
  PL=st==='play'&&(inv<=0||Math.floor(inv/5)%2===0);if(PL&&(paused||shopOn)){if(!shopOn)capZ();PL=false}/*in Menues liegt der Captain unter der Tafel*/TL=1;if(st==='play')hudZ(seaD);/*Girlande zoomt nicht mit*/
  hudDraw();
   if(st!=='start')hudZ(hrtD);
- hudZ(buHud);effHud();itToast();hkHint();daHint();dbHint();wgHint();tbHint();if(flash>0&&st==='play'){x.globalAlpha=Math.min(1,flash/10);x.textAlign='center';cTx(msg,W/2,tutOn()?206+Math.min(1,sbn/15)*32:itT>0?169:160,FG_,24,'#fff','#d9c6d2',5);x.globalAlpha=1}
+ hudZ(buHud);effHud();itToast();hkHint();daHint();dbHint();wgHint();tbHint();if(flash>0&&st==='play'){x.globalAlpha=Math.min(1,flash/10);x.textAlign='center';cTx(msg,W/2,tutOn()?206+Math.min(1,sbn/15)*32:itT>0?169:msg===TXT.tbDa?150:160,FG_,24,'#fff','#d9c6d2',5);x.globalAlpha=1}
  if(skW>0){x.save();x.globalAlpha=skW/22*.85;x.fillStyle='#fff';x.fillRect(0,41,W,H);x.restore()}
   if(sbn>0&&st==='play')hudZ(()=>{const T=210-sbn,al=T<20?T/20:sbn<35?sbn/35:1,e=1-Math.pow(1-Math.min(1,T/34),3),off=(1-e)*160,by=50,bh=74,bw=290;
   x.save();
