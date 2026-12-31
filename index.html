@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31f',
+ ver:'v2026-12-31g',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -448,7 +448,7 @@ const wgTempo=()=>{kip+=((wgIn()&&KM>1?KIP:0)-kip)*.045/*KM gesenkt = Geraet ruc
 function wgReset(){wgV=1;kip=0;wg=null;wgP=[];wgL=wgZ=-1}
 function wgSt(s){wg.st=s;wg.t=0}
 /*zwei Abschnitte je Runde mit Abstand, ohne den des Diebs*/
-function wgPlan(){wgL=lap;const L=(lap?[0,1,2,3,4]:[1,2,3,4]).filter(s=>s!==dbS),A=[];for(const a of L)for(const b of L)if(b-a>1)A.push([a,b]);wgP=A[Math.random()*A.length|0]}
+function wgPlan(){wgL=lap;if(!lap&&erkNeu('w')){wgP=[3];return}/*allererste Runde: Tafeln verteilen (Haken 1, Dieb 2, Wagen 4, Taube 5)*/const L=(lap?[0,1,2,3,4]:[1,2,3,4]).filter(s=>s!==dbS),A=[];for(const a of L)for(const b of L)if(b-a>1)A.push([a,b]);wgP=A[Math.random()*A.length|0]}
 /*Fahrplan: l Loch, r Rampe (danach K = Kistenreihe genau an der Landestelle), k Kiste. Je Loch steht eine Kiste knapp davor (spaet springen) ODER knapp dahinter (frueh springen), nie beides: so bleiben rund 15 bis 20 Bilder Absprungfenster*/
 function wgFahrplan(){const q=[],iv=lap?62:66;let t=50,v=0;for(const a of['l','r','l','l','r']){q.push([t,a]);if(a==='l'){if(!v)q.push([t-37,'k']);q.push([t+(Math.random()<.5?-15-Math.random()*2:14+Math.random()*2),'k',1])}else q.push([t+WGF+7,'K']);v=a==='r';t+=v?iv+44:iv}return q.sort((a,b)=>a[0]-b[0])}
 /*RAMPE: Laenge WGP, Hoehe WGH; danach Flug mit wenig Schwerkraft (WGF Bilder), Tippen = Salto*/
@@ -459,12 +459,13 @@ function wgTrick(){const o=wg;if(!o.fg||o.tr>=2||hkF>0||p.y>G-50)return;o.tr++;h
 function wgTick(){wgTempo();
  if(!wg){if(st!=='play'||!tj||!td||RTEST)return;if(wgL!==lap)wgPlan();
   const s=gst(),f=ff(),u=f<GD?f:(f-GD)%1500;
-  if(pendShop||u<20||u>420||wgZ===lap*5+s||!(WGT||(lap||s)&&wgP.includes(s))||hk||hkPend||tb||db||da||chase!==null||dogOut)return;
+  if(erkNeu('w')&&u>170&&u<260&&wgP.includes(s)&&wgZ!==lap*5+s)spawnT=Math.max(spawnT,30);/*Strasse frei halten*/
+  if(pendShop||u<(erkNeu('w')?260:20)/*erste Tafel nicht direkt nach Kiosk und Abschnittsband*/||u>420||wgZ===lap*5+s||!(WGT||(lap||s)&&wgP.includes(s))||hk||hkPend||tb||db||da||chase!==null||dogOut)return;
   wgZ=lap*5+s;wg={st:0,t:0,x:0,ph:0,ro:0,dy:0,fl:0,rt:0,r:0,e:0,se:0,rp:null,fg:0,tr:0,l:[],q:[],s:[]}}
  const o=wg;o.t++;spawnT=Math.max(spawnT,30);if(shHold>0)shHold=Math.max(shHold,150);/*gekaufte Effekte laufen erst nach dem Ritt ab*/
  for(const h of o.l)h.x-=speed;o.l=o.l.filter(h=>h.x>-90);
  if(o.st<5&&sumS-Math.floor(ws*.3/180)<11)sumTo(1000);/*langer Kampf: Gipfel wandert mit, solange er noch unsichtbar ist*/
- if(o.st===0){if(o.t>300)wg=null;else if(!obs.some(q=>q.x+q.w>p.x-20)){wgSt(1);o.x=W+80;msg=TXT.wgDa;flash=100;au.sfx('wgroll')}return}
+ if(o.st===0){if(o.t>300)wg=null;else if(!obs.length){wgSt(1);o.x=W+80;msg=TXT.wgDa;flash=100;au.sfx('wgroll')}return}
  if(o.st===1){o.x=Math.max(p.x+WGX,o.x-speed);o.ph+=speed/9;
   if(!o.fl&&p.y>=G&&o.x>p.x+WGX&&(o.x-p.x-WGX)/speed<=41){o.fl=1;p.duck=false;hkHd=false;p.vy=-12.5;p.j=1;sq=-.15;au.sfx('jump',1);puff(4,1.6,staub('.8'),3)}
   if(o.x<=p.x+WGX&&p.y>=G&&p.vy>=0){wgSt(2);o.q=wgFahrplan();msg=TXT.wgGo;flash=90;au.sfx('wgrein');vib(25);shk=Math.max(shk,4);puff(8,2.4,staub('.85'),3)}
@@ -547,7 +548,7 @@ function wgDraw(){const o=wg;if(!o||!o.st||st==='start')return;
 function wgHint(){if(!wgIn()||paused||shopOn)return;x.save();x.textAlign='center';x.globalAlpha=Math.min(1,wg.t/15);aufg(wgN<2&&wg.t<110?TXT.wgTip:TXT.wgSe.replace('{n}',wg.se).replace('{p}',10*Math.min(5,wg.se+1)*mult()));x.restore()}
 /*ERKLAER-TAFELN: beim allerersten Haken (h), Dieb (d), Wagen (w), Taube (t) haelt das Spiel an (echte Pause mit view 4) und zeigt Bild + einen Satz; Tippen = weiter, danach nie wieder (cserk). Ausgeloest nur in loop(), Tests mit update() laufen also ungestoert*/
 let erkS='',erkK='h',erkT=0;try{erkS=localStorage.getItem('cserk')||''}catch(e){}
-const ERK={h:()=>hk&&!hk.on&&hk.x<W-110&&hk.x>W*.6&&p.y>=G,d:()=>db&&db.st===2&&db.t>24,w:()=>wg&&wg.st===1&&!wg.fl&&wg.x<W-190&&p.y>=G,t:()=>tb&&tb.st===2&&tb.t>2};
+/*nie mitten in etwas anderem: Haken-Tafel ohne Hund und ohne Hindernis vor den Fuessen*/const erkNeu=k=>!erkS.includes(k),ERK={h:()=>hk&&!hk.on&&hk.x<W-110&&hk.x>W*.6&&p.y>=G&&chase===null&&!obs.some(o=>o.t!=='puddle'&&o.x+o.w>p.x-20&&o.x<p.x+25*speed),d:()=>db&&db.st===2&&db.t>24,w:()=>wg&&wg.st===1&&!wg.fl&&wg.x<W-190&&p.y>=G,t:()=>tb&&tb.st===2&&tb.t>2};
 function erkTick(){if(erkS.length>3||st!=='play'||paused||shopOn||cd>0||!tj||!td)return;for(const k in ERK)if(!erkS.includes(k)&&ERK[k]()){erkAuf(k);return}}
 function erkAuf(k){setPause(true);if(!paused)return;view=4;erkK=k;erkT=performance.now();p.duck=false;dkPid=-1;hkHd=false;erkS+=k;try{localStorage.setItem('cserk',erkS)}catch(e){}}
 /*kurze Sperre, damit ein laufender Sprung-Tipp sie nicht sofort wegdrueckt*/
@@ -619,7 +620,7 @@ function daWf(){if(da.st===1)for(const o of obs)if(o.wl&&o.x>-100)daWw(o,Math.ma
 /*TRUHE (da.tr: st 0 zu|1 Captain springt drauf|2 offen): der Sprung wird je Bild so nachgerechnet, dass er genau auf dem Deckel endet, auch aus der Luft*/
 function daSpr(){const T=da.tr;if(!T||T.st>1||da.t<DAT)return false;const n=(T.x-p.x)/speed;if(n>TRF)return false;
  if(!T.st){T.st=1;hkHd=false;buf=0;if(p.y>=G){au.sfx('jump',1);puff(4,1.6,staub('.8'),3);sq=-.15}p.j=2}
- p.duck=false;if(n>.5){const m=Math.round(n);p.y=Math.min(p.y,G-.01);p.vy=(G-TRH-p.y)/m-.3*(m+1);return true}
+ p.duck=false;if(n>.5||n>-2&&p.y<G-TRH-2){const m=Math.max(1,Math.round(n));p.y=Math.min(p.y,G-.01);p.vy=(G-TRH-p.y)/m-.3*(m+1);return true}
  daAuf(T);return true}
 function daAuf(T){const g=T.g=+(da.sv>0&&da.tz===da.tn),n=g?DAG:DAN+Math.floor(da.tz/5);T.st=2;T.t=0;p.y=G-TRH;p.vy=-11;p.j=2;hkF=hkD=34;hkV=1;hkF0=hkR=0;sq=.42;
  for(let k=0;k<n;k++){const a=-1.57+(k%7-3)*.2;items.push({s:SNACK[k%4===3?3:k%3],x:T.x+(k%3-1)*9,y:G-44,hk:1,ng:1,ph:k,tz:12+k*3,vx:Math.cos(a)*(5+k%3)+1.6,vy:Math.sin(a)*(7.4+k%4*.9)})}
@@ -770,7 +771,7 @@ score+=speed*.08;
   if(o.t==='sign'&&!o.ck){if(p.duck&&p.y>=G&&box.x+box.w>o.x+6&&box.x<o.x+o.w-6){if(!o.dk&&!o.nm&&frame-dkAt<=6&&nmCd<=0&&inv<=0)nearMiss(o);o.dk=1}if(o.x+o.w<p.x-10){o.ck=1}}
   const ob={x:o.x+(o.t==='train'?4:6),y:o.t==='sign'?-2000:G-o.h-(o.lf||0),w:o.w-(o.t==='train'?8:12),h:o.t==='sign'?(G-50)+2000:o.h-(o.t==='puddle'?4:0)};
   if(o.t==='puddle'){ob.y=G-6;ob.h=6}
-  if(hit(box,ob)){if(squT>0&&(o.t==='crate'||o.t==='train')&&p.vy>0&&p.y-p.vy<=ob.y+10){squBo(o,ob);continue}if(o.t==='puddle'){if(!o.hit&&fireT<=0){o.hit=1;slowT=Math.min(slowT+150,220);au.sfx('splash');for(let k=0;k<26;k++)PT.push({x:p.x+Math.random()*30-15,y:G-4,vx:Math.random()*5-2.5,vy:-3-Math.random()*5,l:36,c:k%3?'rgba(130,195,255,.95)':'rgba(230,245,255,.95)',r:2+Math.random()*3});if(chase===null&&!pendShop&&!db&&!tb&&!zm){chase=-70;dogHold=0;dogN=gst()>=2?3:2;dogR=0;dogD=0;au.sfx('bark')}if(chase!==null){msg='Nass! Deine Snacks duften – ein Hund wittert dich!';flash=100}}}else if(inv<=0){if(o.wl)daWw(o,3);o.x=-500;if(hurt())return}}
+  if(hit(box,ob)){if(squT>0&&(o.t==='crate'||o.t==='train')&&p.vy>0&&p.y-p.vy<=ob.y+10){squBo(o,ob);continue}if(o.t==='puddle'){if(!o.hit&&fireT<=0){o.hit=1;slowT=Math.min(slowT+150,220);au.sfx('splash');for(let k=0;k<26;k++)PT.push({x:p.x+Math.random()*30-15,y:G-4,vx:Math.random()*5-2.5,vy:-3-Math.random()*5,l:36,c:k%3?'rgba(130,195,255,.95)':'rgba(230,245,255,.95)',r:2+Math.random()*3});if(chase===null&&!pendShop&&!db&&!tb&&!zm&&!wg&&!((hk||hkPend)&&erkNeu('h'))/*beim allerersten Haken kein Hund dazwischen*/){chase=-70;dogHold=0;dogN=gst()>=2?3:2;dogR=0;dogD=0;au.sfx('bark')}if(chase!==null){msg='Nass! Deine Snacks duften – ein Hund wittert dich!';flash=100}}}else if(inv<=0){if(o.wl)daWw(o,3);o.x=-500;if(hurt())return}}
   else if((o.t==='crate'||o.t==='train')&&!o.nm&&inv<=0){
    if(box.x+box.w>ob.x&&box.x<ob.x+ob.w){const g=ob.y-(box.y+box.h);
     if(g>=0&&g<=16){if(o.g===undefined||g<o.g)o.g=g;else if(g>o.g+1.5&&o.g<=13)nearMiss(o)}}
