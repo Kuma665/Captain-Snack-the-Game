@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31m',
+ ver:'v2026-12-31n',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -2529,7 +2529,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play
 /*Fokusverlust oder Controller getrennt: laufendes Spiel pausieren; ohne Controller Eingabeart zuruecksetzen*/
 addEventListener('blur',()=>{dkK=false;if(st==='play'&&!paused)setPause(true)});
 addEventListener('gamepaddisconnected',()=>{if(st==='play'&&!paused)setPause(true);if(!view&&dev==='pad'&&![...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g))dev=matchMedia('(pointer:coarse),(any-pointer:coarse),(hover:none)').matches?'touch':'pc'});
-{const pbn=document.getElementById('pause');if(pbn){pbn.addEventListener('pointerdown',e=>e.stopPropagation());pbn.addEventListener('click',()=>{if(st==='play')setPause(!paused)})}}
+{const pbn=document.getElementById('pause');if(pbn){pbn.addEventListener('pointerdown',e=>e.stopPropagation());const pz=()=>{if(st==='play')setPause(!paused)};pbn.addEventListener('click',pz);pbn.addEventListener('touchend',e=>{e.preventDefault();pz()})/*Finger: click kommt nicht, solange ein zweiter Finger (Ducken) aufliegt*/}}
 const vib=p=>{if(!vibOn)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}
  try{const ms=Array.isArray(p)?p.reduce((a,b)=>a+b,0):p;for(const g of(navigator.getGamepads?navigator.getGamepads():[]))if(g&&g.vibrationActuator&&g.vibrationActuator.playEffect)g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms,400),strongMagnitude:.8,weakMagnitude:.5})}catch(e){}};
 /*AUDIO*/
