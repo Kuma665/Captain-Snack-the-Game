@@ -14,7 +14,7 @@
 <script>
 /*TEXTE der Grundausstattung (Version, Credits, Fehleranzeige)*/
 const TXT={
- ver:'v2026-12-31j',
+ ver:'v2026-12-31k',
  rot:'Bitte Handy quer halten',
  hintPause:'{ok} Wählen · {back} Weiterspielen',hintMenu:'{ok} OK · {back} Zurück',
  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik „Captain“ und „Original“ sowie alle Sounds im Spiel erzeugt',
@@ -145,7 +145,7 @@ function reset(){miReset();buReset();hkReset();dbReset();tbReset();wgReset();cap
 const DGF=105;let buf=0,slT=0,dogHold=0,dogOut=null,dogN=0,dogR=0,dogD=0;
 function jump(){if(kosO)return;au.init();if(paused||shopOn||(cd>0&&st==='play'))return;if(st!=='play'){if(st!=='over'||performance.now()-goT0>800)reset();return}if(!tj&&!tjAt)tjAt=frame+1;if(hkOn()||wgFl())return;if(wgIn()&&(wg.rp||wg.fg)){wgTrick();return}hkHd=true;hkPid=null;if(hkGrab())return;if(p.j<2){const gr=p.y>=G-1;p.vy=-12.5;p.j++;sq=-.15;au.sfx('jump',p.j);if(p.j===2&&!gr){airPuff();hkF=hkD=28;hkV=1;hkF0=hkR}else if(gr)puff(4,1.6,staub('.8'),3)}else buf=10}
 function cutJump(e){if(!e||hkPid===null||hkPid===e.pointerId)hkHd=false;if(hkOn()){if(!e||hk.pid===null||hk.pid===e.pointerId)hk.rq=1;return}if(hk&&hk.on===2&&p.y<G)return;if(st==='play'&&p.vy<-7)p.vy=-7}
-addEventListener('keydown',e=>{if(e.code==='KeyN'&&inGame())skipStage();if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!(e.repeat&&(hk||st!=='play')))jump()}if(e.code==='ArrowDown'&&!paused&&!shopOn&&cd<=0)p.duck=true});
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&inGame())skipStage();if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!(e.repeat&&(hk||st!=='play')))jump()}if(e.code==='Enter'&&st==='over'){e.preventDefault();if(!e.repeat)jump()}if(e.code==='ArrowDown'&&!paused&&!shopOn&&cd<=0)p.duck=true});
 addEventListener('keyup',e=>{if(e.code==='ArrowDown'&&!paused&&cd<=0)p.duck=false;if(e.code==='Space'||e.code==='ArrowUp')cutJump()});
 let dkPid=-1;document.addEventListener('pointerdown',e=>{e.preventDefault();if(shopOn){shopClick(e);return}if(paused){menuClick(e);return}if(st==='over'||st==='start'){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;if(kosO){kosClick(mx,my);return}if(st==='start'&&mx>=KSB[0]-6&&mx<=KSB[0]+KSB[2]+10&&my>=KSB[1]-8&&my<=KSB[1]+50){kosOpen();return}const[ba,bb]=st==='start'?SBT:[340,229];if(mx<ba-10||mx>ba+230||my<bb-8||my>bb+50)return}if(e.pointerType==='touch'&&st==='play'&&cd<=0&&e.clientX<innerWidth/2){p.duck=true;dkPid=e.pointerId;return}if(hkOn())return;jump();hkPid=e.pointerId;if(hkOn())hk.pid=e.pointerId});
 for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{if(e.pointerId===dkPid){dkPid=-1;if(!paused&&cd<=0)p.duck=false}});
